@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=9">
 </head>
 <body>
 <header class="top"><h1>{{ c.title }}</h1>
@@ -65,11 +65,18 @@
       {% else %}<p class="hint">Nothing sent yet. Use Test only first to check your numbers.</p>{% endif %}
     </section>
 
-    <section>
-      <h2 class="h2">Guest responses</h2>
+    <section class="rsvp-admin">
+      <h2 class="h2">RSVP overview</h2>
+      <div class="rsvp-totals" aria-label="RSVP totals">
+        <div><span>Attending</span><strong>{{ rsvp_counts.attending }}</strong></div>
+        <div><span>Not attending</span><strong>{{ rsvp_counts.declined }}</strong></div>
+        <div><span>Total responses</span><strong>{{ rsvp_counts.total }}</strong></div>
+      </div>
+      <h3 class="h2">Guest RSVP list</h3>
       {% if feedback %}
+      {% if feedback|length < rsvp_counts.total %}<p class="hint">Showing the latest {{ feedback|length }} of {{ rsvp_counts.total }} responses.</p>{% endif %}
       <div class="scroll"><table>
-        <thead><tr><th>Name</th><th>RSVP</th><th>Message</th><th>Received</th></tr></thead>
+        <thead><tr><th>Name</th><th>Attendance</th><th>Message</th><th>Received</th></tr></thead>
         <tbody>{% for item in feedback %}
           <tr><td>{{ item[0] }}</td><td>{{ 'Attending' if item[1] == 'attending' else 'Not attending' }}</td>
           <td>{{ item[2] }}</td><td>{{ item[3] }}</td></tr>
@@ -90,6 +97,7 @@
     </nav>
   </section>
 </main>
+<script src="{{ url_for('cards_static', path='countdown.js') }}?v=1"></script>
 <script>
 const f = document.getElementById('send');
 function toggle() {

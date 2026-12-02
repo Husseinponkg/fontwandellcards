@@ -20,13 +20,32 @@
     <dl class="when">
       {{ row('Date', 'date', c.date, 'date') }}
       {{ row('Time', 'time', c.time) }}
-      {{ row('Venue', 'venue', c.venue) }}
-      {{ row('Address', 'address', c.address) }}
       {{ row('Dress code', 'dress', c.dress) }}
       {{ row('RSVP', 'rsvp', c.rsvp) }}
     </dl>
 
-    <div class="map-location" data-map-location {% if not map_query %}hidden{% endif %}>
+    <section class="event-countdown" data-event-countdown
+      data-date="{{ c.date }}" data-time="{{ c.time }}" data-timezone="Africa/Dar_es_Salaam"
+      {% if not c.date %}hidden{% endif %} aria-label="Countdown to the event">
+      <p class="countdown-title">Counting down to the celebration</p>
+      <div class="countdown-units">
+        <div><strong data-count-days>00</strong><span>Days</span></div>
+        <div><strong data-count-hours>00</strong><span>Hours</span></div>
+        <div><strong data-count-minutes>00</strong><span>Minutes</span></div>
+        <div><strong data-count-seconds>00</strong><span>Seconds</span></div>
+      </div>
+      <p class="countdown-message" data-countdown-message></p>
+    </section>
+
+    <section class="map-location" data-map-location {% if not map_query %}hidden{% endif %}
+      aria-labelledby="location-title">
+      <h3 id="location-title">Location</h3>
+      <p class="location-venue" data-row {% if not c.venue %}hidden{% endif %}>
+        <strong data-f="venue">{{ c.venue }}</strong>
+      </p>
+      <p class="location-address" data-row {% if not c.address %}hidden{% endif %}>
+        <span data-f="address">{{ c.address }}</span>
+      </p>
       <iframe data-map-frame
         title="Map to {{ c.venue or c.address }}"
         loading="lazy"
@@ -35,7 +54,7 @@
       <a data-map-link
         {% if map_query %}href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query|urlencode }}"{% else %}hidden{% endif %}
         target="_blank" rel="noopener">Open in Google Maps</a>
-    </div>
+    </section>
 
     <section class="give" {% if c.kind != 'contribution' %}hidden{% endif %}>
       <h3>How to contribute</h3>

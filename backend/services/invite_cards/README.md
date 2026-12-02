@@ -2,12 +2,18 @@
 
 Create invitation or contribution cards with a live preview and a QR code, then send the card
 link to guests by Internet SMS, Mobile SMS (your own SIM) or a WhatsApp template through NextSMS.
-Guests can RSVP and leave a message on the public card; replies are visible on its private manage page.
+Guests can confirm attendance or regrets on the public card; the private manage page lists RSVP replies
+and shows attending, not attending, and total counts.
 
 The FastAPI routes are implemented in `backend/services/cards.py` and mounted at `/cards`
 by `backend/main.py`. This folder contains the templates and static assets used by those routes.
 Card makers can optionally upload a JPEG, PNG, or WebP couple photo (up to 5 MB). Venue and address
-details display an embedded Google Map and a link to open directions.
+details display a compact embedded Google Map and a link to open directions. Public cards open with a
+tap-to-open envelope; cards with a couple photo also offer an optional, skippable 3×3 sliding puzzle.
+Uploaded photos retain their natural proportions to avoid cropping; event countdowns use
+`Africa/Dar_es_Salaam` local time.
+Invitation cards require a venue and event date; they display the venue with the address and Google
+Map when available, and show a live countdown. Add an event time for an exact hours/minutes countdown.
 
 The service needs a writable image directory:
 

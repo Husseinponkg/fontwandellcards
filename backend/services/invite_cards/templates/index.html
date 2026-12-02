@@ -5,7 +5,7 @@
 <title>Card maker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=4">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=9">
 </head>
 <body>
 <header class="top"><h1>Card maker</h1><p>Design an invitation or contribution card, then share it or print it.</p></header>
@@ -33,11 +33,18 @@
         <small>JPEG, PNG, or WebP; maximum 5 MB.</small>
       </label>
       <div class="two">
-        <label>Date<input type="date" name="date" value="{{ c.date }}"></label>
+        <label>Date (required for invitations)
+          <input type="date" name="date" value="{{ c.date }}" {{ 'required' if c.kind == 'invitation' }}>
+        </label>
         <label>Time<input name="time" value="{{ c.time }}" maxlength="30" placeholder="4:00 PM"></label>
       </div>
-      <label>Venue<input name="venue" value="{{ c.venue }}" maxlength="120"></label>
-      <label>Address<input name="address" value="{{ c.address }}" maxlength="160"></label>
+      <label>Venue (required for invitations)
+        <input name="venue" value="{{ c.venue }}" maxlength="120" placeholder="e.g. The Garden Hall"
+          {{ 'required' if c.kind == 'invitation' }}>
+      </label>
+      <label>Address <small>Include the area and city to help guests find the right place.</small>
+        <input name="address" value="{{ c.address }}" maxlength="160" placeholder="e.g. Mikocheni, Dar es Salaam">
+      </label>
       <div class="two">
         <label>Dress code<input name="dress" value="{{ c.dress }}" maxlength="60"></label>
         <label>RSVP contact<input name="rsvp" value="{{ c.rsvp }}" maxlength="120" placeholder="+255 7XX XXX XXX"></label>
@@ -64,6 +71,7 @@
     {% set card_id = None %}{% include "_card.html" %}
   </section>
 </main>
-<script src="{{ url_for('cards_static', path='app.js') }}?v=3"></script>
+<script src="{{ url_for('cards_static', path='countdown.js') }}?v=1"></script>
+<script src="{{ url_for('cards_static', path='app.js') }}?v=5"></script>
 </body>
 </html>

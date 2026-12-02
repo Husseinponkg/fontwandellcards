@@ -326,6 +326,13 @@ def manage_page(request, card_id, key, c, result=None, error=None, form=None, co
             "SELECT guest_name,response,message,created_at FROM feedback WHERE card_id=? ORDER BY id DESC LIMIT 200",
             (card_id,),
         ).fetchall()
+        rsvp_counts = con.execute(
+            """SELECT COUNT(*),
+                      COALESCE(SUM(CASE WHEN response='attending' THEN 1 ELSE 0 END), 0),
+                      COALESCE(SUM(CASE WHEN response='declined' THEN 1 ELSE 0 END), 0)
+               FROM feedback WHERE card_id=?""",
+            (card_id,),
+        ).fetchone()
     f = form or {}
     return templates.TemplateResponse(
         request=request,
@@ -333,6 +340,9 @@ def manage_page(request, card_id, key, c, result=None, error=None, form=None, co
         context={
             "c": c, "card_id": card_id, "key": key, "link": link, "sends": sends,
             "feedback": feedback,
+            "rsvp_counts": {
+                "total": rsvp_counts[0], "attending": rsvp_counts[1], "declined": rsvp_counts[2],
+            },
             "result": result, "error": error, "channels": CHANNELS,
             "configured": bool(NS_TOKEN), "sender": NS_SENDER, "f": f,
             "text": f.get("text") or default_text(c, link),
@@ -362,13 +372,26 @@ async def create(request: Request):
     c = {k: str(form.get(k, "")).strip()[:n] for k, n in LIMITS.items()}
     c["kind"] = form.get("kind") if form.get("kind") in KINDS else "invitation"
     c["theme"] = form.get("theme") if form.get("theme") in THEMES else "wine"
+    error = None
     if not c["title"]:
+        error = "Add a title for your card."
+    elif c["kind"] == "invitation" and not c["venue"]:
+        error = "Add the venue where the event will be held."
+    elif c["kind"] == "invitation" and not c["date"]:
+        error = "Add the event date to show its countdown on the invitation."
+    elif c["kind"] == "invitation":
+        try:
+            if datetime.strptime(c["date"], "%Y-%m-%d").strftime("%Y-%m-%d") != c["date"]:
+                raise ValueError
+        except ValueError:
+            error = "Enter a valid event date."
+    if error:
         return templates.TemplateResponse(
             request=request,
             name="index.html",
             context={
                 "c": {**DEFAULTS, **c}, "themes": THEMES, "kinds": KINDS,
-                "error": "Add a title for your card.",
+                "error": error,
             },
             status_code=400,
         )
@@ -413,6 +436,16 @@ async def view(request: Request, card_id: str):
     c = load(card_id)
     link = card_url(request, card_id)
     share = "https://wa.me/?text=" + quote(f"{c['title']} - {link}")
+    feedback_response = None
+    rsvp_id = request.query_params.get("rsvp", "")
+    if re.fullmatch(r"[0-9]{1,18}", rsvp_id):
+        with db() as con:
+            row = con.execute(
+                "SELECT response FROM feedback WHERE id=? AND card_id=?",
+                (rsvp_id, card_id),
+            ).fetchone()
+        if row:
+            feedback_response = row[0]
     return templates.TemplateResponse(
         request=request,
         name="card.html",
@@ -421,8 +454,12 @@ async def view(request: Request, card_id: str):
             "card_id": card_id,
             "link": link,
             "share": share,
-            "feedback_sent": request.query_params.get("feedback") == "sent",
+            "feedback_sent": feedback_response is not None or request.query_params.get("feedback") == "sent",
+            "feedback_response": feedback_response,
             "feedback_error": None,
+            "guest_name": "",
+            "selected_response": "",
+            "feedback_message": "",
         },
     )
 
@@ -446,17 +483,22 @@ async def submit_feedback(request: Request, card_id: str):
                 "link": link,
                 "share": share,
                 "feedback_sent": False,
+                "feedback_response": None,
                 "feedback_error": "Enter your name and choose whether you can attend.",
+                "guest_name": guest_name,
+                "selected_response": response,
+                "feedback_message": message,
             },
             status_code=400,
         )
     with db() as con:
-        con.execute(
+        cursor = con.execute(
             "INSERT INTO feedback (card_id, guest_name, response, message) VALUES (?, ?, ?, ?)",
             (card_id, guest_name, response, message),
         )
+        feedback_id = cursor.lastrowid
     return RedirectResponse(
-        f"{request.url_for('view', card_id=card_id)}?feedback=sent#feedback",
+        f"{request.url_for('view', card_id=card_id)}?rsvp={feedback_id}#feedback",
         status_code=303,
     )
 

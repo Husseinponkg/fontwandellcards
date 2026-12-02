@@ -31,6 +31,12 @@ function sync() {
   const give = d.get('kind') === 'contribution';
   card.querySelector('.give').hidden = !give;
   form.querySelector('.only-give').hidden = !give;
+  form.elements.venue.required = !give;
+  form.elements.date.required = !give;
+  const countdown = card.querySelector('[data-event-countdown]');
+  countdown.dataset.date = d.get('date') || '';
+  countdown.dataset.time = d.get('time') || '';
+  window.refreshCardCountdowns(countdown);
 }
 
 function syncPhoto() {
