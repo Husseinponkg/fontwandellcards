@@ -40,6 +40,9 @@ WA_TEMPLATE = os.environ.get("NEXTSMS_WA_TEMPLATE", "")
 WA_PARAMS = os.environ.get("NEXTSMS_WA_PARAMS", "name,title,link")  # template placeholders, in plain words
 
 THEMES = {
+    "blue": "Blue Garden",
+    "navy": "Navy & Gold",
+    "ivory": "Ivory Floral",
     "wine": "Wine & Gold",
     "forest": "Forest",
     "plum": "Plum",
@@ -54,7 +57,7 @@ CHANNELS = {
 LIMITS = dict(headline=60, title=120, host=80, message=500, date=10, time=30, venue=120,
               address=160, dress=60, rsvp=120, goal=60, method=40, pay_number=40,
               pay_name=80, pay_ref=60, deadline=10)
-DEFAULTS = dict(kind="invitation", theme="wine", headline="You are invited to",
+DEFAULTS = dict(kind="invitation", theme="blue", headline="You are invited to",
                 title="", host="", message="", date="", time="", venue="", address="",
                 dress="", rsvp="", goal="", method="", pay_number="", pay_name="",
                 pay_ref="", deadline="", image="")

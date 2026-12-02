@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 800" fill="none">
+  <rect x="11" y="11" width="418" height="778" rx="3" stroke="#c8a95f" stroke-width="1.2" opacity=".8"/>
+  <rect x="18" y="18" width="404" height="764" rx="2" stroke="#a9874d" stroke-width=".6" opacity=".48"/>
+  <g stroke="#c2a15d" stroke-width="1.6" stroke-linecap="round">
+    <path d="M428 8C417 17 410 27 402 36S390 47 381 57"/>
+    <path d="M12 792C22 783 29 773 36 764S44 753 50 743"/>
+  </g>
+  <g fill="#d2b56c">
+    <path d="M419 22C410 11 400 12 396 18 403 27 412 30 419 22Z"/>
+    <path d="M409 31C416 19 426 19 430 25 424 34 415 38 409 31Z"/>
+    <path d="M399 41C390 31 380 33 377 39 385 47 394 49 399 41Z"/>
+    <path d="M389 51C396 40 406 41 410 47 404 56 395 58 389 51Z"/>
+    <path d="M21 778C30 789 40 788 44 782 37 773 28 770 21 778Z"/>
+    <path d="M31 769C24 781 14 781 10 775 16 766 25 762 31 769Z"/>
+    <path d="M40 759C49 769 59 767 62 761 55 752 46 750 40 759Z"/>
+    <path d="M18 790C27 799 37 798 41 792 34 784 25 781 18 790Z"/>
+  </g>
+  <g stroke="#f0dda0" stroke-width=".8" opacity=".85">
+    <path d="M397 19 413 25M378 39 394 45"/>
+    <path d="M15 776 29 771M42 761 56 757"/>
+  </g>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 800" fill="none">
+  <defs>
+    <g id="blossom">
+      <ellipse cx="0" cy="-10" rx="5.5" ry="10" fill="#d9eef0"/>
+      <ellipse cx="0" cy="-10" rx="5.5" ry="10" fill="#91cbd8" transform="rotate(60)"/>
+      <ellipse cx="0" cy="-10" rx="5.5" ry="10" fill="#d9eef0" transform="rotate(120)"/>
+      <ellipse cx="0" cy="-10" rx="5.5" ry="10" fill="#91cbd8" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-10" rx="5.5" ry="10" fill="#d9eef0" transform="rotate(240)"/>
+      <ellipse cx="0" cy="-10" rx="5.5" ry="10" fill="#91cbd8" transform="rotate(300)"/>
+      <circle r="4.3" fill="#d4b857"/>
+    </g>
+    <g id="leaf">
+      <path d="M0 0C8-11 20-10 24-8 19 2 9 6 0 0Z" fill="#378c83"/>
+      <path d="M2-1 20-7" stroke="#a8cfb0" stroke-width="1"/>
+    </g>
+  </defs>
+  <g stroke="#4c9a8b" stroke-width="2.2" stroke-linecap="round" opacity=".92">
+    <path d="M16 82C68 42 39 22 104 13M424 82C372 42 401 22 336 13"/>
+    <path d="M17 180C47 226 13 275 30 328S8 430 25 486 12 594 31 657 9 741 20 786"/>
+    <path d="M423 180C393 226 427 275 410 328S432 430 415 486 428 594 409 657 431 741 420 786"/>
+    <path d="M20 785C84 754 82 789 138 779M420 785C356 754 358 789 302 779"/>
+  </g>
+  <g opacity=".95">
+    <use href="#leaf" transform="translate(40 54) rotate(-35)"/>
+    <use href="#leaf" transform="translate(63 40) rotate(155)"/>
+    <use href="#leaf" transform="translate(397 54) rotate(215)"/>
+    <use href="#leaf" transform="translate(374 40) rotate(25)"/>
+    <use href="#leaf" transform="translate(22 248) rotate(-35)"/>
+    <use href="#leaf" transform="translate(30 285) rotate(150)"/>
+    <use href="#leaf" transform="translate(18 420) rotate(-30)"/>
+    <use href="#leaf" transform="translate(26 456) rotate(155)"/>
+    <use href="#leaf" transform="translate(24 594) rotate(-32)"/>
+    <use href="#leaf" transform="translate(31 628) rotate(155)"/>
+    <use href="#leaf" transform="translate(23 735) rotate(-28)"/>
+    <use href="#leaf" transform="translate(418 248) rotate(215)"/>
+    <use href="#leaf" transform="translate(410 285) rotate(30)"/>
+    <use href="#leaf" transform="translate(422 420) rotate(210)"/>
+    <use href="#leaf" transform="translate(414 456) rotate(25)"/>
+    <use href="#leaf" transform="translate(416 594) rotate(212)"/>
+    <use href="#leaf" transform="translate(409 628) rotate(25)"/>
+    <use href="#leaf" transform="translate(417 735) rotate(208)"/>
+    <use href="#leaf" transform="translate(58 776) rotate(180)"/>
+    <use href="#leaf" transform="translate(382 776) rotate(0)"/>
+  </g>
+  <g>
+    <use href="#blossom" transform="translate(25 30) scale(1.45)"/>
+    <use href="#blossom" transform="translate(69 20) scale(1.05)"/>
+    <use href="#blossom" transform="translate(91 58) scale(.72)"/>
+    <use href="#blossom" transform="translate(415 30) scale(1.45)"/>
+    <use href="#blossom" transform="translate(371 20) scale(1.05)"/>
+    <use href="#blossom" transform="translate(349 58) scale(.72)"/>
+    <use href="#blossom" transform="translate(17 206) scale(.9)"/>
+    <use href="#blossom" transform="translate(31 355) scale(.72)"/>
+    <use href="#blossom" transform="translate(16 532) scale(1.05)"/>
+    <use href="#blossom" transform="translate(29 693) scale(.78)"/>
+    <use href="#blossom" transform="translate(423 206) scale(.9)"/>
+    <use href="#blossom" transform="translate(409 355) scale(.72)"/>
+    <use href="#blossom" transform="translate(424 532) scale(1.05)"/>
+    <use href="#blossom" transform="translate(411 693) scale(.78)"/>
+    <use href="#blossom" transform="translate(26 784) scale(1.2)"/>
+    <use href="#blossom" transform="translate(70 784) scale(.8)"/>
+    <use href="#blossom" transform="translate(414 784) scale(1.2)"/>
+    <use href="#blossom" transform="translate(370 784) scale(.8)"/>
+  </g>
+</svg>

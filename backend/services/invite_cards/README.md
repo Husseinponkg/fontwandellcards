@@ -7,7 +7,9 @@ and shows attending, not attending, and total counts.
 
 The FastAPI routes are implemented in `backend/services/cards.py` and mounted at `/cards`
 by `backend/main.py`. This folder contains the templates and static assets used by those routes.
-Card makers can optionally upload a JPEG, PNG, or WebP couple photo (up to 5 MB). Venue and address
+The default Blue Garden theme uses a formal deep-blue layout with a floral border. Navy & Gold and
+Ivory Floral designs are also available. Card makers can
+optionally upload a JPEG, PNG, or WebP couple photo (up to 5 MB). Venue and address
 details display a compact embedded Google Map and a link to open directions. Public cards open with a
 tap-to-open envelope; cards with a couple photo also offer an optional, skippable 3×3 sliding puzzle.
 Uploaded photos retain their natural proportions to avoid cropping; event countdowns use
