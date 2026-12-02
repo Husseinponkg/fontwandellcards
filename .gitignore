@@ -3,3 +3,4 @@ frontend/
 .venv/
 node_modules/
 __pycache__/
+backend/.env

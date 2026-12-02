@@ -1,4 +1,4 @@
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 
 export function apiUrl(path) {
   return `${API_BASE_URL}${path}`
@@ -13,6 +13,14 @@ export async function apiRequest(path, options = {}) {
     },
     ...options,
   })
+
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.toLowerCase().includes('json')) {
+    throw new Error(
+      `The API returned an unexpected response (${response.status}, ${contentType || 'unknown content type'}). Check the API URL and server proxy.`,
+    )
+  }
+
   const payload = await response.json()
 
   if (!response.ok) {
