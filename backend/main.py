@@ -1,9 +1,24 @@
+import os
+
 import uvicorn
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from routes.auth import router as auth_router
 from services.cards import STATIC_DIR, router as cards_router
 
+
+default_origins = [
+    "https://fontwandelevents.com",
+    "https://www.fontwandelevents.com",
+    "http://localhost:5173",
+    "http://localhost:3000",
+]
+origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ORIGINS", ",".join(default_origins)).split(",")
+    if origin.strip()
+]
 
 app = FastAPI(
     title="FontSmartCards API",
@@ -11,6 +26,13 @@ app = FastAPI(
     version="1.0.0",
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(auth_router, prefix="/auth", tags=["Authentication"])
 app.include_router(cards_router, prefix="/cards", tags=["Cards"])
