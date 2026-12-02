@@ -12,17 +12,23 @@ import qrcode
 import requests
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
+from PIL import Image, ImageOps, UnidentifiedImageError
+from starlette.datastructures import UploadFile
 from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
 BASE_DIR = os.path.dirname(__file__)
 TEMPLATE_DIR = os.path.join(BASE_DIR, "invite_cards", "templates")
 STATIC_DIR = os.path.join(BASE_DIR, "invite_cards", "static")
+UPLOAD_DIR = os.path.join(os.path.dirname(BASE_DIR), "uploads", "card-images")
 QR_PREVIEW_IMAGE = os.path.join(BASE_DIR, "image.png")
 router = APIRouter()
 templates = Jinja2Templates(directory=TEMPLATE_DIR)
 DB = os.path.join(BASE_DIR, "cards.db")
 BASE_URL = os.environ.get("BASE_URL", "").rstrip("/")          # public address of this app
+MAX_IMAGE_BYTES = 5 * 1024 * 1024
+MAX_IMAGE_PIXELS = 20_000_000
+ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 # --- NextSMS settings (environment variables, never put the token in code) ---
 NS_API = os.environ.get("NEXTSMS_API", "https://messaging-service.co.tz").rstrip("/")
@@ -33,7 +39,12 @@ WA_ACCOUNT = os.environ.get("NEXTSMS_WA_ACCOUNT", "")
 WA_TEMPLATE = os.environ.get("NEXTSMS_WA_TEMPLATE", "")
 WA_PARAMS = os.environ.get("NEXTSMS_WA_PARAMS", "name,title,link")  # template placeholders, in plain words
 
-THEMES = {"forest": "Forest", "plum": "Plum", "linen": "Linen"}
+THEMES = {
+    "wine": "Wine & Gold",
+    "forest": "Forest",
+    "plum": "Plum",
+    "linen": "Linen",
+}
 KINDS = {"invitation": "Invitation", "contribution": "Contribution"}
 CHANNELS = {
     "sms": "Internet SMS (any phone)",
@@ -43,10 +54,10 @@ CHANNELS = {
 LIMITS = dict(headline=60, title=120, host=80, message=500, date=10, time=30, venue=120,
               address=160, dress=60, rsvp=120, goal=60, method=40, pay_number=40,
               pay_name=80, pay_ref=60, deadline=10)
-DEFAULTS = dict(kind="invitation", theme="forest", headline="You are invited to",
+DEFAULTS = dict(kind="invitation", theme="wine", headline="You are invited to",
                 title="", host="", message="", date="", time="", venue="", address="",
                 dress="", rsvp="", goal="", method="", pay_number="", pay_name="",
-                pay_ref="", deadline="")
+                pay_ref="", deadline="", image="")
 FINAL = {"DELIVERED", "READ", "UNDELIVERABLE", "EXPIRED", "REJECTED", "FAILED"}
 
 
@@ -65,6 +76,51 @@ def db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )""")
     return con
+
+
+async def save_couple_image(upload):
+    if not isinstance(upload, UploadFile) or not upload.filename:
+        return ""
+
+    try:
+        raw = await upload.read(MAX_IMAGE_BYTES + 1)
+    finally:
+        await upload.close()
+
+    if len(raw) > MAX_IMAGE_BYTES:
+        raise ValueError("The couple photo must be 5 MB or smaller.")
+    if not raw:
+        raise ValueError("The uploaded couple photo is empty.")
+
+    try:
+        with Image.open(io.BytesIO(raw)) as source:
+            if source.format not in ALLOWED_IMAGE_FORMATS:
+                raise ValueError("Upload a JPEG, PNG, or WebP couple photo.")
+            if source.width * source.height > MAX_IMAGE_PIXELS:
+                raise ValueError("The couple photo dimensions are too large.")
+            source.verify()
+
+        with Image.open(io.BytesIO(raw)) as source:
+            image = ImageOps.exif_transpose(source)
+            image.thumbnail((1600, 1600))
+            if "A" in image.getbands() or "transparency" in image.info:
+                rgba = image.convert("RGBA")
+                normalized = Image.new("RGB", rgba.size, "white")
+                normalized.paste(rgba, mask=rgba.getchannel("A"))
+                image = normalized
+            else:
+                image = image.convert("RGB")
+
+            output = io.BytesIO()
+            image.save(output, format="JPEG", quality=88, optimize=True)
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
+        raise ValueError("Upload a valid JPEG, PNG, or WebP couple photo.") from exc
+
+    os.makedirs(UPLOAD_DIR, exist_ok=True)
+    filename = f"{secrets.token_hex(16)}.jpg"
+    with open(os.path.join(UPLOAD_DIR, filename), "xb") as image_file:
+        image_file.write(output.getvalue())
+    return filename
 
 
 def pretty_date(v):
@@ -305,7 +361,7 @@ async def create(request: Request):
     form = await request.form()
     c = {k: str(form.get(k, "")).strip()[:n] for k, n in LIMITS.items()}
     c["kind"] = form.get("kind") if form.get("kind") in KINDS else "invitation"
-    c["theme"] = form.get("theme") if form.get("theme") in THEMES else "forest"
+    c["theme"] = form.get("theme") if form.get("theme") in THEMES else "wine"
     if not c["title"]:
         return templates.TemplateResponse(
             request=request,
@@ -316,6 +372,18 @@ async def create(request: Request):
             },
             status_code=400,
         )
+    try:
+        c["image"] = await save_couple_image(form.get("couple_image"))
+    except ValueError as exc:
+        return templates.TemplateResponse(
+            request=request,
+            name="index.html",
+            context={
+                "c": {**DEFAULTS, **c}, "themes": THEMES, "kinds": KINDS,
+                "error": str(exc),
+            },
+            status_code=400,
+        )
     card_id, key = secrets.token_urlsafe(6), secrets.token_urlsafe(16)
     c["key"] = key                      # owner secret: unlocks the send page, never shown on the public card
     with db() as con:
@@ -323,6 +391,20 @@ async def create(request: Request):
     return RedirectResponse(
         request.url_for("manage", card_id=card_id, key=key),
         status_code=303,
+    )
+
+
+@router.get("/uploads/{filename}", name="couple_image")
+async def couple_image(filename: str):
+    if not re.fullmatch(r"[a-f0-9]{32}\.jpg", filename):
+        raise HTTPException(status_code=404, detail="Image not found")
+    image_path = os.path.join(UPLOAD_DIR, filename)
+    if not os.path.isfile(image_path):
+        raise HTTPException(status_code=404, detail="Image not found")
+    return FileResponse(
+        image_path,
+        media_type="image/jpeg",
+        headers={"Cache-Control": "public, max-age=31536000, immutable"},
     )
 
 

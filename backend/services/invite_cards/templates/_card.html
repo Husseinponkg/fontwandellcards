@@ -2,9 +2,17 @@
 <div data-row {% if not val %}hidden{% endif %}><dt>{{ label }}</dt>
 <dd data-f="{{ key }}">{{ (val|pretty_date) if fmt == 'date' else val }}</dd></div>
 {%- endmacro %}
+{% set map_query = [c.venue, c.address]|select|join(', ') %}
 <article class="card theme-{{ c.theme }}" id="card">
   <div class="frame">
     <p class="headline" data-f="headline">{{ c.headline }}</p>
+    <figure class="couple-photo" data-couple-photo {% if not c.image %}hidden{% endif %}>
+      {% if c.image %}
+      <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Couple portrait">
+      {% else %}
+      <img data-couple-image alt="Couple portrait">
+      {% endif %}
+    </figure>
     <h2 class="title" data-f="title">{{ c.title or 'Your event title' }}</h2>
     <p class="host" data-row {% if not c.host %}hidden{% endif %}>hosted by <span data-f="host">{{ c.host }}</span></p>
     <p class="msg" data-f="message">{{ c.message }}</p>
@@ -17,6 +25,17 @@
       {{ row('Dress code', 'dress', c.dress) }}
       {{ row('RSVP', 'rsvp', c.rsvp) }}
     </dl>
+
+    <div class="map-location" data-map-location {% if not map_query %}hidden{% endif %}>
+      <iframe data-map-frame
+        title="Map to {{ c.venue or c.address }}"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        {% if map_query %}src="https://maps.google.com/maps?q={{ map_query|urlencode }}&amp;output=embed"{% endif %}></iframe>
+      <a data-map-link
+        {% if map_query %}href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query|urlencode }}"{% else %}hidden{% endif %}
+        target="_blank" rel="noopener">Open in Google Maps</a>
+    </div>
 
     <section class="give" {% if c.kind != 'contribution' %}hidden{% endif %}>
       <h3>How to contribute</h3>

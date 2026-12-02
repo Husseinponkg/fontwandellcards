@@ -6,6 +6,12 @@ Guests can RSVP and leave a message on the public card; replies are visible on i
 
 The FastAPI routes are implemented in `backend/services/cards.py` and mounted at `/cards`
 by `backend/main.py`. This folder contains the templates and static assets used by those routes.
+Card makers can optionally upload a JPEG, PNG, or WebP couple photo (up to 5 MB). Venue and address
+details display an embedded Google Map and a link to open directions.
+
+The service needs a writable image directory:
+
+    sudo install -d -o www-data -g www-data -m 750 /var/www/fontwandellcards/backend/uploads/card-images
 
 ## Run
 From the `backend` directory:

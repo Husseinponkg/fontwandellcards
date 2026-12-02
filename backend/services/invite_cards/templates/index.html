@@ -4,13 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card maker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=4">
 </head>
 <body>
 <header class="top"><h1>Card maker</h1><p>Design an invitation or contribution card, then share it or print it.</p></header>
 <main class="studio">
-  <form id="f" method="post" action="{{ url_for('create') }}" class="panel">
+  <form id="f" method="post" action="{{ url_for('create') }}" enctype="multipart/form-data" class="panel">
     {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
     <fieldset><legend>Card type</legend>
@@ -28,6 +28,10 @@
       <label>Title<input name="title" value="{{ c.title }}" maxlength="120" required placeholder="Amina &amp; Joseph's wedding"></label>
       <label>Hosted by<input name="host" value="{{ c.host }}" maxlength="80"></label>
       <label>Message<textarea name="message" rows="3" maxlength="500">{{ c.message }}</textarea></label>
+      <label class="upload-field">Couple photo (optional)
+        <input type="file" name="couple_image" accept="image/jpeg,image/png,image/webp">
+        <small>JPEG, PNG, or WebP; maximum 5 MB.</small>
+      </label>
       <div class="two">
         <label>Date<input type="date" name="date" value="{{ c.date }}"></label>
         <label>Time<input name="time" value="{{ c.time }}" maxlength="30" placeholder="4:00 PM"></label>
@@ -60,6 +64,6 @@
     {% set card_id = None %}{% include "_card.html" %}
   </section>
 </main>
-<script src="{{ url_for('cards_static', path='app.js') }}"></script>
+<script src="{{ url_for('cards_static', path='app.js') }}?v=3"></script>
 </body>
 </html>
