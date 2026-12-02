@@ -1,6 +1,6 @@
 """Invitation and contribution card routes and services."""
-import io
 import hashlib
+import io
 import json
 import os
 import re
@@ -110,6 +110,7 @@ def db():
         card_id TEXT NOT NULL,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )""")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_guest_tokens_card_hash ON guest_tokens(card_id, token_hash)")
     con.execute("CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY)")
     migrated = con.execute(
         "SELECT 1 FROM schema_migrations WHERE name='guest-roster-v1'"
@@ -526,7 +527,7 @@ def manage_page(request, card_id, key, c, result=None, error=None, form=None, co
                             (card_id,)).fetchall()
         feedback = con.execute(
             """SELECT guest_name,guest_phone,response,message,created_at
-               FROM feedback WHERE card_id=? ORDER BY id DESC LIMIT 200""",
+               FROM feedback WHERE card_id=? ORDER BY id DESC""",
             (card_id,),
         ).fetchall()
         guests = con.execute(
@@ -759,12 +760,29 @@ async def submit_feedback(request: Request, card_id: str):
             status_code=303,
         )
     with db() as con:
-        cursor = con.execute(
-            """INSERT INTO feedback (card_id, guest_name, guest_phone, response, message)
-               VALUES (?, ?, ?, ?, ?)""",
-            (card_id, guest_name, guest_phone, response, message),
+        invited_guest = con.execute(
+            "SELECT id FROM guests WHERE card_id=? AND phone=?",
+            (card_id, guest_phone),
+        ).fetchone()
+        if invited_guest:
+            con.execute(
+                """UPDATE guests SET name=?,response=?,message=?,responded_at=CURRENT_TIMESTAMP
+                   WHERE id=? AND card_id=?""",
+                (guest_name, response, message, invited_guest[0], card_id),
+            )
+            feedback_id = None
+        else:
+            cursor = con.execute(
+                """INSERT INTO feedback (card_id, guest_name, guest_phone, response, message)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (card_id, guest_name, guest_phone, response, message),
+            )
+            feedback_id = cursor.lastrowid
+    if feedback_id is None:
+        return RedirectResponse(
+            f"{request.url_for('view', card_id=card_id)}?feedback=sent#feedback",
+            status_code=303,
         )
-        feedback_id = cursor.lastrowid
     return RedirectResponse(
         f"{request.url_for('view', card_id=card_id)}?rsvp={feedback_id}#feedback",
         status_code=303,

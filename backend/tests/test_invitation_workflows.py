@@ -21,7 +21,9 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
         with cards.db() as con:
             con.execute(
                 "INSERT INTO cards (id,data) VALUES (?,?)",
-                ("test-card", json.dumps({**cards.DEFAULTS, "title": "Family Celebration"})),
+                ("test-card", json.dumps({
+                    **cards.DEFAULTS, "title": "Family Celebration", "key": "private-key",
+                })),
             )
 
     def tearDown(self):
@@ -174,6 +176,25 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
         values = list(workbook.active.values)
         self.assertEqual(values[0], ("Name", "Phone", "Status"))
         self.assertEqual(values[1], ("'=1+1", "255712345678", "Attending"))
+
+    async def test_owner_downloads_guest_template_and_attendance_report(self):
+        with cards.db() as con:
+            con.execute(
+                """INSERT INTO guests
+                   (card_id,name,phone,response,message,invited_at,responded_at)
+                   VALUES (?,?,?,?,?,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP)""",
+                ("test-card", "Asha", "255754000111", "attending", "See you there"),
+            )
+
+        template = await cards.guest_template("test-card", "private-key")
+        template_book = load_workbook(BytesIO(template.body), data_only=True)
+        self.assertEqual(list(template_book.active.values), [("Name", "Phone")])
+
+        report = await cards.attendance_report("test-card", "private-key")
+        report_book = load_workbook(BytesIO(report.body), data_only=True)
+        rows = list(report_book.active.values)
+        self.assertEqual(rows[0][:3], ("Name", "Phone", "Attendance status"))
+        self.assertEqual(rows[1][:3], ("Asha", "255754000111", "Attending"))
 
 
 if __name__ == "__main__":
