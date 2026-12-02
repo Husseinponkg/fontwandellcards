@@ -31,17 +31,18 @@
       </fieldset>
 
       <fieldset><legend>Guests</legend>
-        <label>One per line: number, then an optional name
+        <p class="hint">Enter one guest for a single send or several for a bulk send. Each invitation gets its own RSVP link.</p>
+        <label>One per line: phone number, then an optional name
           <textarea name="recipients" rows="6" placeholder="255712345678, Asha&#10;0754000111, John">{{ recipients }}</textarea></label>
       </fieldset>
 
       <fieldset class="for-text"><legend>Message</legend>
-        <label>Use {name} to put each guest's name in
+        <label>Use {name} and {link} to personalize each invitation
           <textarea name="text" rows="4">{{ text }}</textarea></label>
       </fieldset>
 
       <fieldset class="for-wa" hidden><legend>WhatsApp template</legend>
-        <p class="hint">WhatsApp needs a template approved by Meta. List its placeholders in order. You can use name, title, date, venue and link.</p>
+        <p class="hint">WhatsApp needs a template approved by Meta. List its placeholders in order. Include <code>link</code> so each guest receives a personal RSVP link.</p>
         <div class="two">
           <label>Account<input name="wa_account" value="{{ wa_account }}"></label>
           <label>Template name<input name="wa_template" value="{{ wa_template }}"></label>
@@ -53,6 +54,25 @@
       <label class="check"><input type="checkbox" name="test" value="1" {{ 'checked' if f.get('test') }}> Test only: check the numbers and message without sending or paying</label>
       <button class="primary" type="submit" {{ 'disabled' if not configured }}>Send card</button>
     </form>
+
+    <section>
+      <h2 class="h2">Import guests from Excel</h2>
+      <p class="hint">Use the template columns <strong>Name</strong> and <strong>Phone</strong>. Imported guests will appear in the send list.</p>
+      <p><a class="btn" href="{{ url_for('guest_template', card_id=card_id, key=key) }}">Download blank guest template</a></p>
+      <form method="post" enctype="multipart/form-data"
+        action="{{ url_for('import_guests', card_id=card_id, key=key) }}" class="panel">
+        <label>Excel guest list (.xlsx)
+          <input type="file" name="guest_file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+        </label>
+        <button class="btn" type="submit">Import guests</button>
+      </form>
+      {% if import_result %}
+      <p class="note" role="status">{{ import_result.imported }} guest(s) imported; {{ import_result.skipped }} row(s) skipped.</p>
+      {% endif %}
+      {% if import_errors %}
+      <ul class="error" role="alert">{% for item in import_errors %}<li>{{ item }}</li>{% endfor %}</ul>
+      {% endif %}
+    </section>
 
     <section>
       <h2 class="h2">Sent messages</h2>
@@ -70,19 +90,29 @@
       <div class="rsvp-totals" aria-label="RSVP totals">
         <div><span>Attending</span><strong>{{ rsvp_counts.attending }}</strong></div>
         <div><span>Not attending</span><strong>{{ rsvp_counts.declined }}</strong></div>
+        <div><span>Awaiting RSVP</span><strong>{{ rsvp_counts.pending }}</strong></div>
+        <div><span>Invitations sent</span><strong>{{ rsvp_counts.invited }}</strong></div>
         <div><span>Total responses</span><strong>{{ rsvp_counts.total }}</strong></div>
+        <div><span>Guest list</span><strong>{{ rsvp_counts.guests }}</strong></div>
       </div>
-      <h3 class="h2">Guest RSVP list</h3>
-      {% if feedback %}
-      {% if feedback|length < rsvp_counts.total %}<p class="hint">Showing the latest {{ feedback|length }} of {{ rsvp_counts.total }} responses.</p>{% endif %}
+      <h3 class="h2">Guest list and RSVP status</h3>
+      <p><a class="btn" href="{{ url_for('attendance_report', card_id=card_id, key=key) }}">Download attendance Excel report</a></p>
+      {% if guest_rows or feedback %}
       <div class="scroll"><table>
-        <thead><tr><th>Name</th><th>Attendance</th><th>Message</th><th>Received</th></tr></thead>
-        <tbody>{% for item in feedback %}
-          <tr><td>{{ item[0] }}</td><td>{{ 'Attending' if item[1] == 'attending' else 'Not attending' }}</td>
-          <td>{{ item[2] }}</td><td>{{ item[3] }}</td></tr>
-        {% endfor %}</tbody>
+        <thead><tr><th>Name</th><th>Phone</th><th>Attendance</th><th>Message</th><th>Updated</th></tr></thead>
+        <tbody>
+          {% for item in guest_rows %}
+          <tr><td>{{ item.name }}</td><td>{{ item.phone }}</td><td>{{ item.status }}</td>
+          <td>{{ item.message }}</td><td>{{ item.date }}</td></tr>
+          {% endfor %}
+          {% for item in feedback %}
+          <tr><td>{{ item[0] }}</td><td>{{ item[1] }}</td>
+          <td>{{ 'Attending' if item[2] == 'attending' else 'Not attending' }}</td>
+          <td>{{ item[3] }}</td><td>{{ item[4] }}</td></tr>
+          {% endfor %}
+        </tbody>
       </table></div>
-      {% else %}<p class="hint">No guest responses yet.</p>{% endif %}
+      {% else %}<p class="hint">No guests or responses yet. Import a guest list or send an invitation to add recipients.</p>{% endif %}
     </section>
   </div>
 

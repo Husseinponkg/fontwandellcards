@@ -1,5 +1,6 @@
 """Invitation and contribution card routes and services."""
 import io
+import hashlib
 import json
 import os
 import re
@@ -7,9 +8,12 @@ import secrets
 import sqlite3
 from datetime import datetime
 from urllib.parse import quote
+from zipfile import BadZipFile
 
 import qrcode
 import requests
+from openpyxl import Workbook, load_workbook
+from openpyxl.utils.exceptions import InvalidFileException
 from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
@@ -31,6 +35,8 @@ DB = os.path.join(BASE_DIR, "cards.db")
 BASE_URL = os.environ.get("BASE_URL", "https://fontwandelevents.com").rstrip("/")  # public address of this app
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_IMAGE_PIXELS = 20_000_000
+MAX_GUEST_WORKBOOK_BYTES = 5 * 1024 * 1024
+MAX_GUEST_WORKBOOK_ROWS = 5000
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 # --- NextSMS settings (environment variables, never put the token in code) ---
@@ -83,6 +89,40 @@ def db():
         message TEXT NOT NULL DEFAULT '',
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )""")
+    feedback_columns = {row[1] for row in con.execute("PRAGMA table_info(feedback)")}
+    if "guest_phone" not in feedback_columns:
+        con.execute("ALTER TABLE feedback ADD COLUMN guest_phone TEXT NOT NULL DEFAULT ''")
+    con.execute("""CREATE TABLE IF NOT EXISTS guests (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        card_id TEXT NOT NULL,
+        name TEXT NOT NULL DEFAULT '',
+        phone TEXT NOT NULL,
+        response TEXT,
+        message TEXT NOT NULL DEFAULT '',
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        invited_at TEXT,
+        responded_at TEXT,
+        UNIQUE(card_id, phone)
+    )""")
+    con.execute("""CREATE TABLE IF NOT EXISTS guest_tokens (
+        token_hash TEXT PRIMARY KEY,
+        guest_id INTEGER NOT NULL,
+        card_id TEXT NOT NULL,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )""")
+    con.execute("CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY)")
+    migrated = con.execute(
+        "SELECT 1 FROM schema_migrations WHERE name='guest-roster-v1'"
+    ).fetchone()
+    if not migrated:
+        con.execute(
+            """INSERT OR IGNORE INTO guests (card_id, phone, name, invited_at)
+               SELECT card_id, to_num, COALESCE(MAX(name), ''), MIN(sent_at)
+               FROM sends
+               WHERE card_id IS NOT NULL AND to_num IS NOT NULL AND to_num != ''
+               GROUP BY card_id, to_num"""
+        )
+        con.execute("INSERT INTO schema_migrations (name) VALUES ('guest-roster-v1')")
     return con
 
 
@@ -172,6 +212,21 @@ def load_owned(card_id, key):
     return c
 
 
+def load_guest_invite(card_id, token):
+    if not token or not re.fullmatch(r"[A-Za-z0-9_-]{20,128}", token):
+        return None
+    with db() as con:
+        row = con.execute(
+            """SELECT g.id,g.name,g.phone,g.response
+               FROM guest_tokens t JOIN guests g ON g.id=t.guest_id
+               WHERE t.card_id=? AND t.token_hash=?""",
+            (card_id, guest_token_hash(token)),
+        ).fetchone()
+    if not row:
+        return None
+    return {"id": row[0], "name": row[1], "phone": row[2], "response": row[3]}
+
+
 # ----------------------------------------------------------------- NextSMS client
 class SendError(Exception):
     pass
@@ -224,6 +279,88 @@ def parse_recipients(text):
     return good, bad
 
 
+def parse_guest_workbook(raw):
+    try:
+        workbook = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+    except (BadZipFile, InvalidFileException, OSError, ValueError) as exc:
+        raise ValueError("Upload a valid .xlsx guest workbook.") from exc
+
+    try:
+        rows = workbook.active.iter_rows(values_only=True)
+        headers = next(rows, None)
+        if not headers:
+            raise ValueError("The Excel sheet is empty. Add Name and Phone columns.")
+
+        def header_key(value):
+            return re.sub(r"[\s_-]+", "", str(value or "").strip().lower())
+
+        normalized = [header_key(value) for value in headers]
+        name_headers = {"name", "guest", "guestname", "fullname", "jina", "jinalamgeni"}
+        phone_headers = {
+            "phone", "phonenumber", "mobile", "mobilenumber", "number", "simu", "nambayasimu",
+        }
+        name_index = next((i for i, value in enumerate(normalized) if value in name_headers), None)
+        phone_index = next((i for i, value in enumerate(normalized) if value in phone_headers), None)
+        if name_index is None or phone_index is None:
+            raise ValueError("The first sheet must include Name and Phone columns.")
+
+        guests, errors, seen = [], [], set()
+        for row_number, row in enumerate(rows, start=2):
+            if row_number > MAX_GUEST_WORKBOOK_ROWS + 1:
+                raise ValueError(f"The workbook can contain at most {MAX_GUEST_WORKBOOK_ROWS} guest rows.")
+            if not row or not any(value is not None and str(value).strip() for value in row):
+                continue
+            name = str(row[name_index] or "").strip() if name_index < len(row) else ""
+            phone_value = row[phone_index] if phone_index < len(row) else ""
+            if isinstance(phone_value, (int, float)) and float(phone_value).is_integer():
+                raw_phone = str(int(phone_value))
+            else:
+                raw_phone = str(phone_value or "").strip()
+            phone = norm_number(raw_phone)
+            if not name or not phone:
+                errors.append(f"Row {row_number}: enter a name and a valid Tanzania phone number.")
+                continue
+            if phone in seen:
+                errors.append(f"Row {row_number}: duplicate phone number {phone} was skipped.")
+                continue
+            seen.add(phone)
+            guests.append({"name": name[:100], "phone": phone})
+        return guests, errors
+    finally:
+        workbook.close()
+
+
+def workbook_bytes(sheet_name, headers, rows=()):
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = sheet_name
+    sheet.append(headers)
+    for row in rows:
+        cells = []
+        for value in row:
+            text = "" if value is None else str(value)
+            if text.lstrip().startswith(("=", "+", "-", "@")):
+                text = "'" + text
+            cells.append(text)
+        sheet.append(cells)
+    sheet.freeze_panes = "A2"
+    sheet.auto_filter.ref = sheet.dimensions
+    for column in sheet.columns:
+        width = min(max(max(len(str(cell.value or "")) for cell in column) + 2, 12), 42)
+        sheet.column_dimensions[column[0].column_letter].width = width
+    output = io.BytesIO()
+    workbook.save(output)
+    return output.getvalue()
+
+
+def guest_token_hash(token):
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def guest_invitation_url(link, token):
+    return f"{link}?guest={quote(token, safe='')}#feedback"
+
+
 def chunks(seq, n=500):
     for i in range(0, len(seq), n):
         yield seq[i:i + n]
@@ -233,17 +370,64 @@ def send_card(request, card_id, c, link, channel, recips, text, form, test):
     ref = f"card-{card_id}"
     prefix = "/test" if test else ""
     names = {r["to"]: r["name"] for r in recips}
+    prepared = []
+    for recipient in recips:
+        token = secrets.token_urlsafe(24)
+        prepared.append({
+            **recipient,
+            "invite_token": token,
+            "invite_link": guest_invitation_url(link, token),
+        })
     out = []
 
     def collect(data):
+        batch_out = []
         for m in data.get("messages", []):
             st = m.get("status", {})
             mid = m.get("messageId")
-            out.append(dict(to=m.get("to", ""), name=names.get(m.get("to"), ""),
-                            group=st.get("groupName", ""), detail=st.get("name", ""),
-                            mid=str(mid) if mid else None))
+            to_num = str(m.get("to", ""))
+            batch_out.append(dict(to=to_num, name=names.get(to_num, ""),
+                                  group=st.get("groupName", ""), detail=st.get("name", ""),
+                                  mid=str(mid) if mid else None))
+        out.extend(batch_out)
+        return batch_out
 
-    for batch in chunks(recips):
+    def format_text(recipient):
+        return (text.replace("{name}", recipient["name"] or "Friend")
+                .replace("{link}", recipient["invite_link"]))
+
+    def record_batch(batch, batch_out):
+        if test:
+            return
+        with db() as con:
+            for recipient in batch:
+                con.execute(
+                    """INSERT INTO guests (card_id, name, phone, invited_at)
+                       VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+                       ON CONFLICT(card_id, phone) DO UPDATE SET
+                         name=CASE WHEN excluded.name != '' THEN excluded.name ELSE guests.name END,
+                         invited_at=CURRENT_TIMESTAMP""",
+                    (card_id, recipient["name"], recipient["to"]),
+                )
+                guest_id = con.execute(
+                    "SELECT id FROM guests WHERE card_id=? AND phone=?",
+                    (card_id, recipient["to"]),
+                ).fetchone()[0]
+                con.execute(
+                    "INSERT OR IGNORE INTO guest_tokens (token_hash,guest_id,card_id) VALUES (?,?,?)",
+                    (guest_token_hash(recipient["invite_token"]), guest_id, card_id),
+                )
+            for item in batch_out:
+                if item["mid"]:
+                    con.execute(
+                        """INSERT INTO sends
+                           (card_id,to_num,name,channel,message_id,status)
+                           VALUES (?,?,?,?,?,?)""",
+                        (card_id, item["to"], item["name"], channel,
+                         item["mid"], item["detail"] or item["group"]),
+                    )
+
+    for batch in chunks(prepared):
         if channel == "whatsapp":
             keys = [k.strip() for k in form.get("wa_params", "").split(",") if k.strip()]
             values = dict(title=c["title"], date=pretty_date(c["date"]) or "soon",
@@ -253,19 +437,26 @@ def send_card(request, card_id, c, link, channel, recips, text, form, test):
                     "to": [int(r["to"]) for r in batch], "reference": ref}
             if not body["account"] or not body["template"]:
                 raise SendError("Enter your WhatsApp account and template name.")
+            if "link" not in keys:
+                raise SendError("Add a link placeholder to the WhatsApp template and its parameter list for RSVP tracking.")
             if keys:
                 body["personalisation"] = [
-                    {k: (r["name"] or "Guest") if k == "name" else values.get(k, "-") for k in keys}
+                    {
+                        k: ((r["name"] or "Guest") if k == "name"
+                            else r["invite_link"] if k == "link"
+                            else values.get(k, "-"))
+                        for k in keys
+                    }
                     for r in batch]
             if form.get("wa_qr_header") and card_id:
                 body["header"] = {"image": {"file": public_url(request, "qr", card_id=card_id)}}
-            collect(ns_call("POST", f"/api/whatsapp/v2{prefix}/text/single", json=body))
+            batch_out = collect(ns_call("POST", f"/api/whatsapp/v2{prefix}/text/single", json=body))
         elif channel == "sms":
             messages = [
                 {
                     "from": NS_SENDER,
                     "to": recipient["to"],
-                    "text": text.replace("{name}", recipient["name"] or "Friend"),
+                    "text": format_text(recipient),
                 }
                 for recipient in batch
             ]
@@ -282,21 +473,23 @@ def send_card(request, card_id, c, link, channel, recips, text, form, test):
             else:
                 body = {"messages": messages, "flash": 0, "reference": ref}
                 path = f"/api/sms/v2{prefix}/text/multi"
-            collect(ns_call("POST", path, json=body))
-        elif "{name}" in text:
-            msgs = [{"from": NS_SENDER, "to": r["to"], "text": text.replace("{name}", r["name"] or "Friend")}
-                    for r in batch]
-            collect(ns_call("POST", f"/api/{channel}/v2{prefix}/text/multi", json={"messages": msgs, "reference": ref}))
+            batch_out = collect(ns_call("POST", path, json=body))
         else:
-            body = {"from": NS_SENDER, "to": [r["to"] for r in batch], "text": text, "reference": ref}
-            collect(ns_call("POST", f"/api/{channel}/v2{prefix}/text/single", json=body))
-
-    if not test:
-        with db() as con:
-            for o in out:
-                if o["mid"]:
-                    con.execute("INSERT INTO sends (card_id,to_num,name,channel,message_id,status) VALUES (?,?,?,?,?,?)",
-                                (card_id, o["to"], o["name"], channel, o["mid"], o["detail"] or o["group"]))
+            messages = [
+                {"from": NS_SENDER, "to": recipient["to"], "text": format_text(recipient)}
+                for recipient in batch
+            ]
+            if len(messages) == 1:
+                body = {
+                    "from": messages[0]["from"], "to": [messages[0]["to"]],
+                    "text": messages[0]["text"], "reference": ref,
+                }
+                path = f"/api/{channel}/v2{prefix}/text/single"
+            else:
+                body = {"messages": messages, "reference": ref}
+                path = f"/api/{channel}/v2{prefix}/text/multi"
+            batch_out = collect(ns_call("POST", path, json=body))
+        record_batch(batch, batch_out)
     return out
 
 
@@ -321,40 +514,77 @@ def default_text(c, link):
             parts.append(f"Contribution details: {contribution_details}.")
     if c["rsvp"]:
         parts.append(f"RSVP: {c['rsvp']}.")
-    parts.append(f"Card details: {link}")
+    parts.append("Card details: {link}")
     return " ".join(parts)
 
 
-def manage_page(request, card_id, key, c, result=None, error=None, form=None, code=200):
+def manage_page(request, card_id, key, c, result=None, error=None, form=None, code=200,
+                import_result=None, import_errors=None):
     link = card_url(request, card_id)
     with db() as con:
         sends = con.execute("SELECT to_num,name,channel,status,sent_at,message_id FROM sends WHERE card_id=? ORDER BY id DESC LIMIT 200",
                             (card_id,)).fetchall()
         feedback = con.execute(
-            "SELECT guest_name,response,message,created_at FROM feedback WHERE card_id=? ORDER BY id DESC LIMIT 200",
+            """SELECT guest_name,guest_phone,response,message,created_at
+               FROM feedback WHERE card_id=? ORDER BY id DESC LIMIT 200""",
             (card_id,),
         ).fetchall()
-        rsvp_counts = con.execute(
+        guests = con.execute(
+            """SELECT name,phone,response,message,created_at,invited_at,responded_at
+               FROM guests WHERE card_id=? ORDER BY created_at,id""",
+            (card_id,),
+        ).fetchall()
+        feedback_counts = con.execute(
             """SELECT COUNT(*),
                       COALESCE(SUM(CASE WHEN response='attending' THEN 1 ELSE 0 END), 0),
                       COALESCE(SUM(CASE WHEN response='declined' THEN 1 ELSE 0 END), 0)
                FROM feedback WHERE card_id=?""",
             (card_id,),
         ).fetchone()
+        guest_counts = con.execute(
+            """SELECT COUNT(*),
+                      COALESCE(SUM(CASE WHEN invited_at IS NOT NULL THEN 1 ELSE 0 END), 0),
+                      COALESCE(SUM(CASE WHEN response='attending' THEN 1 ELSE 0 END), 0),
+                      COALESCE(SUM(CASE WHEN response='declined' THEN 1 ELSE 0 END), 0),
+                      COALESCE(SUM(CASE WHEN invited_at IS NOT NULL AND response IS NULL THEN 1 ELSE 0 END), 0),
+                      COALESCE(SUM(CASE WHEN invited_at IS NULL THEN 1 ELSE 0 END), 0)
+               FROM guests WHERE card_id=?""",
+            (card_id,),
+        ).fetchone()
+    guest_rows = []
+    for name, phone, response, message, created_at, invited_at, responded_at in guests:
+        status = (
+            "Attending" if response == "attending"
+            else "Not attending" if response == "declined"
+            else "Awaiting RSVP" if invited_at
+            else "Not sent"
+        )
+        guest_rows.append({
+            "name": name, "phone": phone, "status": status, "message": message,
+            "date": responded_at or invited_at or created_at,
+        })
     f = form or {}
+    recipient_text = f.get("recipients")
+    if recipient_text is None:
+        recipient_text = "\n".join(f"{guest['phone']}, {guest['name']}" for guest in guest_rows)
     return templates.TemplateResponse(
         request=request,
         name="manage.html",
         context={
             "c": c, "card_id": card_id, "key": key, "link": link, "sends": sends,
-            "feedback": feedback,
+            "feedback": feedback, "guest_rows": guest_rows,
             "rsvp_counts": {
-                "total": rsvp_counts[0], "attending": rsvp_counts[1], "declined": rsvp_counts[2],
+                "guests": guest_counts[0], "invited": guest_counts[1],
+                "attending": guest_counts[2] + feedback_counts[1],
+                "declined": guest_counts[3] + feedback_counts[2],
+                "pending": guest_counts[4], "not_sent": guest_counts[5],
+                "total": guest_counts[2] + guest_counts[3] + feedback_counts[0],
             },
-            "result": result, "error": error, "channels": CHANNELS,
+            "result": result, "error": error, "import_result": import_result,
+            "import_errors": import_errors or [], "channels": CHANNELS,
             "configured": bool(NS_TOKEN), "sender": NS_SENDER, "f": f,
             "text": f.get("text") or default_text(c, link),
-            "recipients": f.get("recipients", ""), "channel": f.get("channel", "sms"),
+            "recipients": recipient_text, "channel": f.get("channel", "sms"),
             "wa_account": f.get("wa_account", WA_ACCOUNT),
             "wa_template": f.get("wa_template", WA_TEMPLATE),
             "wa_params": f.get("wa_params", WA_PARAMS),
@@ -444,9 +674,13 @@ async def view(request: Request, card_id: str):
     c = load(card_id)
     link = card_url(request, card_id)
     share = "https://wa.me/?text=" + quote(f"{c['title']} - {link}")
-    feedback_response = None
+    invite_token = request.query_params.get("guest", "")
+    invite = load_guest_invite(card_id, invite_token)
+    if invite_token and not invite:
+        raise HTTPException(status_code=404, detail="This guest invitation link is not valid.")
+    feedback_response = invite["response"] if invite else None
     rsvp_id = request.query_params.get("rsvp", "")
-    if re.fullmatch(r"[0-9]{1,18}", rsvp_id):
+    if feedback_response is None and re.fullmatch(r"[0-9]{1,18}", rsvp_id):
         with db() as con:
             row = con.execute(
                 "SELECT response FROM feedback WHERE id=? AND card_id=?",
@@ -465,7 +699,9 @@ async def view(request: Request, card_id: str):
             "feedback_sent": feedback_response is not None or request.query_params.get("feedback") == "sent",
             "feedback_response": feedback_response,
             "feedback_error": None,
-            "guest_name": "",
+            "guest_name": invite["name"] if invite else "",
+            "guest_phone": invite["phone"] if invite else "",
+            "invite_token": invite_token,
             "selected_response": "",
             "feedback_message": "",
         },
@@ -479,7 +715,17 @@ async def submit_feedback(request: Request, card_id: str):
     guest_name = str(form.get("guest_name", "")).strip()[:100]
     response = str(form.get("response", "")).strip()
     message = str(form.get("message", "")).strip()[:500]
+    invite_token = str(form.get("guest_token") or request.query_params.get("guest", "")).strip()
+    invite = load_guest_invite(card_id, invite_token)
+    if invite_token and not invite:
+        raise HTTPException(status_code=404, detail="This guest invitation link is not valid.")
+    guest_phone = invite["phone"] if invite else norm_number(str(form.get("guest_phone", "")).strip())
+    error = None
     if not guest_name or response not in {"attending", "declined"}:
+        error = "Enter your name and choose whether you can attend."
+    elif not guest_phone:
+        error = "Enter a valid Tanzania phone number."
+    if error:
         link = card_url(request, card_id)
         share = "https://wa.me/?text=" + quote(f"{c['title']} - {link}")
         return templates.TemplateResponse(
@@ -492,17 +738,31 @@ async def submit_feedback(request: Request, card_id: str):
                 "share": share,
                 "feedback_sent": False,
                 "feedback_response": None,
-                "feedback_error": "Enter your name and choose whether you can attend.",
+                "feedback_error": error,
                 "guest_name": guest_name,
+                "guest_phone": guest_phone or str(form.get("guest_phone", "")).strip(),
+                "invite_token": invite_token,
                 "selected_response": response,
                 "feedback_message": message,
             },
             status_code=400,
         )
+    if invite:
+        with db() as con:
+            con.execute(
+                """UPDATE guests SET name=?,response=?,message=?,responded_at=CURRENT_TIMESTAMP
+                   WHERE id=? AND card_id=?""",
+                (guest_name, response, message, invite["id"], card_id),
+            )
+        return RedirectResponse(
+            f"{request.url_for('view', card_id=card_id)}?guest={quote(invite_token, safe='')}#feedback",
+            status_code=303,
+        )
     with db() as con:
         cursor = con.execute(
-            "INSERT INTO feedback (card_id, guest_name, response, message) VALUES (?, ?, ?, ?)",
-            (card_id, guest_name, response, message),
+            """INSERT INTO feedback (card_id, guest_name, guest_phone, response, message)
+               VALUES (?, ?, ?, ?, ?)""",
+            (card_id, guest_name, guest_phone, response, message),
         )
         feedback_id = cursor.lastrowid
     return RedirectResponse(
@@ -531,6 +791,96 @@ async def manage(request: Request, card_id: str, key: str):
     return manage_page(request, card_id, key, load_owned(card_id, key))
 
 
+@router.get("/manage/{card_id}/{key}/guests/template.xlsx", name="guest_template")
+async def guest_template(card_id: str, key: str):
+    load_owned(card_id, key)
+    content = workbook_bytes("Guests", ("Name", "Phone"))
+    return Response(
+        content=content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="guest-list-template-{card_id}.xlsx"'},
+    )
+
+
+@router.post("/manage/{card_id}/{key}/guests/import", name="import_guests")
+async def import_guests(request: Request, card_id: str, key: str):
+    c = load_owned(card_id, key)
+    form = await request.form()
+    upload = form.get("guest_file")
+    if not isinstance(upload, UploadFile) or not upload.filename:
+        return manage_page(request, card_id, key, c, error="Choose an .xlsx guest list to upload.", code=400)
+    if not upload.filename.lower().endswith(".xlsx"):
+        await upload.close()
+        return manage_page(request, card_id, key, c, error="Upload an Excel workbook with the .xlsx extension.", code=400)
+    try:
+        raw = await upload.read(MAX_GUEST_WORKBOOK_BYTES + 1)
+    finally:
+        await upload.close()
+    if len(raw) > MAX_GUEST_WORKBOOK_BYTES:
+        return manage_page(request, card_id, key, c, error="The guest workbook must be 5 MB or smaller.", code=400)
+    try:
+        guests, errors = parse_guest_workbook(raw)
+    except ValueError as exc:
+        return manage_page(request, card_id, key, c, error=str(exc), code=400)
+    if not guests:
+        return manage_page(
+            request, card_id, key, c,
+            error="No valid guests were found. Check the Name and Phone columns.",
+            import_errors=errors[:20], code=400,
+        )
+    with db() as con:
+        for guest in guests:
+            con.execute(
+                """INSERT INTO guests (card_id, name, phone) VALUES (?, ?, ?)
+                   ON CONFLICT(card_id, phone) DO UPDATE SET
+                     name=CASE WHEN excluded.name != '' THEN excluded.name ELSE guests.name END""",
+                (card_id, guest["name"], guest["phone"]),
+            )
+    return manage_page(
+        request, card_id, key, c,
+        import_result={"imported": len(guests), "skipped": len(errors)},
+        import_errors=errors[:20],
+    )
+
+
+@router.get("/manage/{card_id}/{key}/attendance.xlsx", name="attendance_report")
+async def attendance_report(card_id: str, key: str):
+    load_owned(card_id, key)
+    with db() as con:
+        guests = con.execute(
+            """SELECT name,phone,response,message,invited_at,responded_at
+               FROM guests WHERE card_id=? ORDER BY name,phone""",
+            (card_id,),
+        ).fetchall()
+        feedback = con.execute(
+            """SELECT guest_name,guest_phone,response,message,created_at
+               FROM feedback WHERE card_id=? ORDER BY guest_name""",
+            (card_id,),
+        ).fetchall()
+    rows = []
+    for name, phone, response, message, invited_at, responded_at in guests:
+        status = (
+            "Attending" if response == "attending"
+            else "Not attending" if response == "declined"
+            else "Awaiting RSVP" if invited_at
+            else "Not sent"
+        )
+        rows.append((name, phone, status, message, invited_at or "", responded_at or ""))
+    for name, phone, response, message, created_at in feedback:
+        status = "Attending" if response == "attending" else "Not attending"
+        rows.append((name, phone, status, message, "", created_at))
+    content = workbook_bytes(
+        "Attendance",
+        ("Name", "Phone", "Attendance status", "RSVP message", "Invitation sent", "RSVP received"),
+        rows,
+    )
+    return Response(
+        content=content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="attendance-report-{card_id}.xlsx"'},
+    )
+
+
 @router.post("/manage/{card_id}/{key}/send")
 async def send(request: Request, card_id: str, key: str):
     c = load_owned(card_id, key)
@@ -544,6 +894,8 @@ async def send(request: Request, card_id: str, key: str):
         err = "Add at least one valid phone number (255712345678 or 0712345678)."
     elif channel != "whatsapp" and not text:
         err = "Write the message to send."
+    elif channel != "whatsapp" and "{link}" not in text:
+        err = "Keep the {link} placeholder so each guest receives their personal RSVP link."
     elif channel == "sms" and not NS_SENDER:
         err = "NEXTSMS_SENDER (your approved Sender ID) is not set on the server."
     if err:

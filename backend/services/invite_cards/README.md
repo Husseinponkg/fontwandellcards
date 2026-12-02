@@ -18,6 +18,8 @@ Uploaded photos retain their natural proportions to avoid cropping; event countd
 Invitation cards require a venue and event date; they display the venue with the address and Google
 Map when available, and show a live countdown. Add an event time for an exact hours/minutes countdown.
 Time values accept standard 12/24-hour formats and Swahili clock time such as `Saa 12:00 jioni`.
+The private card manager accepts an Excel guest list with `Name` and `Phone` columns and exports an
+attendance workbook containing each guest's phone number and RSVP status.
 
 The service needs a writable image directory:
 
@@ -45,8 +47,9 @@ From the `backend` directory:
   Use {name} in the message to personalise it.
 - Internet SMS uses NextSMS single-recipient requests for one guest and multi-recipient requests
   for multiple guests. Regular SMS works on phones without WhatsApp or a smartphone.
-- The default SMS includes event details and the RSVP contact when provided, so recipients can
-  read the essentials without opening the card link.
+-   The default invitation SMS includes event details and a personal RSVP link; single and bulk sends
+  are selected automatically from the number of recipients. WhatsApp sends use the configured
+  approved template and must include a `link` placeholder for RSVP tracking.
 - The unsaved preview uses `backend/services/image.png`; each saved card gets a QR code for its own link.
 - Guests can submit an attendance response and optional note from the public card.
 - Online feedback needs the card link; guests without web access can use the RSVP contact by phone or SMS.

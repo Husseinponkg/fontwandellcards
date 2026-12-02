@@ -1,0 +1,180 @@
+import json
+import tempfile
+import unittest
+from io import BytesIO
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
+
+from openpyxl import Workbook, load_workbook
+
+from services import cards
+
+
+class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.temp_dir = tempfile.TemporaryDirectory()
+        self.db_path = str(Path(self.temp_dir.name) / "cards.db")
+        self.db_patch = patch.object(cards, "DB", self.db_path)
+        self.db_patch.start()
+        with cards.db() as con:
+            con.execute(
+                "INSERT INTO cards (id,data) VALUES (?,?)",
+                ("test-card", json.dumps({**cards.DEFAULTS, "title": "Family Celebration"})),
+            )
+
+    def tearDown(self):
+        self.db_patch.stop()
+        self.temp_dir.cleanup()
+
+    @staticmethod
+    def card_data():
+        return {
+            **cards.DEFAULTS,
+            "kind": "invitation",
+            "title": "Family Celebration",
+            "date": "2026-12-10",
+            "time": "4:00 PM",
+            "venue": "Garden Hall",
+            "rsvp": "",
+        }
+
+    def mock_nextsms(self, calls):
+        def fake_call(method, path, **kwargs):
+            payload = kwargs["json"]
+            calls.append((path, payload))
+            if "whatsapp" in path:
+                numbers = payload["to"]
+            elif "messages" in payload:
+                numbers = [message["to"] for message in payload["messages"]]
+            else:
+                numbers = [payload["to"]]
+            return {
+                "messages": [
+                    {
+                        "to": str(number),
+                        "messageId": f"message-{index}",
+                        "status": {"name": "ACCEPTED", "groupName": "PENDING"},
+                    }
+                    for index, number in enumerate(numbers)
+                ]
+            }
+        return fake_call
+
+    def test_guest_workbook_normalizes_and_skips_duplicate_or_invalid_rows(self):
+        workbook = Workbook()
+        sheet = workbook.active
+        sheet.append(["Name", "Phone Number"])
+        sheet.append(["Asha", 754000111])
+        sheet.append(["Asha duplicate", "0754000111"])
+        sheet.append(["Missing phone", ""])
+        output = BytesIO()
+        workbook.save(output)
+
+        guests, errors = cards.parse_guest_workbook(output.getvalue())
+
+        self.assertEqual(guests, [{"name": "Asha", "phone": "255754000111"}])
+        self.assertEqual(len(errors), 2)
+
+    def test_sms_uses_single_and_multi_routes_with_individual_rsvp_links(self):
+        calls = []
+        recipients, _ = cards.parse_recipients("0712345678, Asha\n0754000111, John")
+        with patch.object(cards, "ns_call", side_effect=self.mock_nextsms(calls)):
+            cards.send_card(
+                None, "test-card", self.card_data(), "https://events.test/cards/card/test-card",
+                "sms", recipients, cards.default_text(self.card_data(), ""), {}, False,
+            )
+
+        self.assertEqual(calls[0][0], "/api/sms/v2/text/multi")
+        messages = calls[0][1]["messages"]
+        self.assertIn("Dear Asha", messages[0]["text"])
+        self.assertIn("Dear John", messages[1]["text"])
+        tokens = []
+        for message in messages:
+            link = message["text"].split("Card details: ", 1)[1]
+            token = parse_qs(urlsplit(link).query)["guest"][0]
+            tokens.append(token)
+            self.assertEqual(cards.load_guest_invite("test-card", token)["phone"], message["to"])
+        self.assertNotEqual(tokens[0], tokens[1])
+
+        single_call = []
+        with patch.object(cards, "ns_call", side_effect=self.mock_nextsms(single_call)):
+            cards.send_card(
+                None, "test-card", self.card_data(), "https://events.test/cards/card/test-card",
+                "sms", recipients[:1], cards.default_text(self.card_data(), ""), {}, False,
+            )
+        self.assertEqual(single_call[0][0], "/api/sms/v2/text/single")
+
+    def test_whatsapp_bulk_personalizes_each_guest_link(self):
+        calls = []
+        recipients, _ = cards.parse_recipients("0712345678, Asha\n0754000111, John")
+        form = {
+            "wa_account": "test-account",
+            "wa_template": "invitation",
+            "wa_params": "name,title,link",
+        }
+        with patch.object(cards, "ns_call", side_effect=self.mock_nextsms(calls)):
+            cards.send_card(
+                None, "test-card", self.card_data(), "https://events.test/cards/card/test-card",
+                "whatsapp", recipients, "", form, False,
+            )
+
+        path, payload = calls[0]
+        self.assertEqual(path, "/api/whatsapp/v2/text/single")
+        self.assertEqual(len(payload["to"]), 2)
+        links = [item["link"] for item in payload["personalisation"]]
+        tokens = [parse_qs(urlsplit(link).query)["guest"][0] for link in links]
+        self.assertNotEqual(tokens[0], tokens[1])
+        self.assertEqual(
+            [cards.load_guest_invite("test-card", token)["phone"] for token in tokens],
+            [recipient["to"] for recipient in recipients],
+        )
+
+    async def test_rsvp_updates_invited_guest_and_keeps_phone_association(self):
+        calls = []
+        recipient = cards.parse_recipients("0712345678, Asha")[0][0]
+        with patch.object(cards, "ns_call", side_effect=self.mock_nextsms(calls)):
+            cards.send_card(
+                None, "test-card", self.card_data(), "https://events.test/cards/card/test-card",
+                "sms", [recipient], cards.default_text(self.card_data(), ""), {}, False,
+            )
+        link = calls[0][1]["text"].split("Card details: ", 1)[1]
+        token = parse_qs(urlsplit(link).query)["guest"][0]
+
+        class FakeRequest:
+            query_params = {}
+
+            async def form(self):
+                return {
+                    "guest_token": token,
+                    "guest_name": "Asha M.",
+                    "guest_phone": "0000000000",
+                    "response": "attending",
+                    "message": "See you there",
+                }
+
+            def url_for(self, name, **kwargs):
+                return "https://events.test/cards/card/test-card"
+
+        response = await cards.submit_feedback(FakeRequest(), "test-card")
+        self.assertEqual(response.status_code, 303)
+        invite = cards.load_guest_invite("test-card", token)
+        self.assertEqual(invite["name"], "Asha M.")
+        self.assertEqual(invite["phone"], recipient["to"])
+        self.assertEqual(invite["response"], "attending")
+
+    def test_workbook_export_keeps_guest_values_as_text(self):
+        contents = cards.workbook_bytes(
+            "Attendance",
+            ("Name", "Phone", "Status"),
+            [("=1+1", "255712345678", "Attending")],
+        )
+        workbook = load_workbook(BytesIO(contents), data_only=False)
+        values = list(workbook.active.values)
+        self.assertEqual(values[0], ("Name", "Phone", "Status"))
+        self.assertEqual(values[1], ("'=1+1", "255712345678", "Attending"))
+
+
+if __name__ == "__main__":
+    unittest.main()
