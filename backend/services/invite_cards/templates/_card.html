@@ -1,0 +1,40 @@
+{% macro row(label, key, val, fmt=None) -%}
+<div data-row {% if not val %}hidden{% endif %}><dt>{{ label }}</dt>
+<dd data-f="{{ key }}">{{ (val|pretty_date) if fmt == 'date' else val }}</dd></div>
+{%- endmacro %}
+<article class="card theme-{{ c.theme }}" id="card">
+  <div class="frame">
+    <p class="headline" data-f="headline">{{ c.headline }}</p>
+    <h2 class="title" data-f="title">{{ c.title or 'Your event title' }}</h2>
+    <p class="host" data-row {% if not c.host %}hidden{% endif %}>hosted by <span data-f="host">{{ c.host }}</span></p>
+    <p class="msg" data-f="message">{{ c.message }}</p>
+
+    <dl class="when">
+      {{ row('Date', 'date', c.date, 'date') }}
+      {{ row('Time', 'time', c.time) }}
+      {{ row('Venue', 'venue', c.venue) }}
+      {{ row('Address', 'address', c.address) }}
+      {{ row('Dress code', 'dress', c.dress) }}
+      {{ row('RSVP', 'rsvp', c.rsvp) }}
+    </dl>
+
+    <section class="give" {% if c.kind != 'contribution' %}hidden{% endif %}>
+      <h3>How to contribute</h3>
+      <dl>
+        {{ row('Target', 'goal', c.goal) }}
+        {{ row('Pay with', 'method', c.method) }}
+        {{ row('Number', 'pay_number', c.pay_number) }}
+        {{ row('Account name', 'pay_name', c.pay_name) }}
+        {{ row('Reference', 'pay_ref', c.pay_ref) }}
+        {{ row('Pay by', 'deadline', c.deadline, 'date') }}
+      </dl>
+    </section>
+
+    <figure class="qr">
+      {% if card_id %}<img src="{{ url_for('qr', card_id=card_id) }}" alt="QR code linking to this card" width="120" height="120">
+      <figcaption>Scan to open this card</figcaption>
+      {% else %}<img src="{{ url_for('qr_preview') }}" alt="Sample QR code" width="120" height="120">
+      <figcaption>A unique QR code is created when you save</figcaption>{% endif %}
+    </figure>
+  </div>
+</article>

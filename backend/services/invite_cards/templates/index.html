@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Card maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}">
+</head>
+<body>
+<header class="top"><h1>Card maker</h1><p>Design an invitation or contribution card, then share it or print it.</p></header>
+<main class="studio">
+  <form id="f" method="post" action="{{ url_for('create') }}" class="panel">
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+    <fieldset><legend>Card type</legend>
+      <div class="seg">{% for k, label in kinds.items() %}
+        <label><input type="radio" name="kind" value="{{ k }}" {{ 'checked' if c.kind == k }}><span>{{ label }}</span></label>{% endfor %}</div>
+    </fieldset>
+
+    <fieldset><legend>Look</legend>
+      <div class="seg">{% for k, label in themes.items() %}
+        <label><input type="radio" name="theme" value="{{ k }}" {{ 'checked' if c.theme == k }}><span>{{ label }}</span></label>{% endfor %}</div>
+    </fieldset>
+
+    <fieldset><legend>Event</legend>
+      <label>Opening line<input name="headline" value="{{ c.headline }}" maxlength="60"></label>
+      <label>Title<input name="title" value="{{ c.title }}" maxlength="120" required placeholder="Amina &amp; Joseph's wedding"></label>
+      <label>Hosted by<input name="host" value="{{ c.host }}" maxlength="80"></label>
+      <label>Message<textarea name="message" rows="3" maxlength="500">{{ c.message }}</textarea></label>
+      <div class="two">
+        <label>Date<input type="date" name="date" value="{{ c.date }}"></label>
+        <label>Time<input name="time" value="{{ c.time }}" maxlength="30" placeholder="4:00 PM"></label>
+      </div>
+      <label>Venue<input name="venue" value="{{ c.venue }}" maxlength="120"></label>
+      <label>Address<input name="address" value="{{ c.address }}" maxlength="160"></label>
+      <div class="two">
+        <label>Dress code<input name="dress" value="{{ c.dress }}" maxlength="60"></label>
+        <label>RSVP contact<input name="rsvp" value="{{ c.rsvp }}" maxlength="120" placeholder="+255 7XX XXX XXX"></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="only-give" {% if c.kind != 'contribution' %}hidden{% endif %}><legend>Contribution details</legend>
+      <label>Target<input name="goal" value="{{ c.goal }}" maxlength="60" placeholder="TZS 2,000,000"></label>
+      <div class="two">
+        <label>Pay with<input name="method" value="{{ c.method }}" maxlength="40" placeholder="M-Pesa"></label>
+        <label>Number<input name="pay_number" value="{{ c.pay_number }}" maxlength="40"></label>
+      </div>
+      <div class="two">
+        <label>Account name<input name="pay_name" value="{{ c.pay_name }}" maxlength="80"></label>
+        <label>Reference<input name="pay_ref" value="{{ c.pay_ref }}" maxlength="60"></label>
+      </div>
+      <label>Pay by<input type="date" name="deadline" value="{{ c.deadline }}"></label>
+    </fieldset>
+
+    <button class="primary" type="submit">Save card and get QR code</button>
+  </form>
+
+  <section class="preview" aria-label="Live preview">
+    {% set card_id = None %}{% include "_card.html" %}
+  </section>
+</main>
+<script src="{{ url_for('cards_static', path='app.js') }}"></script>
+</body>
+</html>

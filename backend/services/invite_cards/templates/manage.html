@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send: {{ c.title }}</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}">
+</head>
+<body>
+<header class="top"><h1>{{ c.title }}</h1>
+  <p>Your card is saved. Send it to guests below. Keep this page private: anyone with this address can send from your account.</p></header>
+<main class="studio">
+  <div class="panel">
+    {% if not configured %}<p class="error" role="alert">Sending is switched off: set <code>NEXTSMS_TOKEN</code> (and <code>NEXTSMS_SENDER</code>) on the server, then restart.</p>{% endif %}
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% if result %}
+    <div class="note" role="status">
+      <strong>{{ 'Test only, nothing was sent. ' if result.test }}{{ result.ok }} of {{ result.rows|length }} accepted.</strong>
+      {% if result.bad %}<p>Skipped, not valid numbers: {{ result.bad|join(', ') }}</p>{% endif %}
+      {% set rej = result.rows|selectattr('group', 'equalto', 'REJECTED')|list %}
+      {% if rej %}<ul>{% for o in rej %}<li>{{ o.to }}: {{ o.detail }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endif %}
+
+    <form id="send" method="post" action="{{ url_for('send', card_id=card_id, key=key) }}" class="panel">
+      <fieldset><legend>Send through</legend>
+        <div class="seg">{% for k, label in channels.items() %}
+          <label><input type="radio" name="channel" value="{{ k }}" {{ 'checked' if channel == k }}><span>{{ label }}</span></label>{% endfor %}</div>
+      </fieldset>
+
+      <fieldset><legend>Guests</legend>
+        <label>One per line: number, then an optional name
+          <textarea name="recipients" rows="6" placeholder="255712345678, Asha&#10;0754000111, John">{{ recipients }}</textarea></label>
+      </fieldset>
+
+      <fieldset class="for-text"><legend>Message</legend>
+        <label>Use {name} to put each guest's name in
+          <textarea name="text" rows="4">{{ text }}</textarea></label>
+      </fieldset>
+
+      <fieldset class="for-wa" hidden><legend>WhatsApp template</legend>
+        <p class="hint">WhatsApp needs a template approved by Meta. List its placeholders in order. You can use name, title, date, venue and link.</p>
+        <div class="two">
+          <label>Account<input name="wa_account" value="{{ wa_account }}"></label>
+          <label>Template name<input name="wa_template" value="{{ wa_template }}"></label>
+        </div>
+        <label>Placeholders<input name="wa_params" value="{{ wa_params }}"></label>
+        <label class="check"><input type="checkbox" name="wa_qr_header" value="1"> Use this card's QR code as the header image (needs a public https address)</label>
+      </fieldset>
+
+      <label class="check"><input type="checkbox" name="test" value="1" {{ 'checked' if f.get('test') }}> Test only: check the numbers and message without sending or paying</label>
+      <button class="primary" type="submit" {{ 'disabled' if not configured }}>Send card</button>
+    </form>
+
+    <section>
+      <h2 class="h2">Sent messages</h2>
+      {% if sends %}
+      <form method="post" action="{{ url_for('refresh', card_id=card_id, key=key) }}"><button class="btn" type="submit">Refresh delivery status</button></form>
+      <div class="scroll"><table>
+        <thead><tr><th>To</th><th>Name</th><th>Channel</th><th>Status</th><th>Sent</th></tr></thead>
+        <tbody>{% for s in sends %}<tr><td>{{ s[0] }}</td><td>{{ s[1] }}</td><td>{{ s[2] }}</td><td>{{ s[3] }}</td><td>{{ s[4] }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="hint">Nothing sent yet. Use Test only first to check your numbers.</p>{% endif %}
+    </section>
+
+    <section>
+      <h2 class="h2">Guest responses</h2>
+      {% if feedback %}
+      <div class="scroll"><table>
+        <thead><tr><th>Name</th><th>RSVP</th><th>Message</th><th>Received</th></tr></thead>
+        <tbody>{% for item in feedback %}
+          <tr><td>{{ item[0] }}</td><td>{{ 'Attending' if item[1] == 'attending' else 'Not attending' }}</td>
+          <td>{{ item[2] }}</td><td>{{ item[3] }}</td></tr>
+        {% endfor %}</tbody>
+      </table></div>
+      {% else %}<p class="hint">No guest responses yet.</p>{% endif %}
+    </section>
+  </div>
+
+  <section class="preview" aria-label="Your card">
+    {% include "_card.html" %}
+    <nav class="actions">
+      <button class="btn" onclick="window.print()">Print</button>
+      <a class="btn" href="{{ url_for('qr', card_id=card_id) }}" download>Download QR</a>
+      <a class="btn" href="{{ link }}" target="_blank" rel="noopener">Public card</a>
+      <button class="btn" id="copy" data-link="{{ link }}">Copy link</button>
+      <a class="btn" href="{{ url_for('index') }}">Make another</a>
+    </nav>
+  </section>
+</main>
+<script>
+const f = document.getElementById('send');
+function toggle() {
+  const wa = new FormData(f).get('channel') === 'whatsapp';
+  f.querySelector('.for-wa').hidden = !wa;
+  f.querySelector('.for-text').hidden = wa;
+}
+f.addEventListener('change', toggle); toggle();
+document.getElementById('copy').addEventListener('click', async e => {
+  try { await navigator.clipboard.writeText(e.target.dataset.link); e.target.textContent = 'Link copied'; }
+  catch { prompt('Copy this link', e.target.dataset.link); }
+});
+</script>
+</body>
+</html>

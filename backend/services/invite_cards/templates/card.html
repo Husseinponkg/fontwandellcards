@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ c.title }}</title>
+<meta property="og:title" content="{{ c.title }}"><meta property="og:description" content="{{ c.message or c.headline }}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}">
+</head>
+<body class="view">
+<main class="single">
+  {% include "_card.html" %}
+  <section class="panel" id="feedback" aria-label="RSVP and feedback">
+    <h2 class="h2">RSVP and feedback</h2>
+    {% if feedback_sent %}<p class="note" role="status">Thanks — your response was sent to the host.</p>{% endif %}
+    {% if feedback_error %}<p class="error" role="alert">{{ feedback_error }}</p>{% endif %}
+    <form method="post" action="{{ url_for('submit_feedback', card_id=card_id) }}" class="panel">
+      <fieldset>
+        <legend>Let the host know</legend>
+        <label>Your name<input name="guest_name" maxlength="100" required></label>
+        <label>Can you attend?
+          <select name="response" required>
+            <option value="">Choose a response</option>
+            <option value="attending">I can attend</option>
+            <option value="declined">I cannot attend</option>
+          </select>
+        </label>
+        <label>Message (optional)<textarea name="message" rows="3" maxlength="500"></textarea></label>
+      </fieldset>
+      <button class="primary" type="submit">Send response</button>
+    </form>
+  </section>
+  <nav class="actions">
+    <button class="primary" onclick="window.print()">Print card</button>
+    <a class="btn" href="{{ share }}" target="_blank" rel="noopener">Share on WhatsApp</a>
+    <button class="btn" id="copy" data-link="{{ link }}">Copy link</button>
+    <a class="btn" href="{{ url_for('qr', card_id=card_id) }}" download>Download QR</a>
+    <a class="btn" href="{{ url_for('index') }}">Make another</a>
+  </nav>
+</main>
+<script>
+document.getElementById('copy').addEventListener('click', async e => {
+  try { await navigator.clipboard.writeText(e.target.dataset.link); e.target.textContent = 'Link copied'; }
+  catch { prompt('Copy this link', e.target.dataset.link); }
+});
+</script>
+</body>
+</html>
