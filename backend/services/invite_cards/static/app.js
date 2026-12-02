@@ -1,11 +1,14 @@
 const form = document.getElementById('f');
 const card = document.getElementById('card');
 const photoInput = form.elements.couple_image;
-const photoFigure = card.querySelector('[data-couple-photo]');
-const photoImage = card.querySelector('[data-couple-image]');
-const mapLocation = card.querySelector('[data-map-location]');
-const mapFrame = card.querySelector('[data-map-frame]');
-const mapLink = card.querySelector('[data-map-link]');
+const photoFigures = card.querySelectorAll('[data-couple-photo]');
+const photoImages = card.querySelectorAll('[data-couple-image]');
+const mapLocations = card.querySelectorAll('[data-map-location]');
+const mapFrames = card.querySelectorAll('[data-map-frame]');
+const mapLinks = card.querySelectorAll('[data-map-link]');
+const sendoffLayout = card.querySelector('.sendoff-layout');
+const standardLayout = card.querySelector('.standard-layout');
+const sendoffPhotoHint = card.querySelector('.sendoff-photo-hint');
 let previewPhotoUrl;
 let mapTimer;
 
@@ -23,20 +26,29 @@ function sync() {
     let v = d.get(key) || '';
     if (key === 'date' || key === 'deadline') v = fmt(v);
     if (key === 'title' && !v) v = 'Your event title';
+    if (key === 'headline' && d.get('theme') === 'sendoff' && v === 'You are invited to') v = 'Mwaliko wa';
     el.textContent = v;
     const row = el.closest('[data-row]');
     if (row) row.hidden = !v;
   });
+  const contacts = card.querySelector('.sendoff-rsvp span');
+  if (contacts) {
+    contacts.textContent = (d.get('rsvp') || '').split(/[;,\n]+/).map(value => value.trim()).filter(Boolean).join('\n');
+  }
   card.className = 'card theme-' + d.get('theme');
+  const sendoff = d.get('theme') === 'sendoff';
+  sendoffLayout.hidden = !sendoff;
+  standardLayout.hidden = sendoff;
   const give = d.get('kind') === 'contribution';
-  card.querySelector('.give').hidden = !give;
+  card.querySelectorAll('.give').forEach(section => { section.hidden = !give; });
   form.querySelector('.only-give').hidden = !give;
   form.elements.venue.required = !give;
   form.elements.date.required = !give;
-  const countdown = card.querySelector('[data-event-countdown]');
-  countdown.dataset.date = d.get('date') || '';
-  countdown.dataset.time = d.get('time') || '';
-  window.refreshCardCountdowns(countdown);
+  card.querySelectorAll('[data-event-countdown]').forEach(countdown => {
+    countdown.dataset.date = d.get('date') || '';
+    countdown.dataset.time = d.get('time') || '';
+    window.refreshCardCountdowns(countdown);
+  });
 }
 
 function syncPhoto() {
@@ -47,14 +59,22 @@ function syncPhoto() {
   const file = photoInput.files[0];
   if (file) {
     previewPhotoUrl = URL.createObjectURL(file);
-    photoImage.src = previewPhotoUrl;
-    photoFigure.hidden = false;
-  } else if (photoImage.dataset.savedSrc) {
-    photoImage.src = photoImage.dataset.savedSrc;
-    photoFigure.hidden = false;
+    photoImages.forEach(image => { image.src = previewPhotoUrl; });
+    photoFigures.forEach(figure => { figure.hidden = false; });
+    if (sendoffPhotoHint) sendoffPhotoHint.hidden = true;
   } else {
-    photoImage.removeAttribute('src');
-    photoFigure.hidden = true;
+    let hasSavedPhoto = false;
+    photoImages.forEach((image, index) => {
+      if (image.dataset.savedSrc) {
+        image.src = image.dataset.savedSrc;
+        photoFigures[index].hidden = false;
+        hasSavedPhoto = true;
+      } else {
+        image.removeAttribute('src');
+        photoFigures[index].hidden = true;
+      }
+    });
+    if (sendoffPhotoHint) sendoffPhotoHint.hidden = hasSavedPhoto;
   }
 }
 
@@ -64,19 +84,26 @@ function syncMap() {
     .filter(Boolean)
     .join(', ');
 
-  mapLocation.hidden = !query;
   if (!query) {
-    mapFrame.removeAttribute('src');
-    mapLink.removeAttribute('href');
-    mapLink.hidden = true;
+    mapLocations.forEach(location => { location.hidden = true; });
+    mapFrames.forEach(frame => { frame.removeAttribute('src'); });
+    mapLinks.forEach(link => {
+      link.removeAttribute('href');
+      link.hidden = true;
+    });
     return;
   }
 
   const encoded = encodeURIComponent(query);
-  mapFrame.title = `Map to ${query}`;
-  mapFrame.src = `https://maps.google.com/maps?q=${encoded}&output=embed`;
-  mapLink.href = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
-  mapLink.hidden = false;
+  mapLocations.forEach(location => { location.hidden = false; });
+  mapFrames.forEach(frame => {
+    frame.title = `Map to ${query}`;
+    frame.src = `https://maps.google.com/maps?q=${encoded}&output=embed`;
+  });
+  mapLinks.forEach(link => {
+    link.href = `https://www.google.com/maps/search/?api=1&query=${encoded}`;
+    link.hidden = false;
+  });
 }
 
 form.addEventListener('input', event => {

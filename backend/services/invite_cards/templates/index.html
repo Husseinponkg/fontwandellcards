@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Card maker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=14">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=20">
 </head>
 <body>
 <header class="top"><h1>Card maker</h1><p>Design an invitation or contribution card, then share it or print it.</p></header>
@@ -28,15 +28,15 @@
       <label>Title<input name="title" value="{{ c.title }}" maxlength="120" required placeholder="Amina &amp; Joseph's wedding"></label>
       <label>Hosted by<input name="host" value="{{ c.host }}" maxlength="80"></label>
       <label>Message<textarea name="message" rows="3" maxlength="500">{{ c.message }}</textarea></label>
-      <label class="upload-field">Couple photo (optional)
+      <label class="upload-field">Portrait or couple photo (optional)
         <input type="file" name="couple_image" accept="image/jpeg,image/png,image/webp">
-        <small>JPEG, PNG, or WebP; maximum 5 MB.</small>
+        <small>JPEG, PNG, or WebP; maximum 5 MB. Send-off Poster places it on the right.</small>
       </label>
       <div class="two">
         <label>Date (required for invitations)
           <input type="date" name="date" value="{{ c.date }}" {{ 'required' if c.kind == 'invitation' }}>
         </label>
-        <label>Time<input name="time" value="{{ c.time }}" maxlength="30" placeholder="4:00 PM"></label>
+        <label>Time<input name="time" value="{{ c.time }}" maxlength="30" placeholder="4:00 PM or Saa 12:00 jioni"></label>
       </div>
       <label>Venue (required for invitations)
         <input name="venue" value="{{ c.venue }}" maxlength="120" placeholder="e.g. The Garden Hall"
@@ -46,8 +46,8 @@
         <input name="address" value="{{ c.address }}" maxlength="160" placeholder="e.g. Mikocheni, Dar es Salaam">
       </label>
       <div class="two">
-        <label>Dress code<input name="dress" value="{{ c.dress }}" maxlength="60"></label>
-        <label>RSVP contact<input name="rsvp" value="{{ c.rsvp }}" maxlength="120" placeholder="+255 7XX XXX XXX"></label>
+        <label>Dress code<input name="dress" value="{{ c.dress }}" maxlength="60" placeholder="e.g. DOUBLE"></label>
+        <label>RSVP contact<textarea name="rsvp" rows="2" maxlength="120" placeholder="One number per line">{{ c.rsvp }}</textarea></label>
       </div>
     </fieldset>
 
@@ -71,7 +71,7 @@
     {% set card_id = None %}{% include "_card.html" %}
   </section>
 </main>
-<script src="{{ url_for('cards_static', path='countdown.js') }}?v=1"></script>
-<script src="{{ url_for('cards_static', path='app.js') }}?v=5"></script>
+<script src="{{ url_for('cards_static', path='countdown.js') }}?v=2"></script>
+<script src="{{ url_for('cards_static', path='app.js') }}?v=8"></script>
 </body>
 </html>

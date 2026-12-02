@@ -7,15 +7,17 @@ and shows attending, not attending, and total counts.
 
 The FastAPI routes are implemented in `backend/services/cards.py` and mounted at `/cards`
 by `backend/main.py`. This folder contains the templates and static assets used by those routes.
-The default Blue Garden theme uses a formal deep-blue layout with a floral border. Navy & Gold and
-Ivory Floral designs are also available. Card makers can
-optionally upload a JPEG, PNG, or WebP couple photo (up to 5 MB). Venue and address
+The default Blue Garden theme uses a formal deep-blue layout with a floral border. Navy & Gold,
+Ivory Floral, and Send-off Poster designs are also available. The Send-off Poster uses a Swahili
+layout with floral artwork, a right-side portrait, dress-color swatches, contact details, and QR code.
+Card makers can optionally upload a JPEG, PNG, or WebP couple photo (up to 5 MB). Venue and address
 details display a compact embedded Google Map and a link to open directions. Public cards open with a
 tap-to-open envelope; cards with a couple photo also offer an optional, skippable 3×3 sliding puzzle.
 Uploaded photos retain their natural proportions to avoid cropping; event countdowns use
 `Africa/Dar_es_Salaam` local time.
 Invitation cards require a venue and event date; they display the venue with the address and Google
 Map when available, and show a live countdown. Add an event time for an exact hours/minutes countdown.
+Time values accept standard 12/24-hour formats and Swahili clock time such as `Saa 12:00 jioni`.
 
 The service needs a writable image directory:
 
@@ -34,6 +36,7 @@ From the `backend` directory:
     NEXTSMS_WA_ACCOUNT, NEXTSMS_WA_TEMPLATE   default WhatsApp account and approved template
     NEXTSMS_WA_PARAMS=name,title,link         template placeholders, in order
     NEXTSMS_VERIFY_TOKEN                      Verify Token for delivery callbacks
+    CALLBACKURL=https://fontwandelevents.com/cards/webhook/nextsms
 
 ## How sending works
 - Saving a card opens its private manage page: /cards/manage/<id>/<key>. Keep that address private,
@@ -49,5 +52,5 @@ From the `backend` directory:
 - Online feedback needs the card link; guests without web access can use the RSVP contact by phone or SMS.
 - "Test only" calls the NextSMS /test/ endpoints: nothing is sent or charged.
 - Delivery status: press "Refresh delivery status", or point the NextSMS webhook
-  (Customization > Webhooks) to https://<your-domain>/cards/webhook/nextsms.
+  (Customization > Webhooks) to https://fontwandelevents.com/cards/webhook/nextsms.
 - Mobile SMS needs the Android gateway app connected; WhatsApp needs a Meta-approved template.

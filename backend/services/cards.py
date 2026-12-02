@@ -10,12 +10,15 @@ from urllib.parse import quote
 
 import qrcode
 import requests
+from dotenv import load_dotenv
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from PIL import Image, ImageOps, UnidentifiedImageError
 from starlette.datastructures import UploadFile
 from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
+
+load_dotenv(os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env"))
 
 BASE_DIR = os.path.dirname(__file__)
 TEMPLATE_DIR = os.path.join(BASE_DIR, "invite_cards", "templates")
@@ -25,16 +28,17 @@ QR_PREVIEW_IMAGE = os.path.join(BASE_DIR, "image.png")
 router = APIRouter()
 templates = Jinja2Templates(directory=TEMPLATE_DIR)
 DB = os.path.join(BASE_DIR, "cards.db")
-BASE_URL = os.environ.get("BASE_URL", "").rstrip("/")          # public address of this app
+BASE_URL = os.environ.get("BASE_URL", "https://fontwandelevents.com").rstrip("/")  # public address of this app
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_IMAGE_PIXELS = 20_000_000
 ALLOWED_IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
 
 # --- NextSMS settings (environment variables, never put the token in code) ---
-NS_API = os.environ.get("NEXTSMS_API", "https://messaging-service.co.tz").rstrip("/")
-NS_TOKEN = os.environ.get("NEXTSMS_TOKEN", "")                 # Dashboard > Customization > API Keys
-NS_SENDER = os.environ.get("NEXTSMS_SENDER", "")               # approved Sender ID, e.g. NEXTSMS
+NS_API = os.environ.get("NEXTSMS_API", os.environ.get("NEXTSMS_BASE_URL", "https://messaging-service.co.tz")).rstrip("/")
+NS_TOKEN = os.environ.get("NEXTSMS_TOKEN", os.environ.get("NEXTSMS_API_TOKEN", ""))  # Dashboard > Customization > API Keys
+NS_SENDER = os.environ.get("NEXTSMS_SENDER", os.environ.get("NEXTSMS_SENDER_ID", ""))  # approved Sender ID
 NS_VERIFY = os.environ.get("NEXTSMS_VERIFY_TOKEN", "")         # webhook Verify Token
+CALLBACK_URL = os.environ.get("CALLBACKURL", os.environ.get("NEXTSMS_CALLBACK_URL", f"{BASE_URL}/cards/webhook/nextsms")).rstrip("/")
 WA_ACCOUNT = os.environ.get("NEXTSMS_WA_ACCOUNT", "")
 WA_TEMPLATE = os.environ.get("NEXTSMS_WA_TEMPLATE", "")
 WA_PARAMS = os.environ.get("NEXTSMS_WA_PARAMS", "name,title,link")  # template placeholders, in plain words
@@ -47,6 +51,7 @@ THEMES = {
     "forest": "Forest",
     "plum": "Plum",
     "linen": "Linen",
+    "sendoff": "Send-off Poster",
 }
 KINDS = {"invitation": "Invitation", "contribution": "Contribution"}
 CHANNELS = {
@@ -580,8 +585,10 @@ def refresh_statuses(card_id):
     return None
 
 
-@router.post("/webhook/nextsms")
+@router.api_route("/webhook/nextsms", methods=["GET", "POST"])
 async def webhook(request: Request):
+    if request.method == "GET":
+        return {"status": "ok", "callback": CALLBACK_URL}
     try:
         data = await request.json()
     except ValueError:

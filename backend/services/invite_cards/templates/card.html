@@ -5,8 +5,8 @@
 <title>{{ c.title }}</title>
 <meta property="og:title" content="{{ c.title }}"><meta property="og:description" content="{{ c.message or c.headline }}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=14">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=20">
 </head>
 <body class="view">
 <main class="single public-page">
@@ -96,7 +96,7 @@
     </nav>
   </div>
 </main>
-<script src="{{ url_for('cards_static', path='countdown.js') }}?v=1"></script>
+<script src="{{ url_for('cards_static', path='countdown.js') }}?v=2"></script>
 <script src="{{ url_for('cards_static', path='public-card.js') }}?v=1"></script>
 <script>
 document.getElementById('copy').addEventListener('click', async e => {

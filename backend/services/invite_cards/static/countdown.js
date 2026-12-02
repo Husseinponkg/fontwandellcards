@@ -18,6 +18,16 @@
     const trimmed = time.trim();
     if (!trimmed) return null;
 
+    const swahili = /^(?:saa\s*)?(1[0-2]|[1-9])(?::([0-5]\d))?\s*,?\s*(alfajiri|asubuhi|mchana|jioni|usiku)$/i.exec(trimmed);
+    if (swahili) {
+      const localHour = Number(swahili[1]);
+      const period = swahili[3].toLowerCase();
+      const isAfternoon = period === 'mchana' || period === 'jioni' ||
+        (period === 'usiku' && localHour < 6);
+      const hour = (localHour + 6) % 12 + (isAfternoon ? 12 : 0);
+      return [hour, Number(swahili[2] || 0), 0];
+    }
+
     const twelveHour = /^(\d{1,2})(?::([0-5]\d))?\s*(AM|PM)$/i.exec(trimmed);
     if (twelveHour) {
       let hours = Number(twelveHour[1]);
@@ -85,6 +95,7 @@
     const time = timeParts(timeValue);
     const timeZone = element.dataset.timezone || 'Africa/Dar_es_Salaam';
     const message = element.querySelector('[data-countdown-message]');
+    const swahili = element.dataset.language === 'sw';
 
     if (!time) {
       const currentDate = partsAt(now, timeZone);
@@ -94,15 +105,15 @@
       writeUnits(element, Math.max(daysRemaining, 0), 0, 0, 0);
 
       if (daysRemaining < 0) {
-        message.textContent = 'This celebration date has passed.';
+        message.textContent = swahili ? 'Siku ya sherehe imepita.' : 'This celebration date has passed.';
       } else if (daysRemaining === 0) {
         message.textContent = timeValue.trim()
-          ? 'Enter a time such as 4:00 PM for an exact countdown.'
-          : "It's celebration day!";
+          ? (swahili ? 'Weka muda sahihi wa tukio.' : 'Enter a time such as 4:00 PM for an exact countdown.')
+          : (swahili ? 'Ni siku ya sherehe!' : "It's celebration day!");
       } else {
         message.textContent = timeValue.trim()
-          ? 'Enter a valid time such as 4:00 PM for an exact countdown.'
-          : 'Add an event time to see the hours and minutes remaining.';
+          ? (swahili ? 'Weka muda sahihi, mfano Saa 12:00 jioni.' : 'Enter a valid time such as 4:00 PM for an exact countdown.')
+          : (swahili ? 'Weka muda wa tukio ili kuona saa na dakika zilizosalia.' : 'Add an event time to see the hours and minutes remaining.');
       }
       return;
     }
@@ -111,7 +122,7 @@
     const remaining = target.getTime() - now.getTime();
     if (remaining <= 0) {
       writeUnits(element, 0, 0, 0, 0);
-      message.textContent = 'The celebration has begun.';
+      message.textContent = swahili ? 'Sherehe imeanza.' : 'The celebration has begun.';
       return;
     }
 
@@ -121,7 +132,7 @@
     const minutes = Math.floor((totalSeconds % 3_600) / 60);
     const seconds = totalSeconds % 60;
     writeUnits(element, days, hours, minutes, seconds);
-    message.textContent = 'Time remaining until the celebration.';
+    message.textContent = swahili ? 'Muda uliosalia hadi sherehe.' : 'Time remaining until the celebration.';
   }
 
   function refreshCountdowns(root = document) {
