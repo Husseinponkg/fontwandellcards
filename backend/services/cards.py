@@ -924,7 +924,7 @@ async def send(request: Request, card_id: str, key: str):
             channel, recips, text, form, bool(form.get("test")),
         )
     except SendError as e:
-        return manage_page(request, card_id, key, c, error=str(e), form=form, code=502)
+        return manage_page(request, card_id, key, c, error=str(e), form=form)
     result = dict(rows=out, bad=bad, test=bool(form.get("test")),
                   ok=sum(1 for o in out if o["group"] != "REJECTED"))
     return manage_page(request, card_id, key, c, result=result, form=form)
