@@ -21,6 +21,15 @@ Time values accept standard 12/24-hour formats and Swahili clock time such as `S
 The private card manager accepts an Excel guest list with `Name` and `Phone` columns and exports an
 attendance workbook containing each guest's phone number and RSVP status.
 
+## Tenant RSVP dashboard
+- Cards created from the signed-in dashboard are stored with their tenant ID. Cards created from the
+  standalone card maker without a tenant session remain unassigned and are not shown in tenant reports.
+- The dashboard's RSVPs page shows the latest attending/declined response per guest and exports those
+  tenant-scoped records to Excel. Responses remain stored in the card-maker SQLite database.
+- Set `LEGACY_CARDS_OWNER_EMAIL` in the backend environment to the login email that owns existing
+  cards. On that tenant's first authenticated dashboard request, previously unowned cards are
+  assigned once to that tenant. Other tenants cannot claim those records.
+
 The service needs a writable image directory:
 
     sudo install -d -o www-data -g www-data -m 750 /var/www/fontwandellcards/backend/uploads/card-images

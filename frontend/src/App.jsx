@@ -3,6 +3,7 @@ import Card from './card.jsx'
 import Dash from './dash.jsx'
 import Home from './home.jsx'
 import Login from './login.jsx'
+import Rsvps from './rsvps.jsx'
 import Register from './register.jsx'
 import './App.css'
 import { getToken } from './session.js'
@@ -31,6 +32,14 @@ export default function App() {
           element={
             <ProtectedRoute>
               <Card />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/rsvps"
+          element={
+            <ProtectedRoute>
+              <Rsvps />
             </ProtectedRoute>
           }
         />

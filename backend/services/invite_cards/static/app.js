@@ -1,4 +1,6 @@
 const form = document.getElementById('f');
+const authWarning = document.getElementById('auth-warning');
+const authError = document.getElementById('auth-error');
 const card = document.getElementById('card');
 const photoInput = form.elements.couple_image;
 const photoFigures = card.querySelectorAll('[data-couple-photo]');
@@ -11,6 +13,7 @@ const standardLayout = card.querySelector('.standard-layout');
 const sendoffPhotoHint = card.querySelector('.sendoff-photo-hint');
 let previewPhotoUrl;
 let mapTimer;
+let authToken = sessionStorage.getItem('fontsmartcards_token') || '';
 
 const fmt = v => {
   if (!v) return '';
@@ -105,6 +108,62 @@ function syncMap() {
     link.hidden = false;
   });
 }
+
+window.addEventListener('message', event => {
+  if (event.source !== window.parent || event.origin !== window.location.origin) return;
+  if (event.data?.type === 'fontsmartcards:auth' && typeof event.data.token === 'string') {
+    authToken = event.data.token;
+    authWarning.hidden = true;
+  }
+});
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!authToken) {
+    authWarning.textContent = 'You are not signed in through a tenant dashboard. This card will not appear in tenant RSVP reports.';
+    authWarning.hidden = false;
+  } else {
+    authWarning.hidden = true;
+  }
+
+  authError.hidden = true;
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form),
+      headers: authToken ? { Authorization: `Bearer ${authToken}` } : {},
+    });
+    if (response.redirected) {
+      window.location.assign(response.url);
+      return;
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('text/html')) {
+      document.open();
+      document.write(await response.text());
+      document.close();
+      return;
+    }
+
+    const body = await response.text();
+    let message = body;
+    try {
+      const payload = JSON.parse(body);
+      message = payload.detail || body;
+    } catch {
+      message = body || `Card creation failed (${response.status}).`;
+    }
+    throw new Error(message);
+  } catch (error) {
+    authError.textContent = error.message || 'Card creation failed. Please try again.';
+    authError.hidden = false;
+  } finally {
+    submitButton.disabled = false;
+  }
+});
 
 form.addEventListener('input', event => {
   sync();

@@ -64,6 +64,8 @@
       <label>Pay by<input type="date" name="deadline" value="{{ c.deadline }}"></label>
     </fieldset>
 
+    <p id="auth-warning" class="hint" role="status" hidden></p>
+    <p id="auth-error" class="error" role="alert" hidden></p>
     <button class="primary" type="submit">Save card and get QR code</button>
   </form>
 
@@ -72,6 +74,6 @@
   </section>
 </main>
 <script src="{{ url_for('cards_static', path='countdown.js') }}?v=2"></script>
-<script src="{{ url_for('cards_static', path='app.js') }}?v=8"></script>
+<script src="{{ url_for('cards_static', path='app.js') }}?v=9"></script>
 </body>
 </html>

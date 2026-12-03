@@ -15,8 +15,9 @@ import requests
 from openpyxl import Workbook, load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
 from dotenv import load_dotenv
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
+from middleware.auth import AuthMiddleware
 from PIL import Image, ImageOps, UnidentifiedImageError
 from starlette.datastructures import UploadFile
 from fastapi.templating import Jinja2Templates
@@ -33,6 +34,7 @@ router = APIRouter()
 templates = Jinja2Templates(directory=TEMPLATE_DIR)
 DB = os.path.join(BASE_DIR, "cards.db")
 BASE_URL = os.environ.get("BASE_URL", "https://fontwandelevents.com").rstrip("/")  # public address of this app
+LEGACY_CARDS_OWNER_EMAIL = os.environ.get("LEGACY_CARDS_OWNER_EMAIL", "").strip().casefold()
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_IMAGE_PIXELS = 20_000_000
 MAX_GUEST_WORKBOOK_BYTES = 5 * 1024 * 1024
@@ -77,7 +79,13 @@ FINAL = {"DELIVERED", "READ", "UNDELIVERABLE", "EXPIRED", "REJECTED", "FAILED"}
 
 def db():
     con = sqlite3.connect(DB)
-    con.execute("CREATE TABLE IF NOT EXISTS cards (id TEXT PRIMARY KEY, data TEXT NOT NULL)")
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS cards (id TEXT PRIMARY KEY, data TEXT NOT NULL, tenant_id INTEGER)"
+    )
+    card_columns = {row[1] for row in con.execute("PRAGMA table_info(cards)")}
+    if "tenant_id" not in card_columns:
+        con.execute("ALTER TABLE cards ADD COLUMN tenant_id INTEGER")
+    con.execute("CREATE INDEX IF NOT EXISTS idx_cards_tenant_id ON cards(tenant_id)")
     con.execute("""CREATE TABLE IF NOT EXISTS sends (id INTEGER PRIMARY KEY AUTOINCREMENT,
         card_id TEXT, to_num TEXT, name TEXT, channel TEXT, message_id TEXT, status TEXT,
         sent_at TEXT DEFAULT CURRENT_TIMESTAMP)""")
@@ -125,6 +133,33 @@ def db():
         )
         con.execute("INSERT INTO schema_migrations (name) VALUES ('guest-roster-v1')")
     return con
+
+
+def tenant_identity(user):
+    tenant_id = user.get("tenant_id")
+    if type(tenant_id) is not int or tenant_id <= 0:
+        raise HTTPException(status_code=401, detail="A valid tenant session is required.")
+    return tenant_id, str(user.get("email", "")).strip().casefold()
+
+
+async def optional_tenant_user(request: Request):
+    if not request.headers.get("Authorization"):
+        return None
+    return await AuthMiddleware()(request)
+
+
+def assign_legacy_cards(tenant_id, email):
+    if not LEGACY_CARDS_OWNER_EMAIL or email != LEGACY_CARDS_OWNER_EMAIL:
+        return
+    with db() as con:
+        migration = con.execute(
+            "INSERT OR IGNORE INTO schema_migrations (name) VALUES ('legacy-card-tenant-owner-v1')"
+        )
+        if migration.rowcount:
+            con.execute(
+                "UPDATE cards SET tenant_id=? WHERE tenant_id IS NULL",
+                (tenant_id,),
+            )
 
 
 async def save_couple_image(upload):
@@ -611,7 +646,11 @@ async def index(request: Request):
 
 
 @router.post("/create")
-async def create(request: Request):
+async def create(request: Request, user: dict | None = Depends(optional_tenant_user)):
+    tenant_id = None
+    if user:
+        tenant_id, tenant_email = tenant_identity(user)
+        assign_legacy_cards(tenant_id, tenant_email)
     form = await request.form()
     c = {k: str(form.get(k, "")).strip()[:n] for k, n in LIMITS.items()}
     c["kind"] = form.get("kind") if form.get("kind") in KINDS else "invitation"
@@ -654,7 +693,10 @@ async def create(request: Request):
     card_id, key = secrets.token_urlsafe(6), secrets.token_urlsafe(16)
     c["key"] = key                      # owner secret: unlocks the send page, never shown on the public card
     with db() as con:
-        con.execute("INSERT INTO cards VALUES (?, ?)", (card_id, json.dumps(c)))
+        con.execute(
+            "INSERT INTO cards (id, data, tenant_id) VALUES (?, ?, ?)",
+            (card_id, json.dumps(c), tenant_id),
+        )
     return RedirectResponse(
         request.url_for("manage", card_id=card_id, key=key),
         status_code=303,
@@ -901,6 +943,89 @@ async def attendance_report(card_id: str, key: str):
         content=content,
         media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         headers={"Content-Disposition": f'attachment; filename="attendance-report-{card_id}.xlsx"'},
+    )
+
+
+def tenant_rsvp_report(tenant_id):
+    with db() as con:
+        guests = con.execute(
+            """SELECT g.card_id,c.data,g.name,g.phone,g.response,g.message,
+                      COALESCE(g.responded_at,g.created_at)
+               FROM guests g JOIN cards c ON c.id=g.card_id
+               WHERE c.tenant_id=? AND g.response IN ('attending','declined')""",
+            (tenant_id,),
+        ).fetchall()
+        feedback = con.execute(
+            """SELECT f.card_id,c.data,f.guest_name,f.guest_phone,f.response,f.message,f.created_at
+               FROM feedback f JOIN cards c ON c.id=f.card_id
+               WHERE c.tenant_id=? AND f.response IN ('attending','declined')
+               ORDER BY f.id DESC""",
+            (tenant_id,),
+        ).fetchall()
+
+    records = []
+    for card_id, card_json, name, phone, response, message, responded_at in [*guests, *feedback]:
+        card = json.loads(card_json)
+        records.append({
+            "card_id": card_id,
+            "event": card.get("title", ""),
+            "name": name,
+            "phone": phone,
+            "response": response,
+            "message": message,
+            "responded_at": responded_at or "",
+        })
+
+    records.sort(key=lambda row: row["responded_at"], reverse=True)
+    latest_by_guest = {}
+    records_without_phone = []
+    for record in records:
+        if record["phone"]:
+            latest_by_guest.setdefault((record["card_id"], record["phone"]), record)
+        else:
+            records_without_phone.append(record)
+    records = [*latest_by_guest.values(), *records_without_phone]
+    records.sort(key=lambda row: row["responded_at"], reverse=True)
+
+    return {
+        "summary": {
+            "total": len(records),
+            "attending": sum(row["response"] == "attending" for row in records),
+            "not_attending": sum(row["response"] == "declined" for row in records),
+        },
+        "records": records,
+    }
+
+
+@router.get("/tenant/rsvps")
+async def tenant_rsvps(user: dict = Depends(AuthMiddleware())):
+    tenant_id, email = tenant_identity(user)
+    assign_legacy_cards(tenant_id, email)
+    return tenant_rsvp_report(tenant_id)
+
+
+@router.get("/tenant/rsvps.xlsx")
+async def tenant_rsvp_export(user: dict = Depends(AuthMiddleware())):
+    tenant_id, email = tenant_identity(user)
+    assign_legacy_cards(tenant_id, email)
+    report = tenant_rsvp_report(tenant_id)
+    rows = [
+        (
+            record["event"], record["name"], record["phone"],
+            "Attending" if record["response"] == "attending" else "Not attending",
+            record["message"], record["responded_at"],
+        )
+        for record in report["records"]
+    ]
+    content = workbook_bytes(
+        "RSVPs",
+        ("Event", "Guest", "Phone", "Response", "Message", "Response date"),
+        rows,
+    )
+    return Response(
+        content=content,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": 'attachment; filename="rsvp-records.xlsx"'},
     )
 
 

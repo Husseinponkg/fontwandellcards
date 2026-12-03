@@ -17,6 +17,7 @@ export default function Dash() {
         <Brand />
         <nav className="workspace-nav" aria-label="Dashboard navigation">
           <Link className="workspace-active" to="/dashboard">Overview</Link>
+          <Link to="/rsvps">RSVPs</Link>
           <Link to="/card">Card maker</Link>
         </nav>
         <div className="account-menu">
