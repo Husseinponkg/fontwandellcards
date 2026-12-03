@@ -908,6 +908,19 @@
   color: #92533f;
 }
 
+.rsvp-delete-button {
+  min-height: 32px;
+  padding: 0 10px;
+  border-color: #e8c5bb;
+  color: #92533f;
+  font-size: 10px;
+}
+
+.rsvp-delete-button:hover {
+  border-color: #c98d7e;
+  background: #fbf1ed;
+}
+
 .rsvp-empty {
   margin: 0;
   padding: 34px 15px;

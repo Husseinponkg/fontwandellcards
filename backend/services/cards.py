@@ -949,14 +949,15 @@ async def attendance_report(card_id: str, key: str):
 def tenant_rsvp_report(tenant_id):
     with db() as con:
         guests = con.execute(
-            """SELECT g.card_id,c.data,g.name,g.phone,g.response,g.message,
+            """SELECT 'guest',g.id,g.card_id,c.data,g.name,g.phone,g.response,g.message,
                       COALESCE(g.responded_at,g.created_at)
                FROM guests g JOIN cards c ON c.id=g.card_id
                WHERE c.tenant_id=? AND g.response IN ('attending','declined')""",
             (tenant_id,),
         ).fetchall()
         feedback = con.execute(
-            """SELECT f.card_id,c.data,f.guest_name,f.guest_phone,f.response,f.message,f.created_at
+            """SELECT 'feedback',f.id,f.card_id,c.data,f.guest_name,f.guest_phone,
+                      f.response,f.message,f.created_at
                FROM feedback f JOIN cards c ON c.id=f.card_id
                WHERE c.tenant_id=? AND f.response IN ('attending','declined')
                ORDER BY f.id DESC""",
@@ -964,9 +965,11 @@ def tenant_rsvp_report(tenant_id):
         ).fetchall()
 
     records = []
-    for card_id, card_json, name, phone, response, message, responded_at in [*guests, *feedback]:
+    for source, record_id, card_id, card_json, name, phone, response, message, responded_at in [*guests, *feedback]:
         card = json.loads(card_json)
         records.append({
+            "record_source": source,
+            "record_id": record_id,
             "card_id": card_id,
             "event": card.get("title", ""),
             "name": name,
@@ -1002,6 +1005,43 @@ async def tenant_rsvps(user: dict = Depends(AuthMiddleware())):
     tenant_id, email = tenant_identity(user)
     assign_legacy_cards(tenant_id, email)
     return tenant_rsvp_report(tenant_id)
+
+
+@router.delete("/tenant/rsvps/{record_source}/{record_id}")
+async def delete_tenant_rsvp(
+    record_source: str,
+    record_id: int,
+    user: dict = Depends(AuthMiddleware()),
+):
+    tenant_id, email = tenant_identity(user)
+    assign_legacy_cards(tenant_id, email)
+    with db() as con:
+        if record_source == "guest":
+            result = con.execute(
+                """UPDATE guests SET response=NULL,message='',responded_at=NULL
+                   WHERE id=? AND response IN ('attending','declined')
+                     AND EXISTS (
+                         SELECT 1 FROM cards
+                         WHERE cards.id=guests.card_id AND cards.tenant_id=?
+                     )""",
+                (record_id, tenant_id),
+            )
+        elif record_source == "feedback":
+            result = con.execute(
+                """DELETE FROM feedback
+                   WHERE id=? AND response IN ('attending','declined')
+                     AND EXISTS (
+                         SELECT 1 FROM cards
+                         WHERE cards.id=feedback.card_id AND cards.tenant_id=?
+                     )""",
+                (record_id, tenant_id),
+            )
+        else:
+            raise HTTPException(status_code=404, detail="RSVP record not found.")
+
+    if result.rowcount == 0:
+        raise HTTPException(status_code=404, detail="RSVP record not found.")
+    return {"deleted": True}
 
 
 @router.get("/tenant/rsvps.xlsx")

@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlsplit
 
+from fastapi import HTTPException
 from openpyxl import Workbook, load_workbook
 
 from services import cards
@@ -247,6 +248,70 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
         rows = list(workbook.active.values)
         self.assertEqual(rows[0], ("Event", "Guest", "Phone", "Response", "Message", "Response date"))
         self.assertEqual({row[1] for row in rows[1:]}, {"Asha", "Musa", "Neema"})
+
+    async def test_tenant_can_delete_rsvp_responses_without_affecting_other_tenants(self):
+        with cards.db() as con:
+            con.execute("UPDATE cards SET tenant_id=? WHERE id=?", (41, "test-card"))
+            con.execute(
+                "INSERT INTO cards (id,data,tenant_id) VALUES (?,?,?)",
+                ("other-card", json.dumps({"title": "Private event"}), 99),
+            )
+            own_guest_id = con.execute(
+                """INSERT INTO guests
+                   (card_id,name,phone,response,message,responded_at)
+                   VALUES (?,?,?,?,?,CURRENT_TIMESTAMP)""",
+                ("test-card", "Asha", "255754000111", "attending", "Coming"),
+            ).lastrowid
+            own_feedback_id = con.execute(
+                """INSERT INTO feedback (card_id,guest_name,guest_phone,response,message)
+                   VALUES (?,?,?,?,?)""",
+                ("test-card", "Neema", "255754000222", "declined", "Away"),
+            ).lastrowid
+            other_feedback_id = con.execute(
+                """INSERT INTO feedback (card_id,guest_name,guest_phone,response,message)
+                   VALUES (?,?,?,?,?)""",
+                ("other-card", "Other tenant", "255754000333", "attending", "Private"),
+            ).lastrowid
+
+        user = {"tenant_id": 41, "email": "tenant-41@example.test"}
+        report = cards.tenant_rsvp_report(41)
+        self.assertEqual(
+            {(record["record_source"], record["record_id"]) for record in report["records"]},
+            {("guest", own_guest_id), ("feedback", own_feedback_id)},
+        )
+
+        with patch.object(cards, "LEGACY_CARDS_OWNER_EMAIL", ""):
+            self.assertEqual(
+                await cards.delete_tenant_rsvp("guest", own_guest_id, user),
+                {"deleted": True},
+            )
+            self.assertEqual(
+                await cards.delete_tenant_rsvp("feedback", own_feedback_id, user),
+                {"deleted": True},
+            )
+            with self.assertRaises(HTTPException) as error:
+                await cards.delete_tenant_rsvp("feedback", other_feedback_id, user)
+
+        self.assertEqual(error.exception.status_code, 404)
+        with cards.db() as con:
+            guest = con.execute(
+                "SELECT response,message,responded_at FROM guests WHERE id=?",
+                (own_guest_id,),
+            ).fetchone()
+            own_feedback = con.execute(
+                "SELECT id FROM feedback WHERE id=?",
+                (own_feedback_id,),
+            ).fetchone()
+            other_feedback = con.execute(
+                "SELECT id FROM feedback WHERE id=?",
+                (other_feedback_id,),
+            ).fetchone()
+            card = con.execute("SELECT id FROM cards WHERE id='test-card'").fetchone()
+
+        self.assertEqual(guest, (None, "", None))
+        self.assertIsNone(own_feedback)
+        self.assertEqual(other_feedback, (other_feedback_id,))
+        self.assertEqual(card, ("test-card",))
 
     def test_legacy_cards_are_assigned_once_only_for_configured_owner(self):
         with cards.db() as con:

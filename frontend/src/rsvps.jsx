@@ -12,6 +12,7 @@ export default function Rsvps() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [exporting, setExporting] = useState(false)
+  const [deletingRecord, setDeletingRecord] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
 
   useEffect(() => {
@@ -49,6 +50,25 @@ export default function Rsvps() {
     setLoading(true)
     setError('')
     setRefreshKey((current) => current + 1)
+  }
+
+  async function deleteRecord(record) {
+    const recordKey = `${record.record_source}:${record.record_id}`
+    if (!window.confirm('Permanently remove this RSVP response? The invitation will remain.')) return
+
+    setDeletingRecord(recordKey)
+    setError('')
+    try {
+      await apiRequest(`/cards/tenant/rsvps/${record.record_source}/${record.record_id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${getToken()}` },
+      })
+      refreshRecords()
+    } catch (requestError) {
+      setError(requestError.message || 'Could not delete the RSVP response.')
+    } finally {
+      setDeletingRecord('')
+    }
   }
 
   async function exportRecords() {
@@ -172,11 +192,12 @@ export default function Rsvps() {
                     <th>Response</th>
                     <th>Message</th>
                     <th>Received</th>
+                    <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {records.map((record) => (
-                    <tr key={`${record.card_id}:${record.phone}`}>
+                    <tr key={`${record.record_source}:${record.record_id}`}>
                       <td>{record.event || 'Untitled event'}</td>
                       <td>{record.name}</td>
                       <td>{record.phone}</td>
@@ -187,6 +208,16 @@ export default function Rsvps() {
                       </td>
                       <td>{record.message || '—'}</td>
                       <td>{record.responded_at || '—'}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="button button-outline button-small rsvp-delete-button"
+                          onClick={() => deleteRecord(record)}
+                          disabled={Boolean(deletingRecord)}
+                        >
+                          {deletingRecord === `${record.record_source}:${record.record_id}` ? 'Deleting…' : 'Delete'}
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

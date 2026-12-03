@@ -26,6 +26,8 @@ attendance workbook containing each guest's phone number and RSVP status.
   standalone card maker without a tenant session remain unassigned and are not shown in tenant reports.
 - The dashboard's RSVPs page shows the latest attending/declined response per guest and exports those
   tenant-scoped records to Excel. Responses remain stored in the card-maker SQLite database.
+- Tenants can permanently remove a displayed RSVP response. The invitation and guest entry remain;
+  for invited guests, the response, message, and response timestamp are cleared.
 - Set `LEGACY_CARDS_OWNER_EMAIL` in the backend environment to the login email that owns existing
   cards. On that tenant's first authenticated dashboard request, previously unowned cards are
   assigned once to that tenant. Other tenants cannot claim those records.
