@@ -53,7 +53,6 @@ From the `backend` directory:
 - The unsaved preview uses `backend/services/image.png`; each saved card gets a QR code for its own link.
 - Guests can submit an attendance response and optional note from the public card.
 - Online feedback needs the card link; guests without web access can use the RSVP contact by phone or SMS.
-- "Test only" calls the NextSMS /test/ endpoints: nothing is sent or charged.
 - Delivery status: press "Refresh delivery status", or point the NextSMS webhook
   (Customization > Webhooks) to https://fontwandelevents.com/cards/webhook/nextsms.
 - Mobile SMS needs the Android gateway app connected; WhatsApp needs a Meta-approved template.

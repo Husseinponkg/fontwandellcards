@@ -1,3 +1,4 @@
+import logging
 import os
 
 import uvicorn
@@ -6,6 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from routes.auth import router as auth_router
 from services.cards import STATIC_DIR, router as cards_router
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
 
 
 default_origins = [

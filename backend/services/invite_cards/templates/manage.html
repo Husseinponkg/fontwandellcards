@@ -17,7 +17,7 @@
     {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
     {% if result %}
     <div class="note" role="status">
-      <strong>{{ 'Test only, nothing was sent. ' if result.test }}{{ result.ok }} of {{ result.rows|length }} accepted.</strong>
+      <strong>{{ result.ok }} of {{ result.rows|length }} accepted by the provider.</strong>
       {% if result.bad %}<p>Skipped, not valid numbers: {{ result.bad|join(', ') }}</p>{% endif %}
       {% set rej = result.rows|selectattr('group', 'equalto', 'REJECTED')|list %}
       {% if rej %}<ul>{% for o in rej %}<li>{{ o.to }}: {{ o.detail }}</li>{% endfor %}</ul>{% endif %}
@@ -51,7 +51,6 @@
         <label class="check"><input type="checkbox" name="wa_qr_header" value="1"> Use this card's QR code as the header image (needs a public https address)</label>
       </fieldset>
 
-      <label class="check"><input type="checkbox" name="test" value="1" {{ 'checked' if f.get('test') }}> Test only: check the numbers and message without sending or paying</label>
       <button class="primary" type="submit" {{ 'disabled' if not configured }}>Send card</button>
     </form>
 
@@ -82,7 +81,7 @@
         <thead><tr><th>To</th><th>Name</th><th>Channel</th><th>Status</th><th>Sent</th></tr></thead>
         <tbody>{% for s in sends %}<tr><td>{{ s[0] }}</td><td>{{ s[1] }}</td><td>{{ s[2] }}</td><td>{{ s[3] }}</td><td>{{ s[4] }}</td></tr>{% endfor %}</tbody>
       </table></div>
-      {% else %}<p class="hint">Nothing sent yet. Use Test only first to check your numbers.</p>{% endif %}
+      {% else %}<p class="hint">Nothing sent yet. Send to one guest first to verify the sender and message.</p>{% endif %}
     </section>
 
     <section class="rsvp-admin">

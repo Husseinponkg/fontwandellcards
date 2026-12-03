@@ -85,7 +85,7 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(cards, "ns_call", side_effect=self.mock_nextsms(calls)):
             cards.send_card(
                 None, "test-card", self.card_data(), "https://events.test/cards/card/test-card",
-                "sms", recipients, cards.default_text(self.card_data(), ""), {}, False,
+                "sms", recipients, cards.default_text(self.card_data(), ""), {},
             )
 
         self.assertEqual(calls[0][0], "/api/sms/v2/text/multi")
@@ -104,9 +104,22 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(cards, "ns_call", side_effect=self.mock_nextsms(single_call)):
             cards.send_card(
                 None, "test-card", self.card_data(), "https://events.test/cards/card/test-card",
-                "sms", recipients[:1], cards.default_text(self.card_data(), ""), {}, False,
+                "sms", recipients[:1], cards.default_text(self.card_data(), ""), {},
             )
         self.assertEqual(single_call[0][0], "/api/sms/v2/text/single")
+
+    def test_legacy_test_field_still_uses_live_sms_endpoint(self):
+        calls = []
+        recipient = cards.parse_recipients("0712345678, Asha")[0][0]
+        with patch.object(cards, "ns_call", side_effect=self.mock_nextsms(calls)):
+            cards.send_card(
+                None, "test-card", self.card_data(), "https://events.test/cards/card/test-card",
+                "sms", [recipient], cards.default_text(self.card_data(), ""), {"test": "1"},
+            )
+
+        self.assertEqual(calls[0][0], "/api/sms/v2/text/single")
+        with cards.db() as con:
+            self.assertEqual(con.execute("SELECT COUNT(*) FROM sends").fetchone()[0], 1)
 
     def test_whatsapp_bulk_personalizes_each_guest_link(self):
         calls = []
@@ -119,7 +132,7 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(cards, "ns_call", side_effect=self.mock_nextsms(calls)):
             cards.send_card(
                 None, "test-card", self.card_data(), "https://events.test/cards/card/test-card",
-                "whatsapp", recipients, "", form, False,
+                "whatsapp", recipients, "", form,
             )
 
         path, payload = calls[0]
@@ -139,7 +152,7 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
         with patch.object(cards, "ns_call", side_effect=self.mock_nextsms(calls)):
             cards.send_card(
                 None, "test-card", self.card_data(), "https://events.test/cards/card/test-card",
-                "sms", [recipient], cards.default_text(self.card_data(), ""), {}, False,
+                "sms", [recipient], cards.default_text(self.card_data(), ""), {},
             )
         link = calls[0][1]["text"].split("Card details: ", 1)[1]
         token = parse_qs(urlsplit(link).query)["guest"][0]

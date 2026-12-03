@@ -229,6 +229,9 @@ def load_guest_invite(card_id, token):
 
 
 # ----------------------------------------------------------------- NextSMS client
+import logging as _logging
+_logger = _logging.getLogger("cards.sms")
+
 class SendError(Exception):
     pass
 
@@ -239,18 +242,23 @@ def ns_call(method, path, **kw):
     headers = {"Authorization": f"Bearer {NS_TOKEN}", "Accept": "application/json"}
     if method == "POST":
         headers["Content-Type"] = "application/json"
+    _logger.info("NEXTSMS %s %s token_len=%d sender=%s", method, path, len(NS_TOKEN), NS_SENDER)
     try:
         r = requests.request(method, NS_API + path, headers=headers, timeout=30, **kw)
     except requests.RequestException as e:
+        _logger.error("NEXTSMS unreachable %s%s: %s", NS_API, path, e)
         raise SendError(f"Could not reach NextSMS: {e}")
     try:
         data = r.json()
     except ValueError:
         data = {}
+    _logger.info("NEXTSMS response %s %s -> HTTP %s body=%s", method, path, r.status_code, str(data)[:500])
     if r.status_code != 200:
         errs = data.get("errors")
         detail = "; ".join(f"{k}: {' '.join(v) if isinstance(v, list) else v}" for k, v in errs.items()) if isinstance(errs, dict) else ""
-        raise SendError(f"NextSMS error {r.status_code}: {data.get('message', 'request failed')} {detail}".strip())
+        msg = f"NextSMS error {r.status_code}: {data.get('message', 'request failed')} {detail}".strip()
+        _logger.error(msg)
+        raise SendError(msg)
     return data
 
 
@@ -367,9 +375,8 @@ def chunks(seq, n=500):
         yield seq[i:i + n]
 
 
-def send_card(request, card_id, c, link, channel, recips, text, form, test):
+def send_card(request, card_id, c, link, channel, recips, text, form):
     ref = f"card-{card_id}"
-    prefix = "/test" if test else ""
     names = {r["to"]: r["name"] for r in recips}
     prepared = []
     for recipient in recips:
@@ -398,8 +405,6 @@ def send_card(request, card_id, c, link, channel, recips, text, form, test):
                 .replace("{link}", recipient["invite_link"]))
 
     def record_batch(batch, batch_out):
-        if test:
-            return
         with db() as con:
             for recipient in batch:
                 con.execute(
@@ -451,7 +456,7 @@ def send_card(request, card_id, c, link, channel, recips, text, form, test):
                     for r in batch]
             if form.get("wa_qr_header") and card_id:
                 body["header"] = {"image": {"file": public_url(request, "qr", card_id=card_id)}}
-            batch_out = collect(ns_call("POST", f"/api/whatsapp/v2{prefix}/text/single", json=body))
+            batch_out = collect(ns_call("POST", "/api/whatsapp/v2/text/single", json=body))
         elif channel == "sms":
             messages = [
                 {
@@ -470,10 +475,10 @@ def send_card(request, card_id, c, link, channel, recips, text, form, test):
                     "flash": 0,
                     "reference": ref,
                 }
-                path = f"/api/sms/v2{prefix}/text/single"
+                path = "/api/sms/v2/text/single"
             else:
                 body = {"messages": messages, "flash": 0, "reference": ref}
-                path = f"/api/sms/v2{prefix}/text/multi"
+                path = "/api/sms/v2/text/multi"
             batch_out = collect(ns_call("POST", path, json=body))
         else:
             messages = [
@@ -485,10 +490,10 @@ def send_card(request, card_id, c, link, channel, recips, text, form, test):
                     "from": messages[0]["from"], "to": [messages[0]["to"]],
                     "text": messages[0]["text"], "reference": ref,
                 }
-                path = f"/api/{channel}/v2{prefix}/text/single"
+                path = f"/api/{channel}/v2/text/single"
             else:
                 body = {"messages": messages, "reference": ref}
-                path = f"/api/{channel}/v2{prefix}/text/multi"
+                path = f"/api/{channel}/v2/text/multi"
             batch_out = collect(ns_call("POST", path, json=body))
         record_batch(batch, batch_out)
     return out
@@ -922,11 +927,13 @@ async def send(request: Request, card_id: str, key: str):
     try:
         out = await run_in_threadpool(
             send_card, request, card_id, c, card_url(request, card_id),
-            channel, recips, text, form, bool(form.get("test")),
+            channel, recips, text, form,
         )
     except SendError as e:
         return manage_page(request, card_id, key, c, error=str(e), form=form)
-    result = dict(rows=out, bad=bad, test=bool(form.get("test")),
+    except Exception as e:  # noqa: BLE001
+        return manage_page(request, card_id, key, c, error=f"Send failed: {e}", form=form)
+    result = dict(rows=out, bad=bad,
                   ok=sum(1 for o in out if o["group"] != "REJECTED"))
     return manage_page(request, card_id, key, c, result=result, form=form)
 
@@ -972,3 +979,38 @@ async def webhook(request: Request):
         with db() as con:
             con.execute("UPDATE sends SET status=? WHERE message_id=?", (data["status"], str(data["messageId"])))
     return Response(status_code=200)
+
+
+@router.post("/sms-test")
+async def sms_test(request: Request):
+    """Diagnostic: send a single test SMS to verify NextSMS connectivity and credentials.
+
+    Body JSON: {"to": "2557XXXXXXXX", "text": "test message"}
+    Returns the NextSMS response or the exact error.
+    """
+    form = await request.json()
+    to = form.get("to")
+    text = form.get("text") or "FontSmartCards SMS test"
+    if not to:
+        raise HTTPException(status_code=400, detail="Provide 'to' phone number.")
+    try:
+        out = await run_in_threadpool(
+            send_card_direct, to, text
+        )
+        return {"ok": True, "nextsms": out}
+    except SendError as e:
+        return {"ok": False, "error": str(e)}
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "error": f"Send failed: {e}"}
+
+
+def send_card_direct(to, text):
+    """Send one SMS directly via NextSMS (no card/guest tracking)."""
+    body = {
+        "from": NS_SENDER,
+        "to": to,
+        "text": text,
+        "flash": 0,
+        "reference": "sms-test",
+    }
+    return ns_call("POST", "/api/sms/v2/text/single", json=body)
