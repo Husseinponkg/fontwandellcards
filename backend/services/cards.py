@@ -913,7 +913,8 @@ async def send(request: Request, card_id: str, key: str):
     elif channel != "whatsapp" and not text:
         err = "Write the message to send."
     elif channel != "whatsapp" and "{link}" not in text:
-        err = "Keep the {link} placeholder so each guest receives their personal RSVP link."
+        text = (text + " " + "{link}").strip() if text else "{link}"
+        form["text"] = text
     elif channel == "sms" and not NS_SENDER:
         err = "NEXTSMS_SENDER (your approved Sender ID) is not set on the server."
     if err:
