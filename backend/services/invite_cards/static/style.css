@@ -283,8 +283,8 @@ img[alt="Event portrait"] {
 .theme-sendoff .give dd{font-size:.68rem}
 .sendoff-footer{margin:auto 0 0;padding-top:4px;color:var(--accent);font:400 clamp(1.65rem,6.5cqi,2.5rem)/1 "Great Vibes",cursive;
   text-align:center;transform:rotate(-3deg)}
-.theme-sendoff .couple-photo{position:absolute;z-index:0;inset:0;width:40%;height:100%;max-height:none;max-width:none;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-.theme-sendoff .couple-photo img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;opacity:1}
+.theme-sendoff .couple-photo{position:absolute;z-index:0;top:0;right:0;bottom:auto;width:40%;height:100%;max-height:none;max-width:none;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.theme-sendoff .couple-photo img{width:100%;height:auto;max-width:none;max-height:none;object-fit:contain;object-position:center;opacity:1;display:block}
 .sendoff-photo-hint{position:absolute;z-index:2;top:46%;left:61%;right:5%;margin:0;padding:9px;
   border:1px dashed rgba(156,117,37,.55);background:rgba(252,248,236,.68);color:#86775f;
   font:italic .9rem var(--serif);text-align:center}
@@ -373,16 +373,29 @@ code{font-size:.85em}
   .theme-blue .title,.theme-navy .title,.theme-ivory .title{font-size:clamp(1.7rem,8vw,2.2rem)}
   .theme-sendoff.card{min-height:0}
   .theme-sendoff .frame,.sendoff-layout{height:auto;min-height:0}
-  .sendoff-layout{grid-template-columns:minmax(0,1fr)}
+  .sendoff-layout{grid-template-columns:minmax(0,1fr);gap:0}
   .sendoff-layout::before{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 58%,rgba(252,248,236,.08) 100%)}
   .sendoff-layout:has(> .couple-photo:not([hidden]))::before{
-    background:linear-gradient(180deg,rgba(252,248,236,.08) 0%,rgba(252,248,236,.2) 190px,var(--bg) 190px,var(--bg) 100%)}
-  .sendoff-content{width:100%;min-height:0;margin:0;padding:20px 14px 14px}
+    background:linear-gradient(180deg,rgba(252,248,236,.08) 0%,rgba(252,248,236,.3) 20%,var(--bg) 20%,var(--bg) 100%)}
+  .sendoff-content{width:100%;min-height:0;margin:0;padding:20px 16px 16px}
   .sendoff-layout:has(> .couple-photo:not([hidden]))>.sendoff-content{
-    grid-row:2;margin-left:0;padding:20px 14px 14px}
-  .theme-sendoff .couple-photo{position:relative;inset:auto;width:100%;height:auto;grid-row:1}
-  .theme-sendoff .couple-photo img{width:80% !important;height:auto !important;max-width:300px !important;object-fit:contain !important;object-position:center !important;max-height:none !important;margin:0 auto !important;display:block !important}
-  .sendoff-photo-hint{position:static;grid-row:auto;margin:0 14px 12px}
+    grid-row:2;margin-left:0;padding:20px 16px 16px}
+  .theme-sendoff .couple-photo{position:relative;inset:auto;width:100%;height:auto;grid-row:1;margin-bottom:8px}
+  .theme-sendoff .couple-photo img{width:85% !important;height:auto !important;max-width:280px !important;object-fit:contain !important;object-position:center !important;max-height:none !important;margin:0 auto !important;display:block !important}
+  .sendoff-headline{font-size:clamp(1rem,5vw,1.6rem)!important;margin-bottom:4px!important;text-align:center!important}
+  .sendoff-script{font-size:clamp(1.5rem,8vw,2.5rem)!important;text-align:center!important}
+  .sendoff-title{font-size:clamp(1.1rem,6vw,1.7rem)!important;text-align:center!important;margin-bottom:6px!important}
+  .sendoff-host{font-size:clamp(0.75rem,3.5vw,1rem)!important;text-align:center!important;margin-bottom:8px!important}
+  .sendoff-message{font-size:clamp(0.85rem,4vw,1.1rem)!important;line-height:1.5!important;text-align:center!important;margin-bottom:8px!important}
+  .sendoff-subtitle{font-size:0.8rem!important;text-align:center!important}
+  .sendoff-details{grid-template-columns:1fr!important;gap:8px!important;font-size:0.8rem!important}
+  .sendoff-contact{flex-direction:column!important;align-items:center!important;gap:6px!important}
+  .sendoff-rsvp{text-align:center!important}
+  .sendoff-dress{grid-template-columns:repeat(3,1fr)!important}
+  .sendoff-color{font-size:0.65rem!important}
+  .sendoff-color small{font-size:0.55rem!important}
+  .sendoff-footer{font-size:clamp(1.2rem,6vw,1.8rem)!important}
+  .sendoff-photo-hint{position:static;grid-row:auto;margin:0 16px 8px}
 }
 
 /* ---- Poster theme: square wedding invitation ---- */
