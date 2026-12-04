@@ -29,7 +29,8 @@ function sync() {
     let v = d.get(key) || '';
     if (key === 'date' || key === 'deadline') v = fmt(v);
     if (key === 'title' && !v) v = 'Your event title';
-    if (key === 'headline' && d.get('theme') === 'sendoff' && v === 'You are invited to') v = 'Mwaliko wa';
+    if (key === 'headline' && d.get('theme') !== 'sendoff' && v === 'Umekaribishwa') v = 'You are invited to';
+    if (key === 'headline' && d.get('theme') === 'sendoff' && (v === 'You are invited to' || v === 'Umekaribishwa')) v = 'Send-off invitation';
     el.textContent = v;
     const row = el.closest('[data-row]');
     if (row) row.hidden = !v;

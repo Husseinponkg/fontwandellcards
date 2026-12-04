@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check RSVP - {{ c.title }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=24">
+</head>
+<body class="view">
+<main class="single public-page verification-page">
+  <div class="event-verification-content">
+    <section class="verification-result {% if not submitted %}lookup-intro{% elif verified %}is-verified{% else %}not-verified{% endif %}"
+      {% if submitted %}role="status" aria-live="polite"{% endif %}>
+      {% if submitted %}
+      <span class="verification-mark" aria-hidden="true">{{ '✓' if verified else '×' }}</span>
+      {% endif %}
+      <p class="experience-kicker">Event RSVP verification</p>
+      <h1>{{ c.title }}</h1>
+      {% if verified %}
+      <p class="verification-welcome" lang="sw">Karibu kwenye {{ c.title }}! Umehakikiwa.</p>
+      {% elif submitted %}
+      <p>We couldn't verify an attending RSVP with that phone number.</p>
+      {% else %}
+      <p>Enter the phone number used for the RSVP to check its current status.</p>
+      {% endif %}
+    </section>
+    <form class="event-verification-form" method="post" action="{{ url_for('event_verification_submit', card_id=card_id) }}">
+      <label for="guest-phone">RSVP phone number</label>
+      <input id="guest-phone" name="guest_phone" type="tel" inputmode="tel" autocomplete="tel"
+        placeholder="0712345678" maxlength="20" required>
+      <button class="primary" type="submit">Check RSVP</button>
+    </form>
+  </div>
+  <footer class="verification-brand">Fontawantell Tech</footer>
+</main>
+</body>
+</html>

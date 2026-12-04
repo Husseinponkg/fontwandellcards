@@ -29,7 +29,6 @@ BASE_DIR = os.path.dirname(__file__)
 TEMPLATE_DIR = os.path.join(BASE_DIR, "invite_cards", "templates")
 STATIC_DIR = os.path.join(BASE_DIR, "invite_cards", "static")
 UPLOAD_DIR = os.path.join(os.path.dirname(BASE_DIR), "uploads", "card-images")
-QR_PREVIEW_IMAGE = os.path.join(BASE_DIR, "image.png")
 router = APIRouter()
 templates = Jinja2Templates(directory=TEMPLATE_DIR)
 DB = os.path.join(BASE_DIR, "cards.db")
@@ -119,6 +118,15 @@ def db():
         created_at TEXT DEFAULT CURRENT_TIMESTAMP
     )""")
     con.execute("CREATE INDEX IF NOT EXISTS idx_guest_tokens_card_hash ON guest_tokens(card_id, token_hash)")
+    con.execute("""CREATE TABLE IF NOT EXISTS rsvp_verifications (
+        token_hash TEXT PRIMARY KEY,
+        card_id TEXT NOT NULL,
+        guest_id INTEGER,
+        feedback_id INTEGER,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        CHECK ((guest_id IS NOT NULL AND feedback_id IS NULL)
+            OR (guest_id IS NULL AND feedback_id IS NOT NULL))
+    )""")
     con.execute("CREATE TABLE IF NOT EXISTS schema_migrations (name TEXT PRIMARY KEY)")
     migrated = con.execute(
         "SELECT 1 FROM schema_migrations WHERE name='guest-roster-v1'"
@@ -210,6 +218,17 @@ async def save_couple_image(upload):
 def pretty_date(v):
     try:
         return datetime.strptime(v, "%Y-%m-%d").strftime("%A, %d %B %Y")
+    except (ValueError, TypeError):
+        return v or ""
+
+
+def pretty_date_sw(v):
+    try:
+        date = datetime.strptime(v, "%Y-%m-%d")
+        weekdays = ("Jumatatu", "Jumanne", "Jumatano", "Alhamisi", "Ijumaa", "Jumamosi", "Jumapili")
+        months = ("Januari", "Februari", "Machi", "Aprili", "Mei", "Juni",
+                  "Julai", "Agosti", "Septemba", "Oktoba", "Novemba", "Desemba")
+        return f"{weekdays[date.weekday()]}, {date.day} {months[date.month - 1]} {date.year}"
     except (ValueError, TypeError):
         return v or ""
 
@@ -401,6 +420,50 @@ def guest_token_hash(token):
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
+def save_rsvp_verification(con, card_id, *, guest_id=None, feedback_id=None):
+    token = secrets.token_urlsafe(24)
+    con.execute(
+        """INSERT INTO rsvp_verifications (token_hash, card_id, guest_id, feedback_id)
+           VALUES (?, ?, ?, ?)""",
+        (guest_token_hash(token), card_id, guest_id, feedback_id),
+    )
+    return token
+
+
+def load_rsvp_verification(card_id, token):
+    if not token or not re.fullmatch(r"[A-Za-z0-9_-]{20,128}", token):
+        return None
+    with db() as con:
+        row = con.execute(
+            """SELECT COALESCE(g.name, f.guest_name), COALESCE(g.response, f.response)
+               FROM rsvp_verifications v
+               LEFT JOIN guests g ON g.id=v.guest_id AND g.card_id=v.card_id
+               LEFT JOIN feedback f ON f.id=v.feedback_id AND f.card_id=v.card_id
+               WHERE v.card_id=? AND v.token_hash=?""",
+            (card_id, guest_token_hash(token)),
+        ).fetchone()
+    if not row or not row[1]:
+        return None
+    return {"guest_name": row[0], "response": row[1]}
+
+
+def has_attending_rsvp(card_id, phone):
+    with db() as con:
+        guest = con.execute(
+            "SELECT response FROM guests WHERE card_id=? AND phone=?",
+            (card_id, phone),
+        ).fetchone()
+        if guest:
+            return guest[0] == "attending"
+        feedback = con.execute(
+            """SELECT response FROM feedback
+               WHERE card_id=? AND guest_phone=?
+               ORDER BY created_at DESC, id DESC LIMIT 1""",
+            (card_id, phone),
+        ).fetchone()
+    return bool(feedback and feedback[0] == "attending")
+
+
 def guest_invitation_url(link, token):
     return f"{link}?guest={quote(token, safe='')}#feedback"
 
@@ -489,8 +552,6 @@ def send_card(request, card_id, c, link, channel, recips, text, form):
                         for k in keys
                     }
                     for r in batch]
-            if form.get("wa_qr_header") and card_id:
-                body["header"] = {"image": {"file": public_url(request, "qr", card_id=card_id)}}
             batch_out = collect(ns_call("POST", "/api/whatsapp/v2/text/single", json=body))
         elif channel == "sms":
             messages = [
@@ -536,26 +597,26 @@ def send_card(request, card_id, c, link, channel, recips, text, form):
 
 def default_text(c, link):
     if c["kind"] == "contribution":
-        opening = f"you are invited to contribute: {c['title']}."
+        opening = f"nakualika uchangie: {c['title']}."
     else:
-        opening = f"you are invited: {c['title']}."
-    parts = [f"Dear {{name}}, {opening}"]
-    when = ", ".join(value for value in (pretty_date(c["date"]), c["time"]) if value)
+        opening = f"unakualikwa: {c['title']}."
+    parts = [f"Hujambo {{name}}, {opening}"]
+    when = ", ".join(value for value in (pretty_date_sw(c["date"]), c["time"]) if value)
     if when:
-        parts.append(f"When: {when}.")
+        parts.append(f"Wakati: {when}.")
     where = ", ".join(value for value in (c["venue"], c["address"]) if value)
     if where:
-        parts.append(f"Where: {where}.")
+        parts.append(f"Mahali: {where}.")
     if c["kind"] == "contribution":
         contribution_details = ", ".join(value for value in (
             c["goal"],
             f"{c['method']} {c['pay_number']}".strip(),
         ) if value)
         if contribution_details:
-            parts.append(f"Contribution details: {contribution_details}.")
+            parts.append(f"Taarifa za mchango: {contribution_details}.")
     if c["rsvp"]:
-        parts.append(f"RSVP: {c['rsvp']}.")
-    parts.append("Card details: {link}")
+        parts.append(f"Thibitisha: {c['rsvp']}.")
+    parts.append("Fungua kadi: {link}")
     return " ".join(parts)
 
 
@@ -629,7 +690,7 @@ def manage_page(request, card_id, key, c, result=None, error=None, form=None, co
             "wa_account": f.get("wa_account", WA_ACCOUNT),
             "wa_template": f.get("wa_template", WA_TEMPLATE),
             "wa_params": f.get("wa_params", WA_PARAMS),
-            "share": "https://wa.me/?text=" + quote(f"{c['title']} - {link}"),
+            "share": "https://wa.me/?text=" + quote(f"Karibu kwenye {c['title']}\nFungua kadi: {link}"),
         },
         status_code=code,
     )
@@ -721,12 +782,18 @@ async def couple_image(filename: str):
 async def view(request: Request, card_id: str):
     c = load(card_id)
     link = card_url(request, card_id)
-    share = "https://wa.me/?text=" + quote(f"{c['title']} - {link}")
+    share = "https://wa.me/?text=" + quote(f"Karibu kwenye {c['title']}\nFungua kadi: {link}")
     invite_token = request.query_params.get("guest", "")
     invite = load_guest_invite(card_id, invite_token)
     if invite_token and not invite:
         raise HTTPException(status_code=404, detail="This guest invitation link is not valid.")
-    feedback_response = invite["response"] if invite else None
+    verification_token = request.query_params.get("verify", "")
+    verification = load_rsvp_verification(card_id, verification_token)
+    feedback_response = (
+        verification["response"] if verification
+        else invite["response"] if invite
+        else None
+    )
     rsvp_id = request.query_params.get("rsvp", "")
     if feedback_response is None and re.fullmatch(r"[0-9]{1,18}", rsvp_id):
         with db() as con:
@@ -746,8 +813,9 @@ async def view(request: Request, card_id: str):
             "share": share,
             "feedback_sent": feedback_response is not None or request.query_params.get("feedback") == "sent",
             "feedback_response": feedback_response,
+            "verification_token": verification_token if verification and feedback_response == "attending" else "",
             "feedback_error": None,
-            "guest_name": invite["name"] if invite else "",
+            "guest_name": verification["guest_name"] if verification else invite["name"] if invite else "",
             "guest_phone": invite["phone"] if invite else "",
             "invite_token": invite_token,
             "selected_response": "",
@@ -775,7 +843,7 @@ async def submit_feedback(request: Request, card_id: str):
         error = "Enter a valid Tanzania phone number."
     if error:
         link = card_url(request, card_id)
-        share = "https://wa.me/?text=" + quote(f"{c['title']} - {link}")
+        share = "https://wa.me/?text=" + quote(f"Karibu kwenye {c['title']}\nFungua kadi: {link}")
         return templates.TemplateResponse(
             request=request,
             name="card.html",
@@ -802,8 +870,11 @@ async def submit_feedback(request: Request, card_id: str):
                    WHERE id=? AND card_id=?""",
                 (guest_name, response, message, invite["id"], card_id),
             )
+            verification_token = save_rsvp_verification(
+                con, card_id, guest_id=invite["id"],
+            )
         return RedirectResponse(
-            f"{request.url_for('view', card_id=card_id)}?guest={quote(invite_token, safe='')}#feedback",
+            f"{request.url_for('view', card_id=card_id)}?verify={quote(verification_token, safe='')}#feedback",
             status_code=303,
         )
     with db() as con:
@@ -817,37 +888,96 @@ async def submit_feedback(request: Request, card_id: str):
                    WHERE id=? AND card_id=?""",
                 (guest_name, response, message, invited_guest[0], card_id),
             )
-            feedback_id = None
+            verification_token = save_rsvp_verification(
+                con, card_id, guest_id=invited_guest[0],
+            )
         else:
             cursor = con.execute(
                 """INSERT INTO feedback (card_id, guest_name, guest_phone, response, message)
                    VALUES (?, ?, ?, ?, ?)""",
                 (card_id, guest_name, guest_phone, response, message),
             )
-            feedback_id = cursor.lastrowid
-    if feedback_id is None:
-        return RedirectResponse(
-            f"{request.url_for('view', card_id=card_id)}?feedback=sent#feedback",
-            status_code=303,
-        )
+            verification_token = save_rsvp_verification(
+                con, card_id, feedback_id=cursor.lastrowid,
+            )
     return RedirectResponse(
-        f"{request.url_for('view', card_id=card_id)}?rsvp={feedback_id}#feedback",
+        f"{request.url_for('view', card_id=card_id)}?verify={quote(verification_token, safe='')}#feedback",
         status_code=303,
     )
 
 
-@router.get("/qr-preview.png", name="qr_preview")
-async def qr_preview():
-    return FileResponse(QR_PREVIEW_IMAGE, media_type="image/png")
+@router.get("/verify/{card_id}/{token}", name="rsvp_verification")
+async def rsvp_verification(request: Request, card_id: str, token: str):
+    c = load(card_id)
+    verification = load_rsvp_verification(card_id, token)
+    verified = bool(verification and verification["response"] == "attending")
+    return templates.TemplateResponse(
+        request=request,
+        name="verify.html",
+        context={
+            "c": c,
+            "verified": verified,
+            "guest_name": verification["guest_name"] if verified else "",
+        },
+        status_code=200 if verified else 404,
+    )
 
 
-@router.get("/card/{card_id}/qr.png")
-async def qr(request: Request, card_id: str):
+@router.get("/verify-event/{card_id}", name="event_verification")
+async def event_verification(request: Request, card_id: str):
+    return templates.TemplateResponse(
+        request=request,
+        name="event_verify.html",
+        context={
+            "c": load(card_id),
+            "card_id": card_id,
+            "submitted": False,
+            "verified": False,
+        },
+    )
+
+
+@router.post("/verify-event/{card_id}", name="event_verification_submit")
+async def event_verification_submit(request: Request, card_id: str):
+    form = await request.form()
+    phone = norm_number(str(form.get("guest_phone") or "").strip())
+    verified = bool(phone and has_attending_rsvp(card_id, phone))
+    return templates.TemplateResponse(
+        request=request,
+        name="event_verify.html",
+        context={
+            "c": load(card_id),
+            "card_id": card_id,
+            "submitted": True,
+            "verified": verified,
+        },
+    )
+
+
+@router.get("/verification/{card_id}/qr.png", name="event_verification_qr")
+async def event_verification_qr(request: Request, card_id: str):
     load(card_id)
+    verification_url = public_url(request, "event_verification", card_id=card_id)
     return Response(
-        content=qr_png(card_url(request, card_id)).getvalue(),
+        content=qr_png(verification_url).getvalue(),
         media_type="image/png",
-        headers={"Content-Disposition": f'attachment; filename="card-{card_id}-qr.png"'},
+        headers={"Content-Disposition": f'inline; filename="event-rsvp-{card_id}.png"'},
+    )
+
+
+@router.get("/verification/{card_id}/{token}/qr.png", name="rsvp_verification_qr")
+async def rsvp_verification_qr(request: Request, card_id: str, token: str):
+    load(card_id)
+    verification = load_rsvp_verification(card_id, token)
+    if not verification or verification["response"] != "attending":
+        raise HTTPException(status_code=404, detail="Verified RSVP not found.")
+    verification_url = public_url(
+        request, "rsvp_verification", card_id=card_id, token=token,
+    )
+    return Response(
+        content=qr_png(verification_url).getvalue(),
+        media_type="image/png",
+        headers={"Content-Disposition": f'inline; filename="verified-rsvp-{card_id}.png"'},
     )
 
 

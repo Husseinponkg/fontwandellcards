@@ -110,11 +110,13 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(calls[0][0], "/api/sms/v2/text/multi")
         messages = calls[0][1]["messages"]
-        self.assertIn("Dear Asha", messages[0]["text"])
-        self.assertIn("Dear John", messages[1]["text"])
+        self.assertIn("Hujambo Asha", messages[0]["text"])
+        self.assertIn("Hujambo John", messages[1]["text"])
+        self.assertIn("Wakati: Alhamisi, 10 Desemba 2026, 4:00 PM.", messages[0]["text"])
+        self.assertEqual(cards.pretty_date("2026-12-10"), "Thursday, 10 December 2026")
         tokens = []
         for message in messages:
-            link = message["text"].split("Card details: ", 1)[1]
+            link = message["text"].split("Fungua kadi: ", 1)[1]
             token = parse_qs(urlsplit(link).query)["guest"][0]
             tokens.append(token)
             self.assertEqual(cards.load_guest_invite("test-card", token)["phone"], message["to"])
@@ -174,7 +176,7 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 None, "test-card", self.card_data(), "https://events.test/cards/card/test-card",
                 "sms", [recipient], cards.default_text(self.card_data(), ""), {},
             )
-        link = calls[0][1]["text"].split("Card details: ", 1)[1]
+        link = calls[0][1]["text"].split("Fungua kadi: ", 1)[1]
         token = parse_qs(urlsplit(link).query)["guest"][0]
 
         class FakeRequest:
@@ -190,14 +192,225 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 }
 
             def url_for(self, name, **kwargs):
-                return "https://events.test/cards/card/test-card"
+                if name == "view":
+                    return f"https://events.test/cards/card/{kwargs['card_id']}"
+                if name == "rsvp_verification_qr":
+                    return (
+                        f"https://events.test/cards/verification/{kwargs['card_id']}/"
+                        f"{kwargs['token']}/qr.png"
+                    )
+                if name == "event_verification_qr":
+                    return (
+                        f"https://events.test/cards/verification/{kwargs['card_id']}/qr.png"
+                    )
+                if name == "rsvp_verification":
+                    return (
+                        f"https://events.test/cards/verify/{kwargs['card_id']}/"
+                        f"{kwargs['token']}"
+                    )
+                return "https://events.test/"
 
         response = await cards.submit_feedback(FakeRequest(), "test-card")
         self.assertEqual(response.status_code, 303)
+        verification_token = parse_qs(urlsplit(response.headers["location"]).query)["verify"][0]
         invite = cards.load_guest_invite("test-card", token)
         self.assertEqual(invite["name"], "Asha M.")
         self.assertEqual(invite["phone"], recipient["to"])
         self.assertEqual(invite["response"], "attending")
+
+        class PhoneLookupRequest(FakeRequest):
+            async def form(self):
+                return {"guest_phone": recipient["to"]}
+
+        phone_lookup = await cards.event_verification_submit(
+            PhoneLookupRequest(), "test-card",
+        )
+        self.assertIn(
+            "Karibu kwenye Family Celebration! Umehakikiwa.",
+            phone_lookup.body.decode(),
+        )
+        verification = cards.load_rsvp_verification("test-card", verification_token)
+        self.assertEqual(verification, {"guest_name": "Asha M.", "response": "attending"})
+        view_request = FakeRequest()
+        view_request.query_params = {"verify": verification_token}
+        with patch.object(cards, "BASE_URL", ""):
+            page = await cards.view(view_request, "test-card")
+        page_html = page.body.decode()
+        self.assertIn("Karibu kwenye Family Celebration! Umehakikiwa.", page_html)
+        self.assertIn('class="rsvp-confirmation-mark" aria-hidden="true">✓', page_html)
+        self.assertIn(
+            f"https://events.test/cards/verification/test-card/{verification_token}/qr.png",
+            page_html,
+        )
+        self.assertIn(
+            "https://events.test/cards/verification/test-card/qr.png",
+            page_html,
+        )
+
+        verification_page = await cards.rsvp_verification(
+            FakeRequest(), "test-card", verification_token,
+        )
+        verification_html = verification_page.body.decode()
+        self.assertEqual(verification_page.status_code, 200)
+        self.assertIn("Karibu kwenye Family Celebration! Umehakikiwa.", verification_html)
+        self.assertIn("Fontawantell Tech", verification_html)
+        self.assertNotIn("RSVP and feedback", verification_html)
+        self.assertNotIn("Open invitation", verification_html)
+
+        qr_request = FakeRequest()
+        with patch.object(cards, "BASE_URL", ""):
+            with patch.object(cards, "public_url", wraps=cards.public_url) as build_url:
+                qr_response = await cards.rsvp_verification_qr(
+                    qr_request, "test-card", verification_token,
+                )
+        build_url.assert_called_once_with(
+            qr_request,
+            "rsvp_verification",
+            card_id="test-card",
+            token=verification_token,
+        )
+        self.assertEqual(qr_response.media_type, "image/png")
+        self.assertTrue(qr_response.body.startswith(b"\x89PNG\r\n\x1a\n"))
+
+        class DeclineRequest(FakeRequest):
+            async def form(self):
+                return {
+                    "guest_token": token,
+                    "guest_name": "Asha M.",
+                    "guest_phone": recipient["to"],
+                    "response": "declined",
+                    "message": "",
+                }
+
+        await cards.submit_feedback(DeclineRequest(), "test-card")
+        declined_page = await cards.rsvp_verification(
+            FakeRequest(), "test-card", verification_token,
+        )
+        self.assertEqual(declined_page.status_code, 404)
+        self.assertIn("Not verified", declined_page.body.decode())
+        with self.assertRaises(HTTPException) as error:
+            await cards.rsvp_verification_qr(
+                FakeRequest(), "test-card", verification_token,
+            )
+        self.assertEqual(error.exception.status_code, 404)
+
+    async def test_event_qr_checks_current_rsvp_by_phone(self):
+        class FakeRequest:
+            query_params = {}
+
+            def __init__(self, values=None):
+                self.values = values or {}
+
+            async def form(self):
+                return self.values
+
+            def url_for(self, name, **kwargs):
+                if name == "view":
+                    return f"https://events.test/cards/card/{kwargs['card_id']}"
+                if name == "event_verification":
+                    return f"https://events.test/cards/verify-event/{kwargs['card_id']}"
+                if name == "event_verification_submit":
+                    return f"https://events.test/cards/verify-event/{kwargs['card_id']}"
+                if name == "cards_static":
+                    return f"https://events.test/cards/static/{kwargs['path']}"
+                return "https://events.test/"
+
+        with patch.object(cards, "BASE_URL", ""):
+            with patch.object(cards, "public_url", wraps=cards.public_url) as build_url:
+                qr_response = await cards.event_verification_qr(
+                    FakeRequest(), "test-card",
+                )
+        build_url.assert_called_once_with(
+            unittest.mock.ANY,
+            "event_verification",
+            card_id="test-card",
+        )
+        self.assertEqual(qr_response.media_type, "image/png")
+        self.assertTrue(qr_response.body.startswith(b"\x89PNG\r\n\x1a\n"))
+
+        lookup_page = await cards.event_verification(FakeRequest(), "test-card")
+        lookup_html = lookup_page.body.decode()
+        self.assertIn("RSVP phone number", lookup_html)
+        self.assertIn('action="https://events.test/cards/verify-event/test-card"', lookup_html)
+
+        unknown = await cards.event_verification_submit(
+            FakeRequest({"guest_phone": "0712345678"}), "test-card",
+        )
+        self.assertIn(
+            "We couldn't verify an attending RSVP",
+            unknown.body.decode(),
+        )
+
+        await cards.submit_feedback(
+            FakeRequest({
+                "guest_name": "Walk-up Guest",
+                "guest_phone": "0712345678",
+                "response": "attending",
+            }),
+            "test-card",
+        )
+        verified = await cards.event_verification_submit(
+            FakeRequest({"guest_phone": "+255 712 345 678"}), "test-card",
+        )
+        verified_html = verified.body.decode()
+        self.assertIn("Karibu kwenye Family Celebration! Umehakikiwa.", verified_html)
+        self.assertNotIn("Walk-up Guest", verified_html)
+        self.assertNotIn("+255 712 345 678", verified_html)
+
+        await cards.submit_feedback(
+            FakeRequest({
+                "guest_name": "Walk-up Guest",
+                "guest_phone": "0712345678",
+                "response": "declined",
+            }),
+            "test-card",
+        )
+        declined = await cards.event_verification_submit(
+            FakeRequest({"guest_phone": "0712345678"}), "test-card",
+        )
+        self.assertIn(
+            "We couldn't verify an attending RSVP",
+            declined.body.decode(),
+        )
+        self.assertNotIn("Umehakikiwa", declined.body.decode())
+
+    async def test_walk_up_attending_rsvp_receives_verification_token(self):
+        class FakeRequest:
+            query_params = {}
+
+            async def form(self):
+                return {
+                    "guest_name": "Walk-up Guest",
+                    "guest_phone": "0712345678",
+                    "response": "attending",
+                }
+
+            def url_for(self, name, **kwargs):
+                if name == "rsvp_verification":
+                    return (
+                        f"https://events.test/cards/verify/{kwargs['card_id']}/"
+                        f"{kwargs['token']}"
+                    )
+                return f"https://events.test/cards/card/{kwargs.get('card_id', 'test-card')}"
+
+        response = await cards.submit_feedback(FakeRequest(), "test-card")
+        self.assertEqual(response.status_code, 303)
+        verification_token = parse_qs(urlsplit(response.headers["location"]).query)["verify"][0]
+        verification = cards.load_rsvp_verification("test-card", verification_token)
+        self.assertEqual(
+            verification,
+            {"guest_name": "Walk-up Guest", "response": "attending"},
+        )
+        verification_page = await cards.rsvp_verification(
+            FakeRequest(), "test-card", verification_token,
+        )
+        self.assertEqual(verification_page.status_code, 200)
+        self.assertIn("Walk-up Guest", verification_page.body.decode())
+        with patch.object(cards, "BASE_URL", ""):
+            qr_response = await cards.rsvp_verification_qr(
+                FakeRequest(), "test-card", verification_token,
+            )
+        self.assertEqual(qr_response.media_type, "image/png")
 
     def test_workbook_export_keeps_guest_values_as_text(self):
         contents = cards.workbook_bytes(

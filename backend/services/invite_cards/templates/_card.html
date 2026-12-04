@@ -2,41 +2,52 @@
 <div data-row {% if not val %}hidden{% endif %}><dt>{{ label }}</dt>
 <dd data-f="{{ key }}">{{ (val|pretty_date) if fmt == 'date' else val }}</dd></div>
 {%- endmacro %}
+{% macro event_verification_qr(card_id, title) -%}
+<figure class="qr event-verification-qr">
+  {% if card_id %}
+  <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP verification QR code for {{ title }}" width="128" height="128">
+  <figcaption>Scan to check an RSVP</figcaption>
+  {% else %}
+  <div class="event-qr-placeholder" aria-hidden="true">RSVP QR</div>
+  <figcaption>Save the invitation to create its verification QR</figcaption>
+  {% endif %}
+</figure>
+{%- endmacro %}
 {% set map_query = [c.venue, c.address]|select|join(', ') %}
 <article class="card theme-{{ c.theme }}" id="card">
   <div class="frame">
     <div class="sendoff-layout" {% if c.theme != 'sendoff' %}hidden{% endif %}>
       <div class="sendoff-content">
-        <p class="sendoff-headline" data-f="headline">{{ 'Mwaliko wa' if c.headline == 'You are invited to' else c.headline }}</p>
+        <p class="sendoff-headline" data-f="headline">{{ 'Send-off invitation' if c.headline in ('You are invited to', 'Umekaribishwa') else c.headline }}</p>
         <p class="sendoff-script" aria-hidden="true">Send Off</p>
         <p class="sendoff-message" data-f="message">{{ c.message }}</p>
         <p class="sendoff-host" data-row {% if not c.host %}hidden{% endif %}><span data-f="host">{{ c.host }}</span></p>
         <div class="sendoff-divider" aria-hidden="true"></div>
-        <p class="sendoff-subtitle">kwenye sendoff ya bint yetu mpendwa</p>
+        <p class="sendoff-subtitle">at our beloved daughter's send-off</p>
         <h2 class="sendoff-title" data-f="title">{{ c.title or 'Your event title' }}</h2>
 
         <dl class="sendoff-details">
-          {{ row('Tarehe', 'date', c.date, 'date') }}
-          {{ row('Muda', 'time', c.time) }}
-          {{ row('Ukumbi', 'venue', c.venue) }}
-          {{ row('Anuani', 'address', c.address) }}
+          {{ row('Date', 'date', c.date, 'date') }}
+          {{ row('Time', 'time', c.time) }}
+          {{ row('Venue', 'venue', c.venue) }}
+          {{ row('Address', 'address', c.address) }}
         </dl>
 
-        <section class="event-countdown sendoff-countdown" data-event-countdown data-language="sw"
+        <section class="event-countdown sendoff-countdown" data-event-countdown data-language="en"
           data-date="{{ c.date }}" data-time="{{ c.time }}" data-timezone="Africa/Dar_es_Salaam"
-          {% if not c.date %}hidden{% endif %} aria-label="Muda uliosalia hadi tukio">
-          <p class="countdown-title">Muda uliosalia</p>
+          {% if not c.date %}hidden{% endif %} aria-label="Countdown to the event">
+          <p class="countdown-title">Countdown to the event</p>
           <div class="countdown-units">
-            <div><strong data-count-days>00</strong><span>Siku</span></div>
-            <div><strong data-count-hours>00</strong><span>Saa</span></div>
-            <div><strong data-count-minutes>00</strong><span>Dakika</span></div>
-            <div><strong data-count-seconds>00</strong><span>Sekunde</span></div>
+            <div><strong data-count-days>00</strong><span>Days</span></div>
+            <div><strong data-count-hours>00</strong><span>Hours</span></div>
+            <div><strong data-count-minutes>00</strong><span>Minutes</span></div>
+            <div><strong data-count-seconds>00</strong><span>Seconds</span></div>
           </div>
           <p class="countdown-message" data-countdown-message></p>
         </section>
 
         <section class="map-location sendoff-map" data-map-location {% if not map_query %}hidden{% endif %}>
-          <p class="sendoff-map-title">Ramani ya ukumbi</p>
+          <p class="sendoff-map-title">Venue map</p>
           <iframe data-map-frame
             title="Map to {{ c.venue or c.address }}"
             loading="lazy"
@@ -44,34 +55,30 @@
             {% if map_query %}src="https://maps.google.com/maps?q={{ map_query|urlencode }}&amp;output=embed"{% endif %}></iframe>
           <a data-map-link
             {% if map_query %}href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query|urlencode }}"{% else %}hidden{% endif %}
-            target="_blank" rel="noopener">Fungua ramani</a>
+            target="_blank"             rel="noopener">Open map</a>
         </section>
 
         <section class="sendoff-contact">
-          <figure class="qr">
-            {% if card_id %}<img src="{{ url_for('qr', card_id=card_id) }}" alt="QR code linking to this card" width="120" height="120">
-            {% else %}<img src="{{ url_for('qr_preview') }}" alt="Sample QR code" width="120" height="120">{% endif %}
-          </figure>
           <div class="sendoff-rsvp" data-row {% if not c.rsvp %}hidden{% endif %}>
-            <p>Mawasiliano</p>
+            <p>Contact</p>
             <span data-f="rsvp">{{ c.rsvp }}</span>
           </div>
         </section>
 
         <section class="give" {% if c.kind != 'contribution' %}hidden{% endif %}>
-          <h3>Jinsi ya kuchangia</h3>
+          <h3>How to contribute</h3>
           <dl>
-            {{ row('Lengo', 'goal', c.goal) }}
-            {{ row('Lipa kwa', 'method', c.method) }}
-            {{ row('Namba', 'pay_number', c.pay_number) }}
-            {{ row('Jina la akaunti', 'pay_name', c.pay_name) }}
-            {{ row('Kumbukumbu', 'pay_ref', c.pay_ref) }}
-            {{ row('Mwisho', 'deadline', c.deadline, 'date') }}
+            {{ row('Target', 'goal', c.goal) }}
+            {{ row('Pay with', 'method', c.method) }}
+            {{ row('Number', 'pay_number', c.pay_number) }}
+            {{ row('Account name', 'pay_name', c.pay_name) }}
+            {{ row('Reference', 'pay_ref', c.pay_ref) }}
+            {{ row('Deadline', 'deadline', c.deadline, 'date') }}
           </dl>
         </section>
         <section class="sendoff-dress" data-row {% if not c.dress %}hidden{% endif %}>
           <strong><span data-f="dress">{{ c.dress }}</span></strong>
-          <div class="sendoff-colors" aria-label="Rangi za mavazi">
+          <div class="sendoff-colors" aria-label="Dress code colors">
             <div class="sendoff-color"><span style="background:#557a2e"></span><small>Olive Green</small></div>
             <div class="sendoff-color"><span style="background:#b695c0"></span><small>Lavender</small></div>
             <div class="sendoff-color"><span class="sendoff-white"></span><small>White</small></div>
@@ -80,7 +87,8 @@
             <div class="sendoff-color"><span style="background:#e3cba1"></span><small>Beige</small></div>
           </div>
         </section>
-        <p class="sendoff-footer">Karibuni sana</p>
+        {{ event_verification_qr(card_id, c.title) }}
+        <p class="sendoff-footer">Welcome</p>
       </div>
 
       <figure class="couple-photo" data-couple-photo {% if not c.image %}hidden{% endif %}>
@@ -93,7 +101,6 @@
       {% if not c.image and not card_id %}<p class="sendoff-photo-hint">Upload a portrait to show it here</p>{% endif %}
     </div>
     <div class="standard-layout" {% if c.theme == 'sendoff' %}hidden{% endif %}>
-    <p class="headline" data-f="headline">{{ c.headline }}</p>
     <figure class="couple-photo" data-couple-photo {% if not c.image %}hidden{% endif %}>
       {% if c.image %}
       <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait">
@@ -101,6 +108,8 @@
       <img data-couple-image alt="Event portrait">
       {% endif %}
     </figure>
+    <div class="standard-copy">
+    <p class="headline" data-f="headline">{{ 'You are invited to' if c.headline == 'Umekaribishwa' else c.headline }}</p>
     <h2 class="title" data-f="title">{{ c.title or 'Your event title' }}</h2>
     <p class="host" data-row {% if not c.host %}hidden{% endif %}>hosted by <span data-f="host">{{ c.host }}</span></p>
     <p class="msg" data-f="message">{{ c.message }}</p>
@@ -114,7 +123,7 @@
 
     <section class="event-countdown" data-event-countdown
       data-date="{{ c.date }}" data-time="{{ c.time }}" data-timezone="Africa/Dar_es_Salaam"
-      {% if not c.date %}hidden{% endif %} aria-label="Countdown to the event">
+      {% if not c.date %}hidden{% endif %} aria-label="Countdown to the event" data-language="en">
       <p class="countdown-title">Counting down to the celebration</p>
       <div class="countdown-units">
         <div><strong data-count-days>00</strong><span>Days</span></div>
@@ -156,12 +165,9 @@
       </dl>
     </section>
 
-    <figure class="qr">
-      {% if card_id %}<img src="{{ url_for('qr', card_id=card_id) }}" alt="QR code linking to this card" width="120" height="120">
-      <figcaption>Scan to open this card</figcaption>
-      {% else %}<img src="{{ url_for('qr_preview') }}" alt="Sample QR code" width="120" height="120">
-      <figcaption>A unique QR code is created when you save</figcaption>{% endif %}
-    </figure>
+    {{ event_verification_qr(card_id, c.title) }}
+
+    </div>
     </div>
   </div>
 </article>

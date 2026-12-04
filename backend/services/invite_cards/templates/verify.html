@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSVP verification - {{ c.title }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=24">
+</head>
+<body class="view">
+<main class="single verification-page">
+  <section class="verification-result {{ 'is-verified' if verified else 'not-verified' }}" role="status">
+    {% if verified %}
+    <span class="verification-mark" aria-hidden="true">✓</span>
+    <p class="experience-kicker">RSVP verified</p>
+    <h1>{{ c.title }}</h1>
+    <p class="verification-welcome" lang="sw">Karibu kwenye {{ c.title }}! Umehakikiwa.</p>
+    <p class="verification-guest">{{ guest_name }}</p>
+    {% else %}
+    <span class="verification-mark" aria-hidden="true">×</span>
+    <p class="experience-kicker">RSVP verification</p>
+    <h1>Not verified</h1>
+    <p>This RSVP could not be verified.</p>
+    {% endif %}
+  </section>
+  <footer class="verification-brand">Fontawantell Tech</footer>
+</main>
+</body>
+</html>

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=20">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=24">
 </head>
 <body>
 <header class="top"><h1>{{ c.title }}</h1>
@@ -48,7 +48,6 @@
           <label>Template name<input name="wa_template" value="{{ wa_template }}"></label>
         </div>
         <label>Placeholders<input name="wa_params" value="{{ wa_params }}"></label>
-        <label class="check"><input type="checkbox" name="wa_qr_header" value="1"> Use this card's QR code as the header image (needs a public https address)</label>
       </fieldset>
 
       <button class="primary" type="submit" {{ 'disabled' if not configured }}>Send card</button>
@@ -117,9 +116,9 @@
 
   <section class="preview" aria-label="Your card">
     {% include "_card.html" %}
+    <p class="hint">The saved invitation includes an event RSVP-check QR. Each attending guest also receives a personal verification QR.</p>
     <nav class="actions">
       <button class="btn" onclick="window.print()">Print</button>
-      <a class="btn" href="{{ url_for('qr', card_id=card_id) }}" download>Download QR</a>
       <a class="btn" href="{{ link }}" target="_blank" rel="noopener">Public card</a>
       <button class="btn" id="copy" data-link="{{ link }}">Copy link</button>
       <a class="btn" href="{{ url_for('index') }}">Make another</a>
