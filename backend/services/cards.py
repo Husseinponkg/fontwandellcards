@@ -60,6 +60,7 @@ THEMES = {
     "linen": "Linen",
     "sendoff": "Send-off Poster",
     "poster": "Square Poster",
+    "elegant": "Vintage Elegant",
 }
 KINDS = {"invitation": "Invitation", "contribution": "Contribution"}
 CHANNELS = {

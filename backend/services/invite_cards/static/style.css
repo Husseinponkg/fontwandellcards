@@ -263,7 +263,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .theme-sendoff .give dd{font-size:.68rem}
 .sendoff-footer{margin:auto 0 0;padding-top:4px;color:var(--accent);font:400 clamp(1.65rem,6.5cqi,2.5rem)/1 "Great Vibes",cursive;
   text-align:center;transform:rotate(-3deg)}
-.theme-sendoff .couple-photo{position:absolute;z-index:0;inset:0 0 0 60%;width:auto;height:auto;max-height:none;max-width:none;margin:0;
+.theme-sendoff .couple-photo{position:absolute;z-index:0;top:0;bottom:auto;left:60%;right:auto;width:auto;height:auto;max-height:none;max-width:none;margin:0;
   border:0;border-radius:0;background:transparent;box-shadow:none}
 .theme-sendoff .couple-photo img{width:100%;height:auto;max-width:none;max-height:none;object-fit:contain;object-position:center;opacity:1}
 .sendoff-photo-hint{position:absolute;z-index:2;top:46%;left:61%;right:5%;margin:0;padding:9px;
@@ -360,7 +360,7 @@ code{font-size:.85em}
   .sendoff-content{width:100%;min-height:0;margin:0;padding:20px 14px 14px}
   .sendoff-layout:has(> .couple-photo:not([hidden]))>.sendoff-content{
     grid-row:2;margin-left:0;padding:20px 14px 14px}
-  .theme-sendoff .couple-photo{position:relative;inset:auto;width:100%;height:190px;grid-row:1}
+  .theme-sendoff .couple-photo{position:relative;inset:auto;width:100%;height:auto;grid-row:1}
   .theme-sendoff .couple-photo img{object-position:center}
   .sendoff-photo-hint{position:static;grid-row:auto;margin:0 14px 12px}
 }
@@ -368,7 +368,7 @@ code{font-size:.85em}
 /* ---- Poster theme: square wedding invitation ---- */
 .theme-poster{--bg:#f6efe9;--ink:#2b1d19;--accent:#d6a28c;--soft:rgba(214,162,140,.25)}
 .theme-poster.card{width:100%;max-width:540px;aspect-ratio:1/1;background:var(--bg);color:var(--ink);
-  border-radius:16px;padding:0;box-shadow:0 18px 40px rgba(0,0,0,.45);position:relative;overflow:hidden;
+  border-radius:16px;padding:0;box-shadow:0 18px 40px rgba(0,0,0,.45);position:relative;
   border:2px solid #2b6670}
 .theme-poster .poster-wrapper::before{content:"";position:absolute;inset:0;
   background:linear-gradient(135deg,rgba(235,198,178,.25) 0%,transparent 45%),
@@ -382,11 +382,11 @@ code{font-size:.85em}
 .theme-poster .floral-decor{position:absolute;width:120px;height:120px;pointer-events:none;opacity:.75;z-index:2}
 .theme-poster .floral-top-left{top:40px;left:20px}
 .theme-poster .floral-bottom-left{bottom:50px;left:25px}
-.theme-poster .invitation-card{position:relative;z-index:5;width:82%;height:76%;
+.theme-poster .invitation-card{position:relative;z-index:5;width:82%;height:auto;
   margin:36px auto 0;background:linear-gradient(145deg,#fff 0%,#fcf8f5 100%);
   border-radius:10px;box-shadow:0 12px 28px rgba(68,44,34,.18);transform:rotate(-7.5deg);
   padding:30px 34px;display:flex;flex-direction:column;justify-content:space-between;
-  border:1px solid rgba(214,162,140,.35);overflow:hidden}
+  border:1px solid rgba(214,162,140,.35)}
 .theme-poster .card-header{display:flex;align-items:flex-start;justify-content:space-between;
   position:relative;z-index:2}
 .theme-poster .save-the-date{display:flex;flex-direction:column;align-items:center;
@@ -403,7 +403,7 @@ code{font-size:.85em}
   max-width:24%}
 .theme-poster .event-meta strong{display:block;font-weight:700;color:#2b1d19;margin-bottom:3px}
 .theme-poster .card-body{display:flex;align-items:flex-end;justify-content:space-between;
-  gap:20px;position:relative;z-index:2;margin-top:auto;height:62%}
+  gap:20px;position:relative;z-index:2;margin-top:auto;height:auto}
 .theme-poster .couple-photo-box{width:58%;height:auto;max-height:none;margin-bottom:-30px;margin-left:-14px;
   border-top-right-radius:100px;border-top-left-radius:100px;overflow:visible;position:relative;
   box-shadow:0 6px 18px rgba(0,0,0,.12);background:#e5d5cd}
@@ -433,4 +433,60 @@ code{font-size:.85em}
   .theme-poster .quote-box{width:90%;padding-bottom:0;text-align:center}
   .theme-poster .bottom-bar{flex-direction:column;gap:12px;text-align:center}
   .theme-poster .contact-strip{justify-content:center}
+}
+
+/* ---- Elegant theme: vintage wedding invitation ---- */
+.theme-elegant{--bg:#f7f7f5;--ink:#4a3f35;--accent:#a88c4a;--soft:rgba(168,140,74,.15)}
+.theme-elegant.card{width:100%;max-width:470px;margin:auto;padding:35px 0;position:relative}
+.theme-elegant .brand{display:flex;justify-content:center;align-items:center;margin-bottom:35px;color:var(--accent)}
+.theme-elegant .brand-logo{width:55px;height:55px;border:2px solid #d9c99e;border-radius:50%;display:grid;place-items:center;font-size:27px;margin-right:12px}
+.theme-elegant .brand-text{border-left:1px solid var(--accent);padding-left:12px}
+.theme-elegant .brand-text h3{font-family:'Cormorant Garamond',serif;font-size:17px;margin:0}
+.theme-elegant .brand-text p{font-size:8px;letter-spacing:1px;margin:0}
+.theme-elegant .stage{position:relative;width:100%;max-width:470px;margin:auto;padding:35px 0}
+.theme-elegant .back{position:absolute;width:75%;height:85%;top:7%;left:12.5%;border:1px solid #c5b47d;background:#fff;pointer-events:none}
+.theme-elegant .back.one{transform:rotate(-17deg)}
+.theme-elegant .back.two{transform:rotate(15deg)}
+.theme-elegant .back.three{transform:rotate(-8deg)}
+.theme-elegant .card{position:relative;width:76%;margin:auto;background:#fffefa;padding:9px;border:1px solid #c5b47d;box-shadow:0 5px 20px rgba(0,0,0,.15);border-radius:2px}
+.theme-elegant .card::before{content:"";position:absolute;inset:7px;border:1px solid #c5b47d;pointer-events:none;z-index:5}
+.theme-elegant .photo{width:100%;height:auto;position:relative;background:#405329}
+.theme-elegant .photo img{width:100%;height:auto;object-fit:contain;object-position:center;display:block}
+.theme-elegant .content{text-align:center;padding:10px 12px 20px}
+.theme-elegant .subtitle{font-size:7px;letter-spacing:1.5px;margin-bottom:2px;color:var(--ink)}
+.theme-elegant .wedding{font-family:'Great Vibes',cursive;color:#b69a55;font-size:48px;font-weight:normal;line-height:1;margin:0}
+.theme-elegant .invitation{font-size:9px;letter-spacing:3px;color:#9b8041;margin-bottom:15px;margin-top:0}
+.theme-elegant .family{margin-bottom:12px}
+.theme-elegant .family h3{font-size:9px;margin:3px 0;color:var(--ink)}
+.theme-elegant .family p{font-family:'Cormorant Garamond',serif;font-size:11px;color:var(--ink);margin:0}
+.theme-elegant .cordially{font-family:'Cormorant Garamond',serif;font-size:11px;font-style:italic;margin-top:10px;color:var(--ink)}
+.theme-elegant .ceremony{font-size:7px;letter-spacing:.7px;margin:4px 0;color:var(--ink)}
+.theme-elegant .couple-names{font-family:'Great Vibes',cursive;color:#a78b49;font-size:36px;font-weight:normal;margin:5px 0}
+.theme-elegant .date{border-top:1px solid #d4c69c;border-bottom:1px solid #d4c69c;padding:8px 0;display:flex;justify-content:center;align-items:center;gap:8px;font-size:7px;letter-spacing:1px;color:var(--ink)}
+.theme-elegant .date strong{color:#9c8040;font-family:'Cormorant Garamond',serif;font-size:15px}
+.theme-elegant .program{margin-top:12px}
+.theme-elegant .program h3{font-family:'Great Vibes',cursive;font-size:24px;color:#b69a55;margin-bottom:7px;margin-top:0}
+.theme-elegant .program-details{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:7px}
+.theme-elegant .program-details div{display:flex;flex-direction:column;gap:4px}
+.theme-elegant .program-details strong{color:#a78b49;font-size:7px}
+.theme-elegant .program-details span{font-size:11px;color:var(--ink)}
+.theme-elegant .footer{margin-top:13px;font-size:6px;letter-spacing:.7px;color:#806b3c;margin-bottom:6px}
+.theme-elegant .rsvp{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;font-size:6px;color:#806b3c}
+.theme-elegant .rsvp strong{color:var(--ink)}
+.theme-elegant .decor{position:absolute;color:#b69a55;font-size:28px;z-index:6}
+.theme-elegant .decor.top{top:5px;left:10px}
+.theme-elegant .decor.bottom{bottom:5px;right:10px;transform:rotate(180deg)}
+@media (max-width: 600px){
+  .theme-elegant .stage{max-width:430px;padding:25px 0}
+  .theme-elegant .card{width:79%}
+  .theme-elegant .wedding{font-size:clamp(35px,11vw,48px)}
+  .theme-elegant .couple-names{font-size:clamp(25px,8vw,36px)}
+  .theme-elegant .content{padding-left:7px;padding-right:7px}
+  .theme-elegant .family h3{font-size:8px}
+  .theme-elegant .family p{font-size:9px}
+}
+@media (max-width: 360px){
+  .theme-elegant .card{width:83%}
+  .theme-elegant .brand-text h3{font-size:14px}
+  .theme-elegant .date{gap:5px;font-size:6px}
 }

@@ -211,10 +211,82 @@
             {% if c.rsvp %}<span data-f="rsvp">{{ c.rsvp }}</span>{% endif %}
             <span class="divider">|</span>
             <span data-f="address">{{ c.address or '' }}</span>
-          </div>
         </div>
       </div>
     </div>
+    <div class="elegant-layout" {% if c.theme != 'elegant' %}hidden{% endif %}>
+      <div class="brand">
+        <div class="brand-logo">✦</div>
+        <div class="brand-text">
+          <h3 data-f="headline">FIVE BLESSINGS MEDIA</h3>
+          <p>TURNING YOUR SATISFACTION INTO REALITY · 2026 DESIGNS</p>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="back one" aria-hidden="true"></div>
+        <div class="back two" aria-hidden="true"></div>
+        <div class="back three" aria-hidden="true"></div>
+        <article class="card">
+          <span class="decor top">❧</span>
+          <div class="photo" {% if not c.image %}hidden{% endif %}>
+            {% if c.image %}
+            <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Couple portrait">
+            {% endif %}
+          </div>
+          <div class="content">
+            <p class="subtitle">{{ c.headline or 'Together with their families' }}</p>
+            <h1 class="wedding">Wedding</h1>
+            <p class="invitation">Invitation</p>
+            <div class="family">
+              <p>The family of</p>
+              <h3>{{ c.host or 'Mr. & Mrs. Family' }}</h3>
+              <p>{{ c.venue or 'Venue' }}</p>
+            </div>
+            {% if c.address %}
+            <div class="family">
+              <p>The family of</p>
+              <h3>{{ c.host or 'Mr. & Mrs. Family' }}</h3>
+              <p>{{ c.address }}</p>
+            </div>
+            {% endif %}
+            <p class="cordially">Cordially invite you to witness</p>
+            <p class="ceremony">The Wedding Ceremony of Their Children</p>
+            <h2 class="couple-names" data-f="title">{{ c.title or 'Laurent & Shanteel' }}</h2>
+            <div class="date">
+              <span>Saturday</span>
+              <strong data-f="date">{{ c.date or '09' }}</strong>
+              <span>August</span>
+              <strong>2026</strong>
+            </div>
+            <div class="program">
+              <h3>Wedding Reception</h3>
+              <div class="program-details">
+                <div>
+                  <strong>Church</strong>
+                  <span>{{ c.venue or 'St. Pius Catholic Church' }}</span>
+                  <span>{{ c.address or 'St. Kizito Village' }}</span>
+                  <span>{{ c.time or '9:00 AM' }}</span>
+                </div>
+                <div>
+                  <strong>Reception</strong>
+                  <span>Garden Venue</span>
+                  <span>12:00 PM</span>
+                  <span>Onwards</span>
+                </div>
+              </div>
+            </div>
+            <p class="footer">God blessings of prayers and wishes</p>
+            <div class="rsvp">
+              <strong>RSVP</strong>
+              {% if c.rsvp %}<span data-f="rsvp">{{ c.rsvp }}</span>{% endif %}
+              <span>+255 000 000 000</span>
+            </div>
+          </div>
+          <span class="decor bottom">❧</span>
+        </article>
+      </div>
+    </div>
+    {{ event_verification_qr(card_id, c.title) }}
     </div>
   </div>
 </article>
