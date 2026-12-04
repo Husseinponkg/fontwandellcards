@@ -447,7 +447,7 @@ code{font-size:.85em}
   .theme-poster .card-body{flex-direction:column;align-items:center;height:auto}
   .theme-poster .couple-photo-box{width:70%;height:auto;max-height:none;margin-bottom:0;margin-left:0;
     border-radius:20px}
-  .theme-poster .couple-photo-box img{height:auto;width:100%}
+  .theme-poster .couple-photo-box img{height:auto;width:100%;object-fit:contain;object-position:center;max-height:none}
   .theme-poster .quote-box{width:90%;padding-bottom:0;text-align:center}
   .theme-poster .bottom-bar{flex-direction:column;gap:12px;text-align:center}
   .theme-poster .contact-strip{justify-content:center}
