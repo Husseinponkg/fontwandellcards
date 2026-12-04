@@ -59,6 +59,8 @@ THEMES = {
     "plum": "Plum",
     "linen": "Linen",
     "sendoff": "Send-off Poster",
+    "sendoff2": "Send-off Poster 2",
+    "sendoff3": "Send-off Poster 3",
     "poster": "Square Poster",
     "elegant": "Vintage Elegant",
     "floral": "Floral Vertical",

@@ -39,10 +39,15 @@ function sync() {
   if (contacts) {
     contacts.textContent = (d.get('rsvp') || '').split(/[;,\n]+/).map(value => value.trim()).filter(Boolean).join('\n');
   }
-  card.className = 'card theme-' + d.get('theme');
-  const sendoff = d.get('theme') === 'sendoff';
+  const theme = d.get('theme');
+  card.className = 'card theme-' + theme;
+  const sendoff = theme === 'sendoff';
   sendoffLayout.hidden = !sendoff;
   standardLayout.hidden = sendoff;
+  ['poster','elegant','floral','sendoff2','sendoff3'].forEach(name => {
+    const el = card.querySelector('.' + name + '-layout');
+    if (el) el.hidden = theme !== name;
+  });
   const give = d.get('kind') === 'contribution';
   card.querySelectorAll('.give').forEach(section => { section.hidden = !give; });
   form.querySelector('.only-give').hidden = !give;

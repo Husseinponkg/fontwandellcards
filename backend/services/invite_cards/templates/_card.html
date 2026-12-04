@@ -17,21 +17,67 @@
 <article class="card theme-{{ c.theme }}" id="card">
   <div class="frame">
     <div class="sendoff-layout" {% if c.theme != 'sendoff' %}hidden{% endif %}>
-      <div class="sendoff-content">
-        <p class="sendoff-headline" data-f="headline">{{ 'Send-off invitation' if c.headline in ('You are invited to', 'Umekaribishwa') else c.headline }}</p>
-        <p class="sendoff-script" aria-hidden="true">Send Off</p>
-        <p class="sendoff-message" data-f="message">{{ c.message }}</p>
-        <p class="sendoff-host" data-row {% if not c.host %}hidden{% endif %}><span data-f="host">{{ c.host }}</span></p>
-        <div class="sendoff-divider" aria-hidden="true"></div>
-        <p class="sendoff-subtitle">sendoff ya binti yetu mpendwa</p>
-        <h2 class="sendoff-title" data-f="title">{{ c.title or 'Your event title' }}</h2>
+      <div class="sendoff-card" id="invitationCard">
 
-        <dl class="sendoff-details">
-          {{ row('Date', 'date', c.date, 'date') }}
-          {{ row('Time', 'time', c.time) }}
-          {{ row('Venue', 'venue', c.venue) }}
-          {{ row('Address', 'address', c.address) }}
-        </dl>
+        <div class="header">
+          <div class="mwaliko" data-f="headline">{{ c.headline or 'Mwaliko wa' }}</div>
+          <div class="sendoff" aria-hidden="true">Send Off</div>
+        </div>
+
+        <div class="body">
+          <div class="photo-side">
+            <figure class="couple-photo" data-couple-photo {% if not c.image %}hidden{% endif %}>
+              {% if c.image %}
+              <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait">
+              {% else %}
+              <img data-couple-image alt="Event portrait">
+              {% endif %}
+            </figure>
+            {% if not c.image %}<div class="photo-placeholder" data-photo-placeholder>Pakia picha<br>ionekane hapa</div>{% endif %}
+          </div>
+
+          <div class="text-side">
+            <div class="invite-text" data-f="message">{{ c.message or 'Familia ya bwana na bibi Daudi\nshalua wa olasiti Arusha\ntunayo furaha kukualika' }}</div>
+
+            <div class="name-invite" data-row {% if not c.host %}hidden{% endif %}><span data-f="host">{{ c.host or 'Henry joseph shaulua' }}</span></div>
+            <div class="for-text">kwenye sendoff ya binti yetu<br>mpendwa</div>
+
+            <div class="daughter-name" data-f="title">{{ c.title or 'PAULINE DAUDI\nSHALUA (KOTINDI)' }}</div>
+
+            <div class="details">
+              <div data-row {% if not c.date %}hidden{% endif %}><span>Tarehe:</span> <span data-f="date">{{ c.date|pretty_date if c.date else '' }}</span></div>
+              <div data-row {% if not c.venue %}hidden{% endif %}><span>Ukumbi:</span> <span data-f="venue">{{ c.venue or '' }}</span></div>
+              <div data-row {% if not c.time %}hidden{% endif %}><span>Muda:</span> <span data-f="time">{{ c.time or '' }}</span></div>
+              <div data-row {% if not c.address %}hidden{% endif %}><span>Mahali:</span> <span data-f="address">{{ c.address or '' }}</span></div>
+            </div>
+
+            <div class="contact-area">
+              <div class="qr-box">
+                {% if card_id %}
+                <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP verification QR code for {{ c.title }}" width="140" height="140">
+                {% else %}
+                <div class="qr-placeholder" aria-hidden="true">QR</div>
+                {% endif %}
+              </div>
+              <div class="phones">
+                <strong>Mawasiliano;</strong><br>
+                <span data-f="rsvp">{{ c.rsvp or '0784713065\n0785465044\n0696563696' }}</span>
+              </div>
+            </div>
+
+            <div class="palette">
+              <div class="palette-title">DOUBLE</div>
+              <div class="swatches">
+                <div class="swatch-item"><div class="swatch" id="swatch1" style="background:#4a7c3f"></div><div class="swatch-name">Olive Green</div></div>
+                <div class="swatch-item"><div class="swatch" id="swatch2" style="background:#b08bc7"></div><div class="swatch-name">Lavender</div></div>
+                <div class="swatch-item"><div class="swatch" id="swatch3" style="background:#ffffff; border:1px solid #ccc"></div><div class="swatch-name">White</div></div>
+                <div class="swatch-item"><div class="swatch" id="swatch4" style="background:#1a1a1a"></div><div class="swatch-name">Black</div></div>
+                <div class="swatch-item"><div class="swatch" id="swatch5" style="background:#8b5e3c"></div><div class="swatch-name">Mocha Brown</div></div>
+                <div class="swatch-item"><div class="swatch" id="swatch6" style="background:#e8d5b7"></div><div class="swatch-name">Beige</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <section class="event-countdown sendoff-countdown" data-event-countdown data-language="en"
           data-date="{{ c.date }}" data-time="{{ c.time }}" data-timezone="Africa/Dar_es_Salaam"
@@ -47,7 +93,7 @@
         </section>
 
         <section class="map-location sendoff-map" data-map-location {% if not map_query %}hidden{% endif %}>
-          <p class="sendoff-map-title">Venue map</p>
+          <p class="sendoff-map-title">Ramani / Mahali</p>
           <iframe data-map-frame
             title="Map to {{ c.venue or c.address }}"
             loading="lazy"
@@ -55,52 +101,15 @@
             {% if map_query %}src="https://maps.google.com/maps?q={{ map_query|urlencode }}&amp;output=embed"{% endif %}></iframe>
           <a data-map-link
             {% if map_query %}href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query|urlencode }}"{% else %}hidden{% endif %}
-            target="_blank"             rel="noopener">Open map</a>
+            target="_blank" rel="noopener">Open map</a>
         </section>
 
-        <section class="sendoff-contact">
-          <div class="sendoff-rsvp" data-row {% if not c.rsvp %}hidden{% endif %}>
-            <p>Contact</p>
-            <span data-f="rsvp">{{ c.rsvp }}</span>
-          </div>
-        </section>
-
-        <section class="give" {% if c.kind != 'contribution' %}hidden{% endif %}>
-          <h3>How to contribute</h3>
-          <dl>
-            {{ row('Target', 'goal', c.goal) }}
-            {{ row('Pay with', 'method', c.method) }}
-            {{ row('Number', 'pay_number', c.pay_number) }}
-            {{ row('Account name', 'pay_name', c.pay_name) }}
-            {{ row('Reference', 'pay_ref', c.pay_ref) }}
-            {{ row('Deadline', 'deadline', c.deadline, 'date') }}
-          </dl>
-        </section>
-        <section class="sendoff-dress" data-row {% if not c.dress %}hidden{% endif %}>
-          <strong><span data-f="dress">{{ c.dress }}</span></strong>
-          <div class="sendoff-colors" aria-label="Dress code colors">
-            <div class="sendoff-color"><span style="background:#557a2e"></span><small>Olive Green</small></div>
-            <div class="sendoff-color"><span style="background:#b695c0"></span><small>Lavender</small></div>
-            <div class="sendoff-color"><span class="sendoff-white"></span><small>White</small></div>
-            <div class="sendoff-color"><span style="background:#111"></span><small>Black</small></div>
-            <div class="sendoff-color"><span style="background:#8b5a2b"></span><small>Mocha Brown</small></div>
-            <div class="sendoff-color"><span style="background:#e3cba1"></span><small>Beige</small></div>
-          </div>
-        </section>
-        {{ event_verification_qr(card_id, c.title) }}
-        <p class="sendoff-footer">Welcome</p>
+        <div class="footer">
+          <div class="karibuni">Karibuni sana</div>
+        </div>
       </div>
-
-      <figure class="couple-photo" data-couple-photo {% if not c.image %}hidden{% endif %}>
-        {% if c.image %}
-        <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait">
-        {% else %}
-        <img data-couple-image alt="Event portrait">
-        {% endif %}
-      </figure>
-      {% if not c.image and not card_id %}<p class="sendoff-photo-hint">Upload a portrait to show it here</p>{% endif %}
     </div>
-    <div class="standard-layout" {% if c.theme == 'sendoff' %}hidden{% endif %}>
+    <div class="standard-layout" {% if c.theme in ['sendoff','poster','elegant','floral','sendoff2','sendoff3'] %}hidden{% endif %}>
     <figure class="couple-photo" data-couple-photo {% if not c.image %}hidden{% endif %}>
       {% if c.image %}
       <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait">
@@ -111,7 +120,7 @@
     <div class="standard-copy">
     <p class="headline" data-f="headline">{{ 'You are invited to' if c.headline == 'Umekaribishwa' else c.headline }}</p>
     <h2 class="title" data-f="title">{{ c.title or 'Your event title' }}</h2>
-    <p class="host" data-row {% if not c.host %}hidden{% endif %}>hosted by <span data-f="host">{{ c.host }}</span></p>
+    <p class="host" data-row {% if not c.host %}hidden{% endif %}><span data-f="host">{{ c.host }}</span></p>
     <p class="msg" data-f="message">{{ c.message }}</p>
 
     <dl class="when">
@@ -316,6 +325,106 @@
           </div>
         </div>
       </div>
+    </div>
+    <div class="sendoff2-layout" {% if c.theme != 'sendoff2' %}hidden{% endif %}>
+      <article class="card" id="s2-card" aria-label="Kadi ya mwaliko">
+        <div class="grp" id="s2-g-tl"><div class="rose s2-r1"></div><div class="rose s2-r2"></div><div class="rose s2-r3"></div><div class="leaf s2-l1"></div><div class="leaf s2-l2"></div></div>
+        <div class="grp" id="s2-g-tr"><div class="rose s2-r4"></div><div class="leaf s2-l3"></div></div>
+        <div class="grp" id="s2-g-br"><div class="rose s2-r7"></div><div class="rose s2-r6"></div><div class="rose s2-r5"></div><div class="leaf s2-l4"></div><div class="leaf s2-l5"></div></div>
+        <img class="fl" id="s2-i-tl" alt="" hidden><img class="fl" id="s2-i-tr" alt="" hidden><img class="fl" id="s2-i-br" alt="" hidden>
+
+        <div class="photo" id="s2-photo">
+          {% if c.image %}
+          <img id="s2-photoImg" data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Picha ya mhusika" style="display:block">
+          {% else %}
+          <img id="s2-photoImg" data-couple-image alt="Picha ya mhusika">
+          {% endif %}
+          <div class="ph">Pakia picha<br>ionekane hapa</div>
+        </div>
+
+        <div class="txt">
+          <h1 class="title" data-f="headline">{{ c.headline or 'Mwaliko wa' }}</h1>
+          <div class="script" data-f="script">{{ c.script or c.headline2 or 'Send Off' }}</div>
+          <p class="intro" data-f="message">{{ c.message or 'Familia ya bwana na bibi Daudi\nshalua wa olasiti Arusha\ntunayo furaha kukualika' }}</p>
+          <p class="host" data-f="host">{{ c.host or 'Henry joseph shalua' }}</p>
+          <div class="rule"><i></i></div>
+          <p class="mid" data-f="mid">{{ c.mid or 'kwenye sendoff ya bint yetu\nmpendwa' }}</p>
+          <p class="name" data-f="title">{{ c.title or 'PAULINE DAUDI SHALUA(KOTINDI)' }}</p>
+          <dl class="info">
+            <dt>Tarehe:</dt><dd data-f="date">{{ c.date or 'Alhamisi, 10 desember, 2026' }}</dd>
+            <dt>Ukumbi:</dt><dd data-f="venue">{{ c.venue or 'Aim mall, majengo' }}</dd>
+            <dt>Muda:</dt><dd data-f="time">{{ c.time or 'Saa 12:00, jioni' }}</dd>
+          </dl>
+          <div class="foot">
+            <div class="qr">
+              {% if card_id %}
+              <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP QR">
+              {% else %}
+              <span id="s2-qrPh">QR</span>
+              {% endif %}
+            </div>
+            <div class="contact">
+              <h4>Mawasiliano;</h4>
+              <p data-f="rsvp">{{ c.rsvp or '0784713065\n07854653044\n0696563696' }}</p>
+            </div>
+          </div>
+          <div class="colors">
+            <b data-f="dc">{{ c.dc or 'DOUBLE' }}</b>
+            <div class="sw" id="s2-sw"></div>
+          </div>
+          <div class="welcome" data-f="end">{{ c.end or 'Karibu sana' }}</div>
+        </div>
+      </article>
+    </div>
+    <div class="sendoff3-layout" {% if c.theme != 'sendoff3' %}hidden{% endif %}>
+      <article class="card" id="s3-card" aria-label="Kadi ya mwaliko">
+        <div class="grp" id="s3-g-tl"><div class="rose s3-r1"></div><div class="rose s3-r2"></div><div class="rose s3-r3"></div><div class="leaf s3-l1"></div><div class="leaf s3-l2"></div></div>
+        <div class="grp" id="s3-g-tr"><div class="rose s3-r4"></div><div class="leaf s3-l3"></div></div>
+        <div class="grp" id="s3-g-br"><div class="rose s3-r7"></div><div class="rose s3-r6"></div><div class="rose s3-r5"></div><div class="leaf s3-l4"></div><div class="leaf s3-l5"></div></div>
+        <img class="fl" id="s3-i-tl" alt="" hidden><img class="fl" id="s3-i-tr" alt="" hidden><img class="fl" id="s3-i-br" alt="" hidden>
+
+        <div class="photo" id="s3-photo">
+          {% if c.image %}
+          <img id="s3-photoImg" data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Picha ya mhusika" style="display:block">
+          {% else %}
+          <img id="s3-photoImg" data-couple-image alt="Picha ya mhusika">
+          {% endif %}
+          <div class="ph">Pakia picha<br>ionekane hapa</div>
+        </div>
+
+        <div class="txt">
+          <h1 class="title" data-f="headline">{{ c.headline or 'Mwaliko wa' }}</h1>
+          <div class="script" data-f="script">{{ c.script or c.headline2 or 'Send Off' }}</div>
+          <p class="intro" data-f="message">{{ c.message or 'Familia ya bwana na bibi Daudi\nshalua wa olasiti Arusha\ntunayo furaha kukualika' }}</p>
+          <p class="host" data-f="host">{{ c.host or 'Henry joseph shalua' }}</p>
+          <div class="rule"><i></i></div>
+          <p class="mid" data-f="mid">{{ c.mid or 'kwenye sendoff ya bint yetu\nmpendwa' }}</p>
+          <p class="name" data-f="title">{{ c.title or 'PAULINE DAUDI SHALUA(KOTINDI)' }}</p>
+          <dl class="info">
+            <dt>Tarehe:</dt><dd data-f="date">{{ c.date or 'Alhamisi, 10 desember, 2026' }}</dd>
+            <dt>Ukumbi:</dt><dd data-f="venue">{{ c.venue or 'Aim mall, majengo' }}</dd>
+            <dt>Muda:</dt><dd data-f="time">{{ c.time or 'Saa 12:00, jioni' }}</dd>
+          </dl>
+          <div class="foot">
+            <div class="qr">
+              {% if card_id %}
+              <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP QR">
+              {% else %}
+              <span id="s3-qrPh">QR</span>
+              {% endif %}
+            </div>
+            <div class="contact">
+              <h4>Mawasiliano;</h4>
+              <p data-f="rsvp">{{ c.rsvp or '0784713065\n07854653044\n0696563696' }}</p>
+            </div>
+          </div>
+          <div class="colors">
+            <b data-f="dc">{{ c.dc or 'DOUBLE' }}</b>
+            <div class="sw" id="s3-sw"></div>
+          </div>
+          <div class="welcome" data-f="end">{{ c.end or 'Karibu sana' }}</div>
+        </div>
+      </article>
     </div>
     </div>
   </div>
