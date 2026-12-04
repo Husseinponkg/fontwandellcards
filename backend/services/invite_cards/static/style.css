@@ -93,7 +93,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .theme-ivory .map-location{order:7}
 .theme-ivory .map-location iframe{width:min(100%,190px);height:107px}
 .theme-ivory .couple-photo{order:8;max-width:225px}
-.theme-ivory .couple-photo img{max-height:230px}
+.theme-ivory .couple-photo img{max-height:none}
 .theme-ivory .give{order:9}
 .frame{position:relative;border:1px solid var(--accent);padding:0;text-align:center;display:flex;flex-direction:row;gap:18px;align-items:center}
 .frame::before{content:"";position:absolute;inset:8px;border:1px solid var(--accent);opacity:.42;pointer-events:none}
@@ -276,7 +276,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
   .sendoff-layout:has(> .couple-photo:not([hidden]))::before{background:linear-gradient(180deg,rgba(252,248,236,.08) 0%,rgba(252,248,236,.2) 190px,var(--bg) 190px,var(--bg) 100%)}
   .sendoff-content{width:100%;min-height:0;margin:0;padding:20px 14px 14px}
   .sendoff-layout:has(> .couple-photo:not([hidden]))>.sendoff-content{grid-row:2}
-  .theme-sendoff .couple-photo{position:relative;inset:auto;width:100%;height:190px;grid-row:1}
+  .theme-sendoff .couple-photo{position:relative;inset:auto;width:100%;height:auto;grid-row:1}
   .theme-sendoff .couple-photo img{object-position:center}
 }
 @media (max-width:480px){.theme-sendoff.card{min-height:0}}
@@ -285,7 +285,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
   .frame{flex-direction:column}
   .standard-layout:has(> .couple-photo:not([hidden])){flex-direction:column;gap:0}
   .standard-layout:has(> .couple-photo:not([hidden]))>.couple-photo{flex:none;width:100%;padding:16px 16px 0 16px}
-  .standard-layout:has(> .couple-photo:not([hidden]))>.couple-photo img{max-height:420px}
+  .standard-layout:has(> .couple-photo:not([hidden]))>.couple-photo img{max-height:none}
   .standard-layout:has(> .couple-photo:not([hidden]))>.standard-copy{padding:40px 36px}
   .standard-layout:has(> .couple-photo:not([hidden]))>.standard-copy{text-align:center}
 }
