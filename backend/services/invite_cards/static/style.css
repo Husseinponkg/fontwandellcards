@@ -114,6 +114,14 @@ img[alt="Event portrait"] {
   object-position: center !important;
   max-height: none !important;
 }
+
+.card-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: top center;
+}
+
 .standard-layout:has(> .couple-photo:not([hidden])){flex-direction:row;gap:18px}
 .standard-layout:has(> .couple-photo:not([hidden]))>.couple-photo{flex:0 0 46%;width:auto;height:auto;max-width:none;margin:0}
 .standard-layout:has(> .couple-photo:not([hidden]))>.couple-photo img{width:100%;height:auto;max-width:none;max-height:none;object-fit:contain;object-position:center}
