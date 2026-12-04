@@ -99,20 +99,22 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .frame::before{content:"";position:absolute;inset:8px;border:1px solid var(--accent);opacity:.42;pointer-events:none}
 .headline{margin:0;font:600 .7rem var(--sans);letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
 .headline::before,.headline::after{content:"";display:inline-block;width:22px;border-top:1px solid var(--accent);vertical-align:middle;margin:0 9px}
-.title{margin:0;font:600 1.75rem/1.15 var(--serif);color:var(--ink);line-height:1.15;margin-bottom:10px;overflow-wrap:anywhere}
-.host{margin:0;font:500 .75rem var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.82}
+.title{margin:0;font:600 1.9rem/1.15 var(--serif);color:var(--ink);line-height:1.15;margin-bottom:10px;overflow-wrap:anywhere;text-align:center}
+.host{margin:0;font:500 .85rem var(--sans);letter-spacing:.14em;text-transform:uppercase;opacity:.9;text-align:center}
 .msg{margin:0;font:500 .9rem/1.6 var(--sans);opacity:.92;white-space:pre-line;max-width:360px;margin:0 auto 22px auto}.msg:empty{display:none}
-.couple-photo{flex:0 0 46%;background:#fdf9f2;border-radius:8px;padding:4px}
+.couple-photo{flex:0 0 38%;background:#fdf9f2;border-radius:8px;padding:4px;margin:0 auto}
 .couple-photo img{display:block;width:100%;height:auto;object-fit:contain;object-position:center;border-radius:6px}
-.portrait-image{width:100%;height:auto;object-fit:contain;object-position:center;display:block;max-height:none}
+.portrait-image{width:80%;height:auto;object-fit:contain;object-position:center;display:block;max-height:none;margin:0 auto}
 
 /* Target the Event portrait image directly */
 img[alt="Event portrait"] {
-  width: 100% !important;
+  width: 80% !important;
   height: auto !important;
   object-fit: contain !important;
   object-position: center !important;
   max-height: none !important;
+  margin: 0 auto !important;
+  display: block !important;
 }
 
 .card-photo {
@@ -125,12 +127,12 @@ img[alt="Event portrait"] {
 .standard-layout:has(> .couple-photo:not([hidden])){flex-direction:row;gap:18px}
 .standard-layout:has(> .couple-photo:not([hidden]))>.couple-photo{flex:0 0 46%;width:auto;height:auto;max-width:none;margin:0}
 .standard-layout:has(> .couple-photo:not([hidden]))>.couple-photo img{width:100%;height:auto;max-width:none;max-height:none;object-fit:contain;object-position:center}
-.standard-layout:has(> .couple-photo:not([hidden]))>.standard-copy{flex:1;text-align:left;color:var(--ink)}
-.standard-layout:has(> .couple-photo:not([hidden])) .title{font-size:1.75rem;text-align:left;margin-bottom:10px}
-.details-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:rgba(255,255,255,.06);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:16px;margin-bottom:18px}
+.standard-layout:has(> .couple-photo:not([hidden]))>.standard-copy{flex:1;text-align:center;color:var(--ink)}
+.standard-layout:has(> .couple-photo:not([hidden])) .title{font-size:1.75rem;text-align:center;margin-bottom:10px}
+.details-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:rgba(255,255,255,.06);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:16px;margin-bottom:18px;text-align:center}
 .detail-box{padding:6px}
-.detail-label{font-size:.65rem;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
-.detail-value{font-family:var(--serif);font-size:1.15rem;font-weight:600;color:var(--ink);line-height:1.25}
+.detail-label{font-size:.65rem;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent);margin-bottom:4px;text-align:center}
+.detail-value{font-family:var(--serif);font-size:1.15rem;font-weight:600;color:var(--ink);line-height:1.25;text-align:center}
 .event-countdown{background:rgba(255,255,255,.06);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:12px;padding:14px;margin-bottom:18px}
 .countdown-title{margin:0;color:var(--accent);font:500 .68rem var(--sans);letter-spacing:1.8px;text-align:center;text-transform:uppercase;margin-bottom:10px}
 .countdown-units{display:flex;justify-content:center;gap:14px}
@@ -232,11 +234,11 @@ img[alt="Event portrait"] {
 .sendoff-content{position:relative;z-index:2;display:flex;flex-direction:column;gap:9px;
   width:60%;min-width:0;min-height:744px;padding:58px 0 16px 42px}
 .sendoff-layout:has(> .couple-photo:not([hidden]))>.sendoff-content{margin-left:0;padding:58px 0 16px 42px}
-.sendoff-headline{margin:0;color:#3b1d0e;font:700 clamp(1.25rem,5.8cqi,2rem)/1.08 var(--display)}
+.sendoff-headline{margin:0;color:#3b1d0e;font:700 clamp(1.25rem,5.8cqi,2rem)/1.08 var(--display);text-align:center}
 .sendoff-script{margin:-7px 0 -3px;color:var(--accent);font:400 clamp(2.5rem,10cqi,4.1rem)/.92 "Great Vibes",cursive;
   text-shadow:1px 1px 2px rgba(0,0,0,.1)}
 .sendoff-title{margin:0;color:var(--accent);font:800 clamp(1.25rem,5.8cqi,2rem)/1.05 var(--serif);
-  overflow-wrap:anywhere;text-transform:uppercase}
+  overflow-wrap:anywhere;text-transform:uppercase;text-align:center}
 .sendoff-host{margin:0;color:#3b1d0e;font:italic 600 clamp(1rem,4cqi,1.4rem)/1.15 var(--serif);
   text-align:center;overflow-wrap:anywhere}
 .sendoff-message{margin:0;color:var(--ink);font:500 clamp(.8rem,3cqi,1rem)/1.35 var(--serif);white-space:pre-line}
@@ -283,7 +285,7 @@ img[alt="Event portrait"] {
   text-align:center;transform:rotate(-3deg)}
 .theme-sendoff .couple-photo{position:absolute;z-index:0;top:0;bottom:auto;left:60%;right:auto;width:auto;height:auto;max-height:none;max-width:none;margin:0;
   border:0;border-radius:0;background:transparent;box-shadow:none}
-.theme-sendoff .couple-photo img{width:100%;height:auto;max-width:none;max-height:none;object-fit:contain;object-position:center;opacity:1}
+.theme-sendoff .couple-photo img{width:70%;height:auto;max-width:none;max-height:none;object-fit:contain;object-position:center;opacity:1;margin:0 auto;display:block}
 .sendoff-photo-hint{position:absolute;z-index:2;top:46%;left:61%;right:5%;margin:0;padding:9px;
   border:1px dashed rgba(156,117,37,.55);background:rgba(252,248,236,.68);color:#86775f;
   font:italic .9rem var(--serif);text-align:center}
@@ -422,9 +424,9 @@ code{font-size:.85em}
 .theme-poster .event-meta strong{display:block;font-weight:700;color:#2b1d19;margin-bottom:3px}
 .theme-poster .card-body{display:flex;align-items:flex-end;justify-content:space-between;
   gap:20px;position:relative;z-index:2;margin-top:auto;height:auto}
-.theme-poster .couple-photo-box{width:58%;height:auto;max-height:none;margin-bottom:-30px;margin-left:-14px;
-  border-top-right-radius:100px;border-top-left-radius:100px;overflow:visible;position:relative;
-  box-shadow:0 6px 18px rgba(0,0,0,.12);background:#e5d5cd}
+.theme-poster .couple-photo-box{width:45%;height:auto;max-height:none;margin-bottom:-20px;margin-left:0;
+  border-top-right-radius:80px;border-top-left-radius:80px;overflow:visible;position:relative;
+  box-shadow:0 6px 18px rgba(0,0,0,.12);background:#e5d5cd;margin:0 auto}
 .theme-poster .couple-photo-box img{width:100%;height:auto;max-width:none;max-height:none;object-fit:contain;object-position:center top;
   display:block}
 .theme-poster .quote-box{width:40%;padding-bottom:20px;font-size:1.1rem;line-height:1.45;
@@ -446,7 +448,7 @@ code{font-size:.85em}
   .theme-poster .event-meta{text-align:center;max-width:100%;margin-top:8px}
   .theme-poster .card-body{flex-direction:column;align-items:center;height:auto}
   .theme-poster .couple-photo-box{width:70%;height:auto;max-height:none;margin-bottom:0;margin-left:0;
-    border-radius:20px}
+    border-radius:20px;margin:0 auto}
   .theme-poster .couple-photo-box img{height:auto;width:100%;object-fit:contain;object-position:center;max-height:none}
   .theme-poster .quote-box{width:90%;padding-bottom:0;text-align:center}
   .theme-poster .bottom-bar{flex-direction:column;gap:12px;text-align:center}
@@ -525,9 +527,9 @@ code{font-size:.85em}
   background:linear-gradient(var(--bg),var(--bg))}
 .theme-floral .floral-vine.left{left:6px}
 .theme-floral .floral-vine.right{right:6px}
-.theme-floral .photo-frame{width:100%;max-width:300px;margin:0 auto 18px;position:relative;
-  border:3px solid var(--accent);border-radius:10px;overflow:hidden;
-  box-shadow:0 8px 20px rgba(0,0,0,.35);
+.theme-floral .photo-frame{width:100%;max-width:240px;margin:0 auto 18px;position:relative;
+  border:3px solid var(--accent);border-radius:10px;overflow:visible;
+  box-shadow:0 6px 16px rgba(0,0,0,.3);
   height:auto; aspect-ratio:auto;}
 .theme-floral .couple-photo{width:100%;height:auto;max-width:none;max-height:none;overflow:visible}
 .theme-floral .couple-photo img{width:100%;height:auto !important;object-fit:contain !important;object-position:center top !important;
@@ -548,8 +550,260 @@ code{font-size:.85em}
 @media (max-width: 460px){
   .theme-floral .card{max-width:100%;border-radius:0}
   .theme-floral .floral-card{width:100%;max-width:none;padding:20px 14px 28px;border-radius:0}
-  .theme-floral .photo-frame{max-width:260px; height:auto; aspect-ratio:auto;}
+  .theme-floral .photo-frame{max-width:200px; height:auto; aspect-ratio:auto;}
   .theme-floral .couple-photo img{object-fit:contain !important;object-position:center top !important; height:auto !important; aspect-ratio:auto !important;}
   .theme-floral .qr-box{width:140px;height:140px}
   .theme-floral .event-title{font-size:2.2rem}
+}
+
+/* ===== Mobile text & input fixes (phones) ===== */
+@media (max-width: 640px){
+  /* Prevent iOS zoom on input focus - minimum 16px font */
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+
+  /* Better input padding and tap targets on phones */
+  label input, label textarea, label select {
+    padding: 14px 12px !important;
+    font-size: 16px !important;
+    line-height: 1.5;
+  }
+
+  /* Readable body text on small screens */
+  body {
+    font-size: 16px !important;
+    line-height: 1.6;
+    padding: 10px !important;
+  }
+
+  /* Card text scaling on phones */
+  .card {
+    max-width: 100% !important;
+    padding: 20px 16px !important;
+    border-radius: 0 !important;
+    margin: 0 auto !important;
+  }
+
+  .title {
+    font-size: clamp(1.8rem, 10vw, 2.4rem) !important;
+    line-height: 1.15;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .headline {
+    font-size: 0.8rem !important;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+
+  .host {
+    font-size: 0.85rem !important;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .msg {
+    font-size: 1rem !important;
+    line-height: 1.5;
+    max-width: 100% !important;
+    margin: 0 auto 16px auto !important;
+    text-align: center;
+  }
+
+  /* Details grid - stack on phones, center text */
+  .details-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    padding: 14px 12px !important;
+    text-align: center;
+  }
+
+  .detail-label {
+    font-size: 0.7rem !important;
+    margin-bottom: 3px;
+  }
+
+  .detail-value {
+    font-size: 1.05rem !important;
+    font-weight: 600;
+  }
+
+  /* When/date block - center on phones */
+  .when {
+    padding: 14px 0 !important;
+    text-align: center;
+  }
+
+  dl {
+    gap: 8px !important;
+    text-align: center;
+  }
+
+  dt {
+    font-size: 0.7rem !important;
+  }
+
+  dd {
+    font-size: 1rem !important;
+    margin: 0;
+  }
+
+  /* Countdown - stack on phones */
+  .countdown-units {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    justify-content: center;
+  }
+
+  .countdown-units strong {
+    font-size: clamp(1.2rem, 6vw, 1.5rem) !important;
+  }
+
+  .countdown-units span {
+    font-size: 0.6rem !important;
+  }
+
+  /* Map section - smaller on phones */
+  .map-location {
+    padding: 14px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .map-location h3 {
+    font-size: 1.1rem !important;
+    margin-bottom: 6px;
+  }
+
+  .location-venue, .location-address {
+    font-size: 0.85rem !important;
+    margin-bottom: 6px;
+  }
+
+  .map-btn {
+    font-size: 0.7rem !important;
+    padding: 6px 12px !important;
+  }
+
+  /* QR section - smaller on phones */
+  .qr {
+    gap: 10px !important;
+    padding: 10px 14px !important;
+  }
+
+  .qr img {
+    width: 56px !important;
+    height: 56px !important;
+  }
+
+  .qr-text strong {
+    font-size: 0.75rem !important;
+  }
+
+  .qr-text span {
+    font-size: 0.65rem !important;
+  }
+
+  /* Buttons - full width, easy to tap on phones */
+  .primary, .btn {
+    width: 100% !important;
+    padding: 14px !important;
+    font-size: 1rem !important;
+    margin: 6px 0 !important;
+    text-align: center;
+  }
+
+  /* RSVP - stack vertically on phones */
+  .rsvp-fieldset .rsvp-options {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  .rsvp-choice {
+    min-height: 64px !important;
+    padding: 12px !important;
+  }
+
+  .rsvp-option-copy strong {
+    font-size: 0.85rem !important;
+  }
+
+  .rsvp-option-copy small {
+    font-size: 0.7rem !important;
+  }
+
+  /* Actions - stack on phones */
+  .actions {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+
+  .actions button, .actions a {
+    width: 100% !important;
+    text-align: center !important;
+  }
+
+  /* Sendoff mobile text */
+  .sendoff-title {
+    font-size: clamp(1.6rem, 10vw, 2rem) !important;
+    text-align: center !important;
+  }
+
+  .sendoff-host {
+    font-size: 0.8rem !important;
+    text-align: center !important;
+  }
+
+  .sendoff-message {
+    font-size: 0.95rem !important;
+    text-align: center !important;
+  }
+
+  /* Elegant mobile text */
+  .theme-elegant .wedding {
+    font-size: clamp(1.8rem, 10vw, 2.4rem) !important;
+    text-align: center !important;
+  }
+
+  .theme-elegant .couple-names {
+    font-size: clamp(1.4rem, 8vw, 1.8rem) !important;
+    text-align: center !important;
+  }
+
+  /* Floral mobile text */
+  .theme-floral .event-title {
+    font-size: clamp(1.6rem, 10vw, 2rem) !important;
+    text-align: center !important;
+  }
+
+  .theme-poster .title {
+    font-size: clamp(1.6rem, 10vw, 2rem) !important;
+    text-align: center !important;
+  }
+
+  /* Couple photo - larger on phones without cutting heads */
+  .couple-photo {
+    flex: none !important;
+    width: 90% !important;
+    max-width: 380px !important;
+    margin: 0 auto 12px auto !important;
+  }
+
+  .couple-photo img {
+    width: 100% !important;
+    height: auto !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    max-height: none !important;
+  }
+
+  /* Portrait image - larger on phones without cutting heads */
+  img[alt="Event portrait"] {
+    width: 90% !important;
+    max-width: 380px !important;
+    margin: 0 auto 12px auto !important;
+    display: block !important;
+  }
 }
