@@ -288,5 +288,35 @@
     </div>
     {{ event_verification_qr(card_id, c.title) }}
     </div>
+    <div class="floral-layout" {% if c.theme != 'floral' %}hidden{% endif %}>
+      <div class="floral-card">
+        <div class="floral-border">
+          <div class="floral-corner top-left">❀</div>
+          <div class="floral-corner top-right">❀</div>
+          <div class="floral-corner bottom-left">❀</div>
+          <div class="floral-corner bottom-right">❀</div>
+          <div class="floral-vine left" aria-hidden="true"></div>
+          <div class="floral-vine right" aria-hidden="true"></div>
+          <div class="photo-frame">
+            <div class="couple-photo" {% if not c.image %}hidden{% endif %}>
+              {% if c.image %}
+              <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait">
+              {% endif %}
+            </div>
+          </div>
+          <div class="rsvp-placeholder">
+            <div class="qr-box">
+              <div class="qr-placeholder">RSVP QR</div>
+              <p class="qr-hint">Save the invitation to create its verification QR</p>
+            </div>
+          </div>
+          <div class="invite-text">
+            <p class="invited">— YOU ARE INVITED TO —</p>
+            <h1 class="event-title" data-f="title">{{ c.title or 'Your event title' }}</h1>
+          </div>
+        </div>
+      </div>
+    </div>
+    </div>
   </div>
 </article>

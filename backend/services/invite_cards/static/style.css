@@ -490,3 +490,46 @@ code{font-size:.85em}
   .theme-elegant .brand-text h3{font-size:14px}
   .theme-elegant .date{gap:5px;font-size:6px}
 }
+
+/* ---- Floral theme: vertical invitation card ---- */
+.theme-floral{--bg:#0f2a3a;--ink:#e8e2d8;--accent:#d4c9b2;--soft:rgba(212,201,178,.15)}
+.theme-floral.card{width:100%;max-width:420px;margin:0 auto;padding:0;position:relative;overflow:visible}
+.theme-floral .floral-card{width:100%;max-width:420px;height:auto;background:var(--bg);color:var(--ink);
+  border-radius:20px;padding:24px 16px 32px;position:relative;overflow:visible;
+  box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.theme-floral .floral-border{position:relative;padding:20px 16px}
+.theme-floral .floral-corner{position:absolute;font-size:2rem;color:var(--accent);z-index:3}
+.theme-floral .floral-corner.top-left{top:12px;left:12px}
+.theme-floral .floral-corner.top-right{top:12px;right:12px}
+.theme-floral .floral-corner.bottom-left{bottom:12px;left:12px}
+.theme-floral .floral-corner.bottom-right{bottom:12px;right:12px}
+.theme-floral .floral-vine{position:absolute;top:0;bottom:0;width:14px;z-index:2;
+  background:linear-gradient(var(--bg),var(--bg))}
+.theme-floral .floral-vine.left{left:6px}
+.theme-floral .floral-vine.right{right:6px}
+.theme-floral .photo-frame{width:100%;max-width:300px;margin:0 auto 18px;position:relative;
+  border:3px solid var(--accent);border-radius:10px;overflow:visible;
+  box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.theme-floral .couple-photo{width:100%;height:auto;max-width:none;max-height:none;overflow:visible}
+.theme-floral .couple-photo img{width:100%;height:auto;object-fit:contain;object-position:center;
+  display:block;border-radius:6px}
+.theme-floral .rsvp-placeholder{text-align:center;margin-bottom:14px}
+.theme-floral .qr-box{width:160px;height:160px;margin:0 auto;border:2px dashed var(--accent);
+  border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.05)}
+.theme-floral .qr-placeholder{font-size:1rem;color:var(--accent);letter-spacing:.05em}
+.theme-floral .qr-hint{font-size:.72rem;color:color-mix(in srgb,var(--ink) 60%,transparent);
+  margin-top:6px;text-align:center;line-height:1.4}
+.theme-floral .invite-text{text-align:center;margin-top:auto}
+.theme-floral .invited{font-size:.85rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--accent);margin-bottom:8px;border-top:1px solid var(--accent);
+  border-bottom:1px solid var(--accent);padding:6px 0;display:inline-block}
+.theme-floral .event-title{font-family:'Great Vibes',cursive;font-size:2.6rem;color:#f8f1e6;
+  line-height:1.1;margin:0}
+@media (max-width: 460px){
+  .theme-floral .card{max-width:100%;border-radius:0}
+  .theme-floral .floral-card{width:100%;max-width:none;padding:20px 14px 28px;border-radius:0}
+  .theme-floral .photo-frame{max-width:260px}
+  .theme-floral .qr-box{width:140px;height:140px}
+  .theme-floral .event-title{font-size:2.2rem}
+}
