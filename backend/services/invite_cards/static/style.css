@@ -526,11 +526,12 @@ code{font-size:.85em}
 .theme-floral .floral-vine.left{left:6px}
 .theme-floral .floral-vine.right{right:6px}
 .theme-floral .photo-frame{width:100%;max-width:300px;margin:0 auto 18px;position:relative;
-  border:3px solid var(--accent);border-radius:10px;overflow:visible;
-  box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  border:3px solid var(--accent);border-radius:10px;overflow:hidden;
+  box-shadow:0 8px 20px rgba(0,0,0,.35);
+  height:auto; aspect-ratio:auto;}
 .theme-floral .couple-photo{width:100%;height:auto;max-width:none;max-height:none;overflow:visible}
-.theme-floral .couple-photo img{width:100%;height:auto;object-fit:contain;object-position:center;
-  display:block;border-radius:6px}
+.theme-floral .couple-photo img{width:100%;height:auto !important;object-fit:contain !important;object-position:center top !important;
+  display:block;border-radius:6px; aspect-ratio:auto !important;}
 .theme-floral .rsvp-placeholder{text-align:center;margin-bottom:14px}
 .theme-floral .qr-box{width:160px;height:160px;margin:0 auto;border:2px dashed var(--accent);
   border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -547,7 +548,8 @@ code{font-size:.85em}
 @media (max-width: 460px){
   .theme-floral .card{max-width:100%;border-radius:0}
   .theme-floral .floral-card{width:100%;max-width:none;padding:20px 14px 28px;border-radius:0}
-  .theme-floral .photo-frame{max-width:260px}
+  .theme-floral .photo-frame{max-width:260px; height:auto; aspect-ratio:auto;}
+  .theme-floral .couple-photo img{object-fit:contain !important;object-position:center top !important; height:auto !important; aspect-ratio:auto !important;}
   .theme-floral .qr-box{width:140px;height:140px}
   .theme-floral .event-title{font-size:2.2rem}
 }
