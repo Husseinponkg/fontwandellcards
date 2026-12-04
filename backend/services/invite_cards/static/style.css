@@ -222,35 +222,35 @@ img[alt="Event portrait"] {
 /* ---- Send-off poster ---- */
 .theme-sendoff{--bg:#fcf8ec;--ink:#2a1a13;--accent:#9c7525;--soft:rgba(156,117,37,.08);
   container-type:inline-size}
-.theme-sendoff.card{min-height:760px;padding:8px;border:1px solid #e8dcc8;border-radius:2px;
+.theme-sendoff.card{max-width:420px;margin:0 auto;padding:16px;border:1px solid #e8dcc8;border-radius:2px;
   background:var(--bg);color:var(--ink);box-shadow:0 18px 40px -18px rgba(44,29,17,.32)}
-.theme-sendoff .frame{min-height:744px;padding:0;border:0;text-align:left;display:block}
+.theme-sendoff .frame{min-height:0;padding:0;border:0;text-align:left;display:block}
 .theme-sendoff .frame::before{inset:0;border:0;pointer-events:none}
-.sendoff-layout{position:relative;isolation:isolate;display:grid;min-height:744px}
+.sendoff-layout{position:relative;isolation:isolate;display:grid;min-height:0}
 .sendoff-layout::before,.sendoff-layout::after{content:"";position:absolute;inset:0;pointer-events:none}
 .sendoff-layout::before{z-index:1;background:linear-gradient(90deg,rgba(252,248,236,.06) 0%,rgba(252,248,236,.92) 42%,var(--bg) 58%,var(--bg) 100%)}
 .sendoff-layout:has(> .couple-photo:not([hidden]))::before{background:linear-gradient(90deg,rgba(252,248,236,.06) 0%,rgba(252,248,236,.92) 26%,var(--bg) 60%,var(--bg) 100%)}
 .sendoff-layout::after{z-index:1;opacity:.92;background:url('sendoff-floral.svg') center/100% 100% no-repeat}
-.sendoff-content{position:relative;z-index:2;display:flex;flex-direction:column;gap:9px;
-  width:60%;min-width:0;min-height:744px;padding:58px 0 16px 42px}
-.sendoff-layout:has(> .couple-photo:not([hidden]))>.sendoff-content{margin-left:0;padding:58px 0 16px 42px}
-.sendoff-headline{margin:0;color:#3b1d0e;font:700 clamp(1.25rem,5.8cqi,2rem)/1.08 var(--display);text-align:center}
-.sendoff-script{margin:-7px 0 -3px;color:var(--accent);font:400 clamp(2.5rem,10cqi,4.1rem)/.92 "Great Vibes",cursive;
+.sendoff-content{position:relative;z-index:2;display:flex;flex-direction:column;gap:6px;
+  width:100%;min-width:0;min-height:0;padding:24px 16px 16px 16px}
+.sendoff-layout:has(> .couple-photo:not([hidden]))>.sendoff-content{margin-left:0;padding:24px 16px 16px 16px}
+.sendoff-headline{margin:0;color:#3b1d0e;font:700 clamp(1.2rem,6vw,1.8rem)/1.1 var(--display);text-align:center}
+.sendoff-script{margin:-6px 0 -2px;color:var(--accent);font:400 clamp(2rem,8vw,3rem)/.92 "Great Vibes",cursive;
   text-shadow:1px 1px 2px rgba(0,0,0,.1)}
-.sendoff-title{margin:0;color:var(--accent);font:800 clamp(1.25rem,5.8cqi,2rem)/1.05 var(--serif);
+.sendoff-title{margin:0;color:var(--accent);font:800 clamp(1.2rem,6vw,1.9rem)/1.05 var(--serif);
   overflow-wrap:anywhere;text-transform:uppercase;text-align:center}
-.sendoff-host{margin:0;color:#3b1d0e;font:italic 600 clamp(1rem,4cqi,1.4rem)/1.15 var(--serif);
+.sendoff-host{margin:0;color:#3b1d0e;font:italic 600 clamp(1rem,4vw,1.3rem)/1.15 var(--serif);
   text-align:center;overflow-wrap:anywhere}
-.sendoff-message{margin:0;color:var(--ink);font:500 clamp(.8rem,3cqi,1rem)/1.35 var(--serif);white-space:pre-line}
+.sendoff-message{margin:0;color:var(--ink);font:500 clamp(.9rem,4vw,1.1rem)/1.35 var(--serif);white-space:pre-line}
 .sendoff-message:empty{display:none}
 .sendoff-divider{position:relative;width:100%;height:1px;margin:1px 0;background:var(--accent)}
 .sendoff-divider::after{content:"♦";position:absolute;top:50%;left:50%;padding:0 7px;transform:translate(-50%,-50%);
-  background:var(--bg);color:var(--accent);font-size:.68rem}
+  background:var(--bg);color:var(--accent);font-size:.72rem}
 .sendoff-subtitle{margin:0;color:var(--ink);font:500 .9rem/1.2 var(--serif);text-align:center}
-.sendoff-details{display:grid;gap:4px;margin:0;font:500 clamp(.68rem,2.5cqi,.84rem)/1.25 var(--serif)}
-.sendoff-details>div{grid-template-columns:54px minmax(0,1fr);gap:7px;align-items:start}
+.sendoff-details{display:grid;gap:3px;margin:0;font:500 clamp(.8rem,3cqi,.95rem)/1.25 var(--serif)}
+.sendoff-details>div{grid-template-columns:48px minmax(0,1fr);gap:6px;align-items:start}
 .sendoff-details dt{padding-right:6px;border-right:1px solid var(--ink);color:var(--ink);
-  font:700 .68rem/1.3 var(--serif);letter-spacing:0;text-transform:none}
+  font:700 .72rem/1.3 var(--serif);letter-spacing:0;text-transform:none}
 .sendoff-details dd{overflow-wrap:anywhere}
 .theme-sendoff .sendoff-countdown{padding:7px;border-radius:5px;gap:5px;background:var(--soft)}
 .theme-sendoff .sendoff-countdown .countdown-title{font-size:.62rem}
