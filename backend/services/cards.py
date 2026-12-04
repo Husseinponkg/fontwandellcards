@@ -59,6 +59,7 @@ THEMES = {
     "plum": "Plum",
     "linen": "Linen",
     "sendoff": "Send-off Poster",
+    "poster": "Square Poster",
 }
 KINDS = {"invitation": "Invitation", "contribution": "Contribution"}
 CHANNELS = {

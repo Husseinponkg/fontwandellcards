@@ -168,6 +168,53 @@
     {{ event_verification_qr(card_id, c.title) }}
 
     </div>
+    <div class="poster-layout" {% if c.theme != 'poster' %}hidden{% endif %}>
+      <div class="poster-wrapper">
+        <div class="top-banner" data-f="headline">{{ c.headline or 'Save the Date' }}</div>
+        <div class="floral-decor floral-top-left" aria-hidden="true"></div>
+        <div class="floral-decor floral-bottom-left" aria-hidden="true"></div>
+        <div class="invitation-card">
+          <div class="card-header">
+            <div class="save-the-date">
+              <span class="script-word" data-f="headline">{{ c.headline or 'Save' }}</span>
+              <span class="the-pill">THE</span>
+              <span class="script-word" data-f="headline">{{ c.headline or 'Date' }}</span>
+            </div>
+            <div class="header-center">
+              <div class="join-text">{{ c.headline or 'Join us celebrate our wedding' }}</div>
+              <div class="couple-names" data-f="title">{{ c.title or 'Peter<br>&amp; Susan' }}</div>
+            </div>
+            <div class="event-meta">
+              {% if c.date %}<strong data-f="date">{{ c.date }}</strong>{% endif %}
+              {% if c.venue %}<span data-f="venue">{{ c.venue }}</span>{% endif %}
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="couple-photo-box" {% if not c.image %}hidden{% endif %}>
+              {% if c.image %}
+              <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait">
+              {% endif %}
+            </div>
+            <div class="quote-box">
+              <span data-f="message">{{ c.message }}</span>
+              {% if c.host %}<span class="author">- {{ c.host }}</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="bottom-bar">
+          <div class="social-icons">
+            <div class="social-circle">W</div>
+            <div class="social-circle">IG</div>
+            <div class="social-circle">f</div>
+          </div>
+          <div class="contact-strip">
+            {% if c.rsvp %}<span data-f="rsvp">{{ c.rsvp }}</span>{% endif %}
+            <span class="divider">|</span>
+            <span data-f="address">{{ c.address or '' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
     </div>
   </div>
 </article>
