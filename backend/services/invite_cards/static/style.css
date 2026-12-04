@@ -786,8 +786,8 @@ code{font-size:.85em}
   /* Couple photo - larger on phones without cutting heads */
   .couple-photo {
     flex: none !important;
-    width: 90% !important;
-    max-width: 380px !important;
+    width: 95% !important;
+    max-width: 450px !important;
     margin: 0 auto 12px auto !important;
   }
 
@@ -801,8 +801,8 @@ code{font-size:.85em}
 
   /* Portrait image - larger on phones without cutting heads */
   img[alt="Event portrait"] {
-    width: 90% !important;
-    max-width: 380px !important;
+    width: 95% !important;
+    max-width: 450px !important;
     margin: 0 auto 12px auto !important;
     display: block !important;
   }
