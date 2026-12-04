@@ -283,9 +283,8 @@ img[alt="Event portrait"] {
 .theme-sendoff .give dd{font-size:.68rem}
 .sendoff-footer{margin:auto 0 0;padding-top:4px;color:var(--accent);font:400 clamp(1.65rem,6.5cqi,2.5rem)/1 "Great Vibes",cursive;
   text-align:center;transform:rotate(-3deg)}
-.theme-sendoff .couple-photo{position:absolute;z-index:0;top:0;bottom:auto;left:60%;right:auto;width:auto;height:auto;max-height:none;max-width:none;margin:0;
-  border:0;border-radius:0;background:transparent;box-shadow:none}
-.theme-sendoff .couple-photo img{width:70%;height:auto;max-width:none;max-height:none;object-fit:contain;object-position:center;opacity:1;margin:0 auto;display:block}
+.theme-sendoff .couple-photo{position:absolute;z-index:0;inset:0;width:40%;height:100%;max-height:none;max-width:none;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.theme-sendoff .couple-photo img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center;opacity:1}
 .sendoff-photo-hint{position:absolute;z-index:2;top:46%;left:61%;right:5%;margin:0;padding:9px;
   border:1px dashed rgba(156,117,37,.55);background:rgba(252,248,236,.68);color:#86775f;
   font:italic .9rem var(--serif);text-align:center}
@@ -297,7 +296,8 @@ img[alt="Event portrait"] {
   .sendoff-content{width:100%;min-height:0;margin:0;padding:20px 14px 14px}
   .sendoff-layout:has(> .couple-photo:not([hidden]))>.sendoff-content{grid-row:2}
   .theme-sendoff .couple-photo{position:relative;inset:auto;width:100%;height:auto;grid-row:1}
-  .theme-sendoff .couple-photo img{object-position:center}
+  .theme-sendoff .couple-photo img{width:80% !important;height:auto !important;max-width:300px !important;object-fit:contain !important;object-position:center !important;max-height:none !important;margin:0 auto !important;display:block !important}
+  .sendoff-photo-hint{position:static;grid-row:auto;margin:0 14px 12px}
 }
 @media (max-width:480px){.theme-sendoff.card{min-height:0}}
 @media (max-width:680px){
@@ -381,7 +381,7 @@ code{font-size:.85em}
   .sendoff-layout:has(> .couple-photo:not([hidden]))>.sendoff-content{
     grid-row:2;margin-left:0;padding:20px 14px 14px}
   .theme-sendoff .couple-photo{position:relative;inset:auto;width:100%;height:auto;grid-row:1}
-  .theme-sendoff .couple-photo img{object-position:center}
+  .theme-sendoff .couple-photo img{width:80% !important;height:auto !important;max-width:300px !important;object-fit:contain !important;object-position:center !important;max-height:none !important;margin:0 auto !important;display:block !important}
   .sendoff-photo-hint{position:static;grid-row:auto;margin:0 14px 12px}
 }
 
