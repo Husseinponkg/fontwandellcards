@@ -37,7 +37,7 @@
           </div>
 
           <div class="text-side">
-            <div class="invite-text" data-f="message">{{ c.message or 'Familia ya bwana na bibi Daudi\nshalua wa olasiti Arusha\ntunayo furaha kukualika' }}</div>
+            <div class="invite-text" data-row {% if not c.message %}hidden{% endif %}><span data-f="message">{{ c.message or '' }}</span></div>
 
             <div class="name-invite" data-row {% if not c.host %}hidden{% endif %}><span data-f="host">{{ c.host or 'Henry joseph shaulua' }}</span></div>
             <div class="for-text">kwenye sendoff ya binti yetu<br>mpendwa</div>
