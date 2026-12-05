@@ -894,3 +894,42 @@ code{font-size:.85em}
 @media (max-width: 460px){
   .theme-sendoff2.card,.theme-sendoff2 .card{max-width:100%;border-radius:0}
 }
+
+/* ---- Sendoff-4 theme: full background poster ---- */
+.theme-sendoff-4{--ink:#fdf8f0;--accent:#c9a227}
+.theme-sendoff-4.card{max-width:460px;margin:0 auto;padding:0;border:none;border-radius:0;background:transparent;box-shadow:none}
+.theme-sendoff-4 .frame{min-height:0;padding:0;border:0;text-align:left;display:block;background:transparent}
+.theme-sendoff-4 .frame::before{display:none}
+.sendoff4-layout{position:relative;width:100%;height:100%;overflow:hidden;background:#3d0614;color:var(--ink)}
+.sendoff4-card{width:100%;height:100%;min-height:720px;position:relative;overflow:hidden;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.sendoff4-bg{width:100%;height:100%;object-fit:cover;object-position:center;display:block;position:absolute;inset:0;z-index:1}
+.sendoff4-card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(61,6,20,.55) 0%,rgba(61,6,20,.85) 100%);z-index:2;pointer-events:none}
+.sendoff4-content{position:relative;z-index:3;width:100%;height:100%;padding:32px 24px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;color:var(--ink)}
+.sendoff4-header{text-align:center;margin-bottom:16px;position:relative}
+.sendoff4-header .sendoff4-mwaliko{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;color:#e8d48b;letter-spacing:.5px;margin:0}
+.sendoff4-header .sendoff4-sendoff{font-family:'Great Vibes',cursive;font-size:56px;color:#c9a227;line-height:.9;margin-top:-4px;text-shadow:1px 1px 3px rgba(0,0,0,.15)}
+.sendoff4-body{display:flex;flex-direction:column;gap:14px;flex:1}
+.sendoff4-text-side{flex:1}
+.sendoff4-message{font:500 14px/1.5 'Montserrat',sans-serif;color:var(--ink);white-space:pre-line;margin-bottom:12px}
+.sendoff4-host{font:600 14px 'Montserrat',sans-serif;color:var(--ink);margin-bottom:6px;text-transform:uppercase;letter-spacing:.12em}
+.sendoff4-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:#e8d48b;line-height:1.15;margin-bottom:10px}
+.sendoff4-details{font:500 13px/1.6 'Montserrat',sans-serif;color:var(--ink);margin-bottom:14px}
+.sendoff4-details span{font-weight:700;color:#e8d48b}
+.sendoff4-rsvp-status{font:600 13px 'Montserrat',sans-serif;color:#e8d48b;margin-top:10px;position:relative;z-index:4}
+.sendoff4-qr{width:130px;height:130px;background:var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;margin-top:14px;overflow:hidden}
+.sendoff4-qr img{width:100%;height:100%;object-fit:contain}
+.sendoff4-qr-placeholder{width:100%;height:100%;display:grid;place-items:center;color:#e8d48b;font:600 14px 'Montserrat',sans-serif;background:#2a0a0a}
+.sendoff4-photo-side{width:100%;overflow:hidden;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);background:#000;margin-top:16px}
+.sendoff4-photo{width:100%;height:auto;max-height:none;object-fit:contain;object-position:center top;display:block}
+.sendoff4-photo-placeholder{width:100%;min-height:260px;height:100%;display:grid;place-items:center;color:#8a6d4b;font:italic 14px 'Playfair Display',serif;padding:12px;text-align:center;background:#1a0404}
+.sendoff4-footer{text-align:center;margin-top:16px;position:relative;z-index:4}
+.sendoff4-karibuni{font-family:'Great Vibes',cursive;font-size:34px;color:#c9a227}
+.sendoff4-rsvp{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:14px;position:relative;z-index:4}
+.sendoff4-rsvp-legend{font:700 16px 'Montserrat',sans-serif;color:#e8d48b;margin-bottom:6px}
+.sendoff4-btn{width:100%;max-width:260px;padding:12px 18px;border:none;border-radius:8px;font:700 14px 'Montserrat',sans-serif;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.sendoff4-btn.attending{background:#2e7d32}
+.sendoff4-btn.declined{background:#b71c1c}
+.sendoff4-btn:active{transform:translateY(1px)}
+.sendoff4-rsvp-fields{display:flex;gap:8px;width:100%;max-width:340px;margin-top:10px}
+.sendoff4-rsvp-fields input{flex:1;padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:var(--ink);font:14px 'Montserrat',sans-serif}
+.sendoff4-rsvp-fields input::placeholder{color:rgba(255,255,255,.7)}

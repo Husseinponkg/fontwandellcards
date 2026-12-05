@@ -61,6 +61,7 @@ THEMES = {
     "sendoff": "Send-off Poster",
     "sendoff2": "Send-off Poster 2",
     "sendoff3": "Send-off Poster 3",
+    "sendoff-4": "Send-off Poster 4",
     "poster": "Square Poster",
     "elegant": "Vintage Elegant",
     "floral": "Floral Vertical",
