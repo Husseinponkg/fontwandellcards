@@ -23,29 +23,29 @@
         <label><input type="radio" name="theme" value="{{ k }}" {{ 'checked' if c.theme == k }}><span>{{ label }}</span></label>{% endfor %}</div>
     </fieldset>
 
-    <fieldset><legend>Event</legend>
-      <label>Opening line<input name="headline" value="{{ c.headline }}" maxlength="60"></label>
-      <label>Title<input name="title" value="{{ c.title }}" maxlength="120" required placeholder="Amina &amp; Joseph's wedding"></label>
-      <label>Hosted by<input name="host" value="{{ c.host }}" maxlength="80"></label>
-      <label>Message<textarea name="message" rows="3" maxlength="500">{{ c.message }}</textarea></label>
-      <label class="upload-field">Portrait or couple photo (optional)
+    <fieldset id="event-fields"><legend>Event</legend>
+      <div data-field="headline"><label>Opening line<input name="headline" value="{{ c.headline }}" maxlength="60"></label></div>
+      <div data-field="title"><label>Title<input name="title" value="{{ c.title }}" maxlength="120" required placeholder="Amina &amp; Joseph's wedding"></label></div>
+      <div data-field="host"><label>Hosted by<input name="host" value="{{ c.host }}" maxlength="80"></label></div>
+      <div data-field="message"><label>Message<textarea name="message" rows="3" maxlength="500">{{ c.message }}</textarea></label></div>
+      <div data-field="image"><label class="upload-field">Portrait or couple photo (optional)
         <input type="file" name="couple_image" accept="image/jpeg,image/png,image/webp">
         <small>JPEG, PNG, or WebP; maximum 5 MB. Photos appear on the left on desktop and above the details on mobile.</small>
-      </label>
-      <div class="two">
+      </label></div>
+      <div class="two" data-field="date-time">
         <label>Date (required for invitations)
           <input type="date" name="date" value="{{ c.date }}" {{ 'required' if c.kind == 'invitation' }}>
         </label>
         <label>Time<input name="time" value="{{ c.time }}" maxlength="30" placeholder="4:00 PM or 16:00"></label>
       </div>
-      <label>Venue (required for invitations)
+      <div data-field="venue"><label>Venue (required for invitations)
         <input name="venue" value="{{ c.venue }}" maxlength="120" placeholder="e.g. The Garden Hall"
           {{ 'required' if c.kind == 'invitation' }}>
-      </label>
-      <label>Address <small>Include the area and city to help guests find the right place.</small>
+      </label></div>
+      <div data-field="address"><label>Address <small>Include the area and city to help guests find the right place.</small>
         <input name="address" value="{{ c.address }}" maxlength="160" placeholder="e.g. Mikocheni, Dar es Salaam">
-      </label>
-      <div class="two">
+      </label></div>
+      <div class="two" data-field="dress-rsvp">
         <label>Dress code<input name="dress" value="{{ c.dress }}" maxlength="60" placeholder="e.g. Formal attire"></label>
         <label>RSVP contact<textarea name="rsvp" rows="2" maxlength="120" placeholder="One number per line">{{ c.rsvp }}</textarea></label>
       </div>

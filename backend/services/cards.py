@@ -723,7 +723,13 @@ async def create(request: Request, user: dict | None = Depends(optional_tenant_u
     c["kind"] = form.get("kind") if form.get("kind") in KINDS else "invitation"
     c["theme"] = form.get("theme") if form.get("theme") in THEMES else "wine"
     error = None
-    if not c["title"]:
+    if c["theme"] == "sendoff-4":
+        c["kind"] = "invitation"
+        if not c["title"]:
+            c["title"] = "Send Off Invitation"
+        c["venue"] = c.get("venue", "")
+        c["address"] = c.get("address", "")
+    elif not c["title"]:
         error = "Add a title for your card."
     elif c["kind"] == "invitation" and not c["venue"]:
         error = "Add the venue where the event will be held."
