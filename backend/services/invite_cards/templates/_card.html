@@ -431,52 +431,37 @@
         <img class="sendoff4-bg" src="{{ url_for('cards_static', path='sendoff-4-bg.png') }}" alt="Send-off background">
 
         <div class="sendoff4-content">
-          <div class="sendoff4-header">
-            <h1 class="sendoff4-mwaliko" data-f="headline">{{ c.headline or 'Mwaliko wa' }}</h1>
-            <div class="sendoff4-sendoff" aria-hidden="true">Send Off</div>
-          </div>
-
-          <div class="sendoff4-photo-side">
+          <div class="sendoff4-photo-side-full">
             {% if c.image %}
-            <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait" class="sendoff4-photo">
+            <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait" class="sendoff4-photo-full">
             {% else %}
-            <div class="sendoff4-photo-placeholder">Pakia picha<br>ionekane hapa</div>
+            <div class="sendoff4-photo-placeholder-full">Pakia picha<br>ionekane hapa</div>
             {% endif %}
           </div>
 
-          <form class="sendoff4-rsvp" method="post" action="{{ url_for('submit_feedback', card_id=card_id) }}">
-            <div class="sendoff4-rsvp-legend">Unapenda kuja?</div>
-            <button type="submit" name="response" value="attending" class="sendoff4-btn attending">Confirm Attend</button>
-            <button type="submit" name="response" value="declined" class="sendoff4-btn declined">Not Attend</button>
-            <div class="sendoff4-rsvp-fields">
-              <input type="text" name="guest_name" placeholder="Jina lako" required>
-              <input type="tel" name="guest_phone" placeholder="Simu (07xx...)" required>
-              <input type="hidden" name="message" value="">
-            </div>
-          </form>
-
-          <div class="sendoff4-text-side">
-            <div class="sendoff4-message" data-row {% if not c.message %}hidden{% endif %}><span data-f="message">{{ c.message }}</span></div>
-            <div class="sendoff4-host" data-row {% if not c.host %}hidden{% endif %}><span data-f="host">{{ c.host }}</span></div>
-            <div class="sendoff4-name" data-f="title">{{ c.title or 'PAULINE DAUDI SHALUA (KOTINDI)' }}</div>
-
-            <div class="sendoff4-details">
-              <div data-row {% if not c.date %}hidden{% endif %}><span>Tarehe:</span> <span data-f="date">{{ c.date }}</span></div>
-              <div data-row {% if not c.venue %}hidden{% endif %}><span>Ukumbi:</span> <span data-f="venue">{{ c.venue }}</span></div>
-              <div data-row {% if not c.time %}hidden{% endif %}><span>Muda:</span> <span data-f="time">{{ c.time }}</span></div>
-            </div>
-
+          <div class="sendoff4-below">
             <div class="sendoff4-qr">
               {% if card_id %}
-              <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP verification QR code for {{ c.title }}" width="140" height="140">
+              <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP verification QR code for {{ c.title }}" width="96" height="96">
               {% else %}
               <div class="sendoff4-qr-placeholder">QR</div>
               {% endif %}
             </div>
-          </div>
 
-          <div class="sendoff4-footer">
-            <div class="sendoff4-karibuni">Karibuni sana</div>
+            <form class="sendoff4-rsvp" method="post" action="{{ url_for('submit_feedback', card_id=card_id) }}">
+              <div class="sendoff4-rsvp-legend">Unapenda kuja?</div>
+              <button type="submit" name="response" value="attending" class="sendoff4-btn attending">Confirm Attend</button>
+              <button type="submit" name="response" value="declined" class="sendoff4-btn declined">Not Attend</button>
+              <div class="sendoff4-rsvp-fields">
+                <input type="text" name="guest_name" placeholder="Jina lako" required>
+                <input type="tel" name="guest_phone" placeholder="Simu (07xx...)" required>
+                <input type="hidden" name="message" value="">
+              </div>
+            </form>
+
+            <div class="sendoff4-footer">
+              <div class="sendoff4-karibuni">Karibuni sana</div>
+            </div>
           </div>
         </div>
       </div>
