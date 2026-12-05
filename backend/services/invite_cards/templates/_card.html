@@ -109,7 +109,7 @@
         </div>
       </div>
     </div>
-    <div class="standard-layout" {% if c.theme in ['sendoff','poster','elegant','floral','sendoff2','sendoff3'] %}hidden{% endif %}>
+    <div class="standard-layout" {% if c.theme in ['sendoff','poster','elegant','floral','sendoff2','sendoff3','sendoff-4'] %}hidden{% endif %}>
     <figure class="couple-photo" data-couple-photo {% if not c.image %}hidden{% endif %}>
       {% if c.image %}
       <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait">
@@ -428,41 +428,37 @@
     </div>
     <div class="sendoff4-layout" {% if c.theme != 'sendoff-4' %}hidden{% endif %}>
       <div class="sendoff4-card" id="s4-card">
-        <img class="sendoff4-bg" src="{{ url_for('cards_static', path='sendoff-4-bg.png') }}" alt="Send-off background">
-
-        <div class="sendoff4-content">
-          <div class="sendoff4-photo-side-full">
+        <div class="sendoff4-photo-side-full">
+          <figure class="sendoff4-photo-figure" data-couple-photo {% if not c.image %}hidden{% endif %}>
             {% if c.image %}
             <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait" class="sendoff4-photo-full">
             {% else %}
-            <div class="sendoff4-photo-placeholder-full">Pakia picha<br>ionekane hapa</div>
+            <img data-couple-image alt="Event portrait" class="sendoff4-photo-full">
+            {% endif %}
+          </figure>
+          <div class="sendoff4-photo-placeholder-full" data-photo-placeholder {% if c.image %}hidden{% endif %}>Pakia picha<br>ionekane hapa</div>
+        </div>
+
+        <div class="sendoff4-overlay">
+          <div class="sendoff4-qr">
+            {% if card_id %}
+            <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP QR" width="72" height="72">
+            {% else %}
+            <div class="sendoff4-qr-placeholder">QR</div>
             {% endif %}
           </div>
 
-          <div class="sendoff4-below">
-            <div class="sendoff4-qr">
-              {% if card_id %}
-              <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP verification QR code for {{ c.title }}" width="96" height="96">
-              {% else %}
-              <div class="sendoff4-qr-placeholder">QR</div>
-              {% endif %}
+          <form class="sendoff4-rsvp" method="post" action="{{ url_for('submit_feedback', card_id=card_id) if card_id else '#' }}">
+            <div class="sendoff4-rsvp-fields">
+              <input type="text" name="guest_name" placeholder="Jina" required>
+              <input type="tel" name="guest_phone" placeholder="Simu" required>
             </div>
-
-            <form class="sendoff4-rsvp" method="post" action="{{ url_for('submit_feedback', card_id=card_id) }}">
-              <div class="sendoff4-rsvp-legend">Unapenda kuja?</div>
-              <button type="submit" name="response" value="attending" class="sendoff4-btn attending">Confirm Attend</button>
-              <button type="submit" name="response" value="declined" class="sendoff4-btn declined">Not Attend</button>
-              <div class="sendoff4-rsvp-fields">
-                <input type="text" name="guest_name" placeholder="Jina lako" required>
-                <input type="tel" name="guest_phone" placeholder="Simu (07xx...)" required>
-                <input type="hidden" name="message" value="">
-              </div>
-            </form>
-
-            <div class="sendoff4-footer">
-              <div class="sendoff4-karibuni">Karibuni sana</div>
+            <div class="sendoff4-rsvp-actions">
+              <button type="submit" name="response" value="attending" class="sendoff4-btn attending">Nitakuja</button>
+              <button type="submit" name="response" value="declined" class="sendoff4-btn declined">Sihudhurii</button>
             </div>
-          </div>
+            <input type="hidden" name="message" value="">
+          </form>
         </div>
       </div>
     </div>

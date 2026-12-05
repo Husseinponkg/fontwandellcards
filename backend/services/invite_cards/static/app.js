@@ -10,7 +10,7 @@ const mapFrames = card.querySelectorAll('[data-map-frame]');
 const mapLinks = card.querySelectorAll('[data-map-link]');
 const sendoffLayout = card.querySelector('.sendoff-layout');
 const standardLayout = card.querySelector('.standard-layout');
-const sendoffPhotoHint = card.querySelector('.sendoff-photo-hint');
+const photoPlaceholders = card.querySelectorAll('[data-photo-placeholder]');
 let previewPhotoUrl;
 let mapTimer;
 let authToken = sessionStorage.getItem('fontsmartcards_token') || '';
@@ -43,11 +43,14 @@ function sync() {
   card.className = 'card theme-' + theme;
   const sendoff = theme === 'sendoff';
   sendoffLayout.hidden = !sendoff;
-  standardLayout.hidden = sendoff;
+  const specialThemes = ['poster','elegant','floral','sendoff2','sendoff3','sendoff-4'];
+  standardLayout.hidden = sendoff || specialThemes.includes(theme);
   ['poster','elegant','floral','sendoff2','sendoff3'].forEach(name => {
     const el = card.querySelector('.' + name + '-layout');
     if (el) el.hidden = theme !== name;
   });
+  const s4 = card.querySelector('.sendoff4-layout');
+  if (s4) s4.hidden = theme !== 'sendoff-4';
   const give = d.get('kind') === 'contribution';
   card.querySelectorAll('.give').forEach(section => { section.hidden = !give; });
   form.querySelector('.only-give').hidden = !give;
@@ -70,7 +73,7 @@ function syncPhoto() {
     previewPhotoUrl = URL.createObjectURL(file);
     photoImages.forEach(image => { image.src = previewPhotoUrl; });
     photoFigures.forEach(figure => { figure.hidden = false; });
-    if (sendoffPhotoHint) sendoffPhotoHint.hidden = true;
+    photoPlaceholders.forEach(el => { el.hidden = true; });
   } else {
     let hasSavedPhoto = false;
     photoImages.forEach((image, index) => {
@@ -83,7 +86,7 @@ function syncPhoto() {
         photoFigures[index].hidden = true;
       }
     });
-    if (sendoffPhotoHint) sendoffPhotoHint.hidden = hasSavedPhoto;
+    photoPlaceholders.forEach(el => { el.hidden = hasSavedPhoto; });
   }
 }
 
