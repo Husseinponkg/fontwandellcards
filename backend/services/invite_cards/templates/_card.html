@@ -436,7 +436,7 @@
             <img data-couple-image alt="Event portrait" class="sendoff4-photo-full">
             {% endif %}
           </figure>
-          <div class="sendoff4-photo-placeholder-full" data-photo-placeholder {% if c.image %}hidden{% endif %}>Pakia picha<br>ionekane hapa</div>
+          <div class="sendoff4-photo-placeholder-full" data-photo-placeholder {% if c.image %}hidden{% endif %}>Pakia picha</div>
         </div>
 
         <div class="sendoff4-overlay">
@@ -448,17 +448,21 @@
             {% endif %}
           </div>
 
-          <form class="sendoff4-rsvp" method="post" action="{{ url_for('submit_feedback', card_id=card_id) if card_id else '#' }}">
-            <div class="sendoff4-rsvp-fields">
-              <input type="text" name="guest_name" placeholder="Jina" required>
-              <input type="tel" name="guest_phone" placeholder="Simu" required>
-            </div>
+          {% if feedback_sent %}
+          <div class="sendoff4-confirm" role="status">
+            {% if feedback_response == 'attending' %}Uthibitisho umepokelewa. Karibu!{% elif feedback_response == 'declined' %}Asante kwa kutujulisha.{% else %}Asante, jibu limepokelewa.{% endif %}
+          </div>
+          {% if feedback_response == 'attending' and verification_token %}
+          <img class="sendoff4-verify-qr" src="{{ url_for('rsvp_verification_qr', card_id=card_id, token=verification_token) }}" alt="QR ya uthibitisho" width="72" height="72">
+          {% endif %}
+          {% elif card_id %}
+          <form class="sendoff4-rsvp" method="post" action="{{ url_for('submit_feedback', card_id=card_id) }}">
             <div class="sendoff4-rsvp-actions">
               <button type="submit" name="response" value="attending" class="sendoff4-btn attending">Nitakuja</button>
               <button type="submit" name="response" value="declined" class="sendoff4-btn declined">Sihudhurii</button>
             </div>
-            <input type="hidden" name="message" value="">
           </form>
+          {% endif %}
         </div>
       </div>
     </div>

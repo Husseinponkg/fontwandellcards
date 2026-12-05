@@ -834,7 +834,7 @@ async def view(request: Request, card_id: str):
 async def submit_feedback(request: Request, card_id: str):
     c = load(card_id)
     form = await request.form()
-    guest_name = str(form.get("guest_name", "")).strip()[:100]
+    guest_name = str(form.get("guest_name", "")).strip()[:100] or "Guest"
     response = str(form.get("response", "")).strip()
     message = str(form.get("message", "")).strip()[:500]
     invite_token = str(form.get("guest_token") or request.query_params.get("guest", "")).strip()
@@ -842,11 +842,11 @@ async def submit_feedback(request: Request, card_id: str):
     if invite_token and not invite:
         raise HTTPException(status_code=404, detail="This guest invitation link is not valid.")
     guest_phone = invite["phone"] if invite else norm_number(str(form.get("guest_phone", "")).strip())
+    if not guest_phone:
+        guest_phone = f"anon-{secrets.token_hex(6)}"
     error = None
-    if not guest_name or response not in {"attending", "declined"}:
-        error = "Enter your name and choose whether you can attend."
-    elif not guest_phone:
-        error = "Enter a valid Tanzania phone number."
+    if response not in {"attending", "declined"}:
+        error = "Choose whether you can attend."
     if error:
         link = card_url(request, card_id)
         share = "https://wa.me/?text=" + quote(f"Karibu kwenye {c['title']}\nFungua kadi: {link}")

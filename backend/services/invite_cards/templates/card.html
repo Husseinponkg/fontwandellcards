@@ -6,11 +6,11 @@
 <meta property="og:title" content="{{ c.title }}"><meta property="og:description" content="{{ c.message or c.headline }}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=30">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=31">
 </head>
 <body class="view">
 <main class="single public-page">
-  {% if not feedback_sent and not feedback_error %}
+  {% if c.theme != 'sendoff-4' and not feedback_sent and not feedback_error %}
   <section class="envelope-stage" id="envelopeStage" hidden aria-labelledby="envelopeTitle">
     <p class="experience-kicker">A special delivery</p>
     <div class="envelope-art" aria-hidden="true">
@@ -31,6 +31,7 @@
 
   <div id="invitationContent">
     {% include "_card.html" %}
+    {% if c.theme != 'sendoff-4' %}
     <section class="panel" id="feedback" aria-label="RSVP and feedback">
       <h2 class="h2">RSVP and feedback</h2>
       {% if feedback_sent %}
@@ -74,18 +75,22 @@
       </form>
       {% endif %}
     </section>
+    {% endif %}
+    {% if c.theme != 'sendoff-4' %}
     <nav class="actions">
       <button class="primary" onclick="window.print()">Print card</button>
       <a class="btn" href="{{ share }}" target="_blank" rel="noopener">Share on WhatsApp</a>
       <button class="btn" id="copy" data-link="{{ link }}">Copy link</button>
       <a class="btn" href="{{ url_for('index') }}">Make another</a>
     </nav>
+    {% endif %}
   </div>
 </main>
 <script src="{{ url_for('cards_static', path='countdown.js') }}?v=2"></script>
 <script src="{{ url_for('cards_static', path='public-card.js') }}?v=3"></script>
 <script>
-document.getElementById('copy').addEventListener('click', async e => {
+const copyBtn = document.getElementById('copy');
+if (copyBtn) copyBtn.addEventListener('click', async e => {
   try { await navigator.clipboard.writeText(e.target.dataset.link); e.target.textContent = 'Link copied'; }
   catch { prompt('Copy this link', e.target.dataset.link); }
 });
