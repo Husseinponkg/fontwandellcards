@@ -905,6 +905,7 @@ code{font-size:.85em}
 .sendoff4-photo-side-full{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;overflow:hidden;background:#1a0404;z-index:1}
 .sendoff4-photo-figure{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;margin:0 !important;max-width:none !important;z-index:2;display:block !important}
 .sendoff4-photo-figure[hidden]{display:none !important}
+.sendoff4-photo-figure:not([hidden]){display:block !important}
 .sendoff4-photo-full,.sendoff4-photo-figure img[data-couple-image]{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;object-fit:cover !important;object-position:center top !important;display:block !important;border-radius:0 !important;visibility:visible !important;opacity:1 !important}
 .sendoff4-photo-placeholder-full{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;color:#e8d5b7;font:italic 18px 'Playfair Display',serif;padding:24px;text-align:center;background:linear-gradient(180deg,#4a1020 0%,#1a0404 100%);z-index:1}
 .sendoff4-photo-placeholder-full[hidden]{display:none !important}

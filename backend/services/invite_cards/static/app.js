@@ -91,30 +91,33 @@ function syncPhoto() {
   if (file) {
     previewPhotoUrl = URL.createObjectURL(file);
     photoImages.forEach(image => {
-      image.onload = () => { image.style.display = 'block'; const fig = image.closest('[data-couple-photo]'); if (fig) fig.hidden = false; };
-      image.src = previewPhotoUrl;
-      image.style.display = 'block';
       const fig = image.closest('[data-couple-photo]');
-      if (fig) fig.hidden = false;
+      image.onload = () => {
+        image.style.display = 'block';
+        if (fig) { fig.hidden = false; fig.style.display = 'block'; }
+      };
+      image.src = previewPhotoUrl;
+      image.removeAttribute('hidden');
+      image.style.display = 'block';
+      if (fig) { fig.hidden = false; fig.style.display = 'block'; }
     });
-    photoFigures.forEach(figure => { figure.hidden = false; });
-    photoPlaceholders.forEach(el => { el.hidden = true; });
+    photoFigures.forEach(figure => { figure.hidden = false; figure.style.display = 'block'; });
+    photoPlaceholders.forEach(el => { el.hidden = true; el.style.display = 'none'; });
   } else {
     let hasSavedPhoto = false;
     photoImages.forEach((image) => {
+      const fig = image.closest('[data-couple-photo]');
       if (image.dataset.savedSrc) {
         image.src = image.dataset.savedSrc;
         image.style.display = 'block';
-        const fig = image.closest('[data-couple-photo]');
-        if (fig) { fig.hidden = false; hasSavedPhoto = true; }
+        if (fig) { fig.hidden = false; fig.style.display = 'block'; hasSavedPhoto = true; }
       } else {
         image.removeAttribute('src');
-        image.style.display = '';
-        const fig = image.closest('[data-couple-photo]');
-        if (fig) fig.hidden = true;
+        image.style.display = 'none';
+        if (fig) { fig.hidden = true; fig.style.display = 'none'; }
       }
     });
-    photoPlaceholders.forEach(el => { el.hidden = hasSavedPhoto; });
+    photoPlaceholders.forEach(el => { el.hidden = hasSavedPhoto; el.style.display = hasSavedPhoto ? 'none' : ''; });
   }
 }
 
