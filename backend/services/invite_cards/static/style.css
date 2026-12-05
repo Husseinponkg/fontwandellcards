@@ -897,17 +897,18 @@ code{font-size:.85em}
 
 /* ---- Sendoff-4 theme: full background poster ---- */
 .theme-sendoff-4{--ink:#fdf8f0;--accent:#c9a227}
-.theme-sendoff-4.card{max-width:460px;margin:0 auto;padding:0;border:none;border-radius:16px;background:transparent;box-shadow:none}
+.theme-sendoff-4.card{max-width:560px;width:100%;margin:0 auto;padding:0;border:none;border-radius:16px;background:transparent;box-shadow:none}
 .theme-sendoff-4 .frame{min-height:0;padding:0;border:0;text-align:left;display:block;background:transparent}
 .theme-sendoff-4 .frame::before{display:none}
-.sendoff4-layout{position:relative;width:100%;overflow:hidden;background:#1a0404;color:var(--ink)}
-.sendoff4-card{width:100%;aspect-ratio:3/4;min-height:760px;position:relative;overflow:hidden;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);background:#1a0404}
-@supports not (aspect-ratio: 3/4){.sendoff4-card{height:760px}}
-.sendoff4-photo-side-full{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#1a0404}
-.sendoff4-photo-figure{position:absolute;inset:0;width:100%;height:100%;margin:0}
-.sendoff4-photo-full{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.sendoff4-photo-placeholder-full{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;color:#e8d5b7;font:italic 18px 'Playfair Display',serif;padding:24px;text-align:center;background:linear-gradient(180deg,#4a1020 0%,#1a0404 100%)}
-.sendoff4-overlay{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:18px 14px 14px;box-sizing:border-box;background:linear-gradient(0deg,rgba(20,3,8,.88) 0%,rgba(20,3,8,.45) 55%,rgba(20,3,8,0) 100%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.sendoff4-layout{position:relative;width:100%;overflow:hidden;background:#1a0404;color:var(--ink);border-radius:16px}
+.sendoff4-card{width:100%;min-height:920px;position:relative;overflow:hidden;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);background:#1a0404}
+.sendoff4-photo-side-full{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;overflow:hidden;background:#1a0404;z-index:1}
+.sendoff4-photo-figure{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;margin:0 !important;max-width:none !important}
+.sendoff4-photo-figure[hidden]{display:none !important}
+.sendoff4-photo-full{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;max-width:none !important;max-height:none !important;object-fit:cover !important;object-position:center top !important;display:block !important;border-radius:0 !important}
+.sendoff4-photo-placeholder-full{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;color:#e8d5b7;font:italic 18px 'Playfair Display',serif;padding:24px;text-align:center;background:linear-gradient(180deg,#4a1020 0%,#1a0404 100%);z-index:1}
+.sendoff4-photo-placeholder-full[hidden]{display:none !important}
+.sendoff4-overlay{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:18px 14px 14px;box-sizing:border-box;background:linear-gradient(0deg,rgba(20,3,8,.88) 0%,rgba(20,3,8,.45) 55%,rgba(20,3,8,0) 100%);display:flex;flex-direction:column;align-items:center;gap:10px}
 .sendoff4-qr{width:72px;height:72px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.35);flex:0 0 auto}
 .sendoff4-qr img{width:100%;height:100%;object-fit:contain;display:block}
 .sendoff4-qr-placeholder{width:100%;height:100%;display:grid;place-items:center;color:#3d0614;font:700 12px 'Montserrat',sans-serif}
@@ -921,6 +922,7 @@ code{font-size:.85em}
 .sendoff4-btn.declined{background:#b71c1c}
 .sendoff4-btn:active{transform:translateY(1px)}
 @media (max-width:480px){
+  .theme-sendoff-4.card{max-width:100%}
   .sendoff4-card{min-height:82vh}
   .sendoff4-overlay{padding:16px 10px 12px}
   .sendoff4-rsvp-fields{flex-direction:column}
