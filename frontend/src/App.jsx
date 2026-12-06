@@ -7,6 +7,7 @@ import Rsvps from './rsvps.jsx'
 import Register from './register.jsx'
 import './App.css'
 import { getToken } from './session.js'
+import Admin  from './admins.jsx';
 
 function ProtectedRoute({ children }) {
   return getToken() ? children : <Navigate to="/login" replace />
@@ -45,6 +46,10 @@ export default function App() {
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <Route path='/admindash'element={
+        <Admin />
+      }/>
     </BrowserRouter>
+
   )
 }

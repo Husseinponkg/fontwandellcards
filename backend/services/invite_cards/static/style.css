@@ -902,7 +902,7 @@ code{font-size:.85em}
 .theme-sendoff-4 .frame::before{display:none}
 .sendoff4-layout{position:relative;width:100%;overflow:hidden;background:#1a0404;color:var(--ink);border-radius:16px}
 .sendoff4-card{width:100%;min-height:920px;position:relative;overflow:hidden;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);background:#1a0404}
-.sendoff4-photo-side-full{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;overflow:hidden;background:#1a0404;z-index:1}
+.sendoff4-photo-side-full{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;overflow:hidden;background:#1a0404 center top/cover no-repeat;z-index:1}
 .sendoff4-photo-figure{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;margin:0 !important;max-width:none !important;z-index:2;display:block !important}
 .sendoff4-photo-figure[hidden]{display:none !important}
 .sendoff4-photo-figure:not([hidden]){display:block !important}

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import Brand from './components/Brand.jsx'
 import { getToken } from './session.js'
 
+
 const features = [
   {
     number: '01',
@@ -35,6 +36,8 @@ export default function Home() {
           <Link className="button button-small button-dark" to={authenticated ? '/card' : '/register'}>
             {authenticated ? 'Create a card' : 'Get started'}
           </Link>
+         <Link className="nav-login" to="/admins">Admins</Link>
+
         </nav>
       </header>
 

@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from routes.auth import router as auth_router
+from routes.admin import admin as admin_router
 from services.cards import STATIC_DIR, router as cards_router
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -39,6 +40,7 @@ app.add_middleware(
 
 app.include_router(auth_router, prefix="/auth", tags=["Authentication"])
 app.include_router(cards_router, prefix="/cards", tags=["Cards"])
+app.include_router(admin_router,prefix="/admin",tags=["admins"])
 app.mount("/cards/static", StaticFiles(directory=STATIC_DIR), name="cards_static")
 
 
