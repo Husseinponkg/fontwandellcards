@@ -6,7 +6,6 @@ __pycache__/
 backend/.env
 backend/uploads/card-images/
 !frontend/
-frontend/*
 !frontend/src/
 frontend/src/*
 !frontend/src/rsvps.jsx
