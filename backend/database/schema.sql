@@ -304,7 +304,12 @@ CREATE TABLE message_campaigns (
     UNIQUE (id, tenant_id),
     FOREIGN KEY (activity_id, tenant_id) REFERENCES activities(id, tenant_id) ON DELETE CASCADE
 );
-
+CREATE TABLE sms(
+id        SERIAL PRIMARY KEY,
+sms       VARCHAR(100),
+whatsapp  VARCHAR(100),
+mobile_sms VARCHAR(100)
+);
 CREATE TABLE message_dispatches (
     id                   SERIAL PRIMARY KEY,
     tenant_id            INT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,

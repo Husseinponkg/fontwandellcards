@@ -96,3 +96,15 @@ class getallcampaigns(BaseModel):
     updated_at:datetime = Field(default_factory=datetime.utcnow)
 
 
+
+class BalanceResponse(BaseModel):
+    sms_balance: float | int = 0
+    over_draft: float | int | None = None
+    type: str | None = None
+    default_balance: float | int | None = None
+    default: str | None = None
+    display: str | None = None
+    currency: str | None = None
+    source: str | None = None
+
+    model_config = {"extra": "allow"}

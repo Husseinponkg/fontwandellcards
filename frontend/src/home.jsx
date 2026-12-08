@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import Brand from './components/Brand.jsx'
 import { getToken } from './session.js'
-
+import './App.css'
 
 const features = [
   {

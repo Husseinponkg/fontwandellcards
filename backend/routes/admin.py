@@ -1,28 +1,28 @@
-from  fastapi import FastAPI,APIRouter
+from fastapi import APIRouter, status
+from fastapi.responses import JSONResponse
+from models.admin import LoginAdmin, RegisterAdmin
 from controllers.admin import AdminController
-from models.admin import LoginAdmin,RegisterAdmin
 
 
+router = APIRouter(tags=["admins"])
 
-router=APIRouter()
+
+@router.post("/login", status_code=status.HTTP_200_OK)
+async def login_admin(admin: LoginAdmin):
+    auth_controller = AdminController(email=admin.email, password=admin.password)
+    result = await auth_controller.login_admin()
+    return JSONResponse(status_code=200, content=result)
 
 
-@router.post('/login')
-async def loginadmin(data:LoginAdmin):
-    admin_route=AdminController(
-        data.email,
-        data.password
+@router.post("/register", status_code=status.HTTP_201_CREATED)
+async def register_admin(admin: RegisterAdmin):
+    auth_controller = AdminController(
+        name=admin.name,
+        email=admin.email,
+        password=admin.password,
     )
-    return admin_route.login_admin()
+    result = await auth_controller.register_admin()
+    return JSONResponse(status_code=201, content=result)
 
 
-@router.post("/register")
-async def RegisterAdmin(data:RegisterAdmin):
-    admin_reg=AdminController(
-        data.name,
-        data.email,
-        data.password,
-        data.created_at,
-        data.updated_at
-    )
-    return admin_reg.register_admin()
+admin = router
