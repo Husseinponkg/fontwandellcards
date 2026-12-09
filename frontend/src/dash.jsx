@@ -19,7 +19,7 @@ export default function Dash() {
           <Link className="workspace-active" to="/dashboard">Overview</Link>
           <Link to="/rsvps">RSVPs</Link>
           <Link to="/card">Card maker</Link>
-          <Link to="/admindash">Admin</Link>
+          <Link to="/package-pay">Package & payment</Link>
         </nav>
         <div className="account-menu">
           <span className="account-avatar" aria-hidden="true">{email.charAt(0).toUpperCase() || 'F'}</span>

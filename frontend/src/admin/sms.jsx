@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import '../App.css';
 import { apiRequest } from '../api';
+import { getToken } from '../session';
 
 function Sms() {
     const [balance, setBalance] = useState(null);
@@ -13,7 +14,11 @@ function Sms() {
         setLoading(true);
 
         try {
-            const data = await apiRequest('/sms/balance', { method: 'GET' });
+            const token = getToken();
+            const data = await apiRequest('/sms/balance', {
+                method: 'GET',
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+            });
             setBalance(data);
         } catch (err) {
             console.log('Failed to fetch SMS balance:', err);
@@ -31,11 +36,12 @@ function Sms() {
                 <div>
                     <p className="eyebrow">
                         <span className="eyebrow-dot" />
-                        NextSMS Gateway
+                        NextSMS Gateway (Admin)
                     </p>
                     <h2 className="sms-title">
                         SMS Balance<span className="heading-period">.</span>
                     </h2>
+                    <p className="hero-description">Gateway balance for admin use only. Tenant card credits come from purchased packages.</p>
                 </div>
 
                 <button onClick={handleBalance} className="button button-dark" disabled={loading}>

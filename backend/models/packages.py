@@ -1,36 +1,32 @@
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, Field
 from datetime import datetime
 
 
+class PackageBase(BaseModel):
+    name: str
+    price_tzs: float
+    sms_credits: int = 0
+    whatsapp_credits: int = 0
+    email_credits: int = 0
+    description: str | None = None
+    is_active: bool = True
 
-class createpackage(BaseModel):
-    name:str
-    price_tzs:float
-    sms_credits:int
-    whatsapp_credits:int
-    email_credits:int
-    description:str
-    is_active:bool
-    created_at:datetime = Field(default_factory=datetime.utcnow)
-    updated_at:datetime = Field(default_factory=datetime.utcnow)
 
-class updatepackage(BaseModel):
-    name:str
-    price_tzs:float
-    sms_credits:int
-    whatsapp_credits:int
-    email_credits:int
-    description:str
-    is_active:bool
-    updated_at:datetime = Field(default_factory=datetime.utcnow)
+class createpackage(PackageBase):
+    created_by_admin_id: int | None = None
+
+
+class updatepackage(PackageBase):
+    pass
+
 
 class deletepackage(BaseModel):
-    id:int
-    updated_at:datetime = Field(default_factory=datetime.utcnow)
+    id: int
+
 
 class getpackage(BaseModel):
-    id:int
-    updated_at:datetime = Field(default_factory=datetime.utcnow)
+    id: int
+
 
 class getallpackages(BaseModel):
-    updated_at:datetime = Field(default_factory=datetime.utcnow)
+    pass

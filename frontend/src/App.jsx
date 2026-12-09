@@ -6,14 +6,21 @@ import Login from './login.jsx'
 import Rsvps from './rsvps.jsx'
 import Register from './register.jsx'
 import './App.css'
-import { getToken } from './session.js'
+import { getToken, getRole, isAdmin } from './session.js'
 import Admins from './admins.jsx';
 import AdminDash from './admindash.jsx';
 import Sms from './admin/sms.jsx';
 import Tenants from './admin/tenants.jsx';
+import Packages from './admin/packages.jsx';
+import AdminPayments from './admin/payments.jsx';
+import PackagePay from './packages.jsx';
 
 function ProtectedRoute({ children }) {
-  return getToken() ? children : <Navigate to="/login" replace />
+  return getToken() && getRole() === 'tenant' ? children : <Navigate to="/login" replace />
+}
+
+function AdminRoute({ children }) {
+  return isAdmin() ? children : <Navigate to="/admins" replace />
 }
 
 export default function App() {
@@ -50,9 +57,17 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
         <Route path="/admin" element={<Navigate to="/admins" replace />} />
         <Route path="/admins" element={<Admins />} />
-        <Route path="/admindash" element={<AdminDash />} />
-        <Route path='/sms'element={<Sms/>}/>
-        <Route path='/tenants'element={<Tenants />}/>
+        <Route path="/admindash" element={<AdminRoute><AdminDash /></AdminRoute>} />
+        <Route path='/sms' element={<AdminRoute><Sms/></AdminRoute>}/>
+        <Route path='/tenants' element={<AdminRoute><Tenants /></AdminRoute>}/>
+        <Route path='/packages' element={<AdminRoute><Packages /></AdminRoute>}/>
+
+        <Route path='/package-pay' element={
+          <ProtectedRoute>
+            <PackagePay />
+          </ProtectedRoute>
+        }/>
+        <Route path='/admin/payments' element={<AdminRoute><AdminPayments /></AdminRoute>}/>
       </Routes>
     </BrowserRouter>
   )

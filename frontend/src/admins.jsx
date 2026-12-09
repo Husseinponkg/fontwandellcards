@@ -23,7 +23,7 @@ function Admins() {
 
       const token = result.token;
       if (token) {
-        saveSession(token, email);
+        saveSession(token, email, "admin");
         navigate("/admindash");
       } else {
         setError(result.message || "Login failed. Try again.");
@@ -41,7 +41,7 @@ function Admins() {
           <div className="brand-mark">FS</div>
           <span className="brand-accent">FontSmart</span> Admin
         </div>
-        <a className="button button-dark" to="/">Back to home</a>
+        <a className="button button-dark" href="/">Back to home</a>
       </header>
       <div className="auth-layout">
         <div className="auth-story">

@@ -15,8 +15,12 @@ export default function Rsvps() {
   const [deletingRecord, setDeletingRecord] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
 
+  const [access, setAccess] = useState(null)
   useEffect(() => {
     let active = true
+    apiRequest('/payments/access/my', { headers: { Authorization: `Bearer ${getToken()}` } })
+      .then((r) => { if (active) setAccess(r) })
+      .catch(() => {})
     apiRequest('/cards/tenant/rsvps', {
       headers: { Authorization: `Bearer ${getToken()}` },
     })
@@ -143,7 +147,15 @@ export default function Rsvps() {
         </div>
 
         {error && <p className="form-error rsvp-error" role="alert">{error}</p>}
-
+        {access && !access.has_access ? (
+          <div className="rsvp-records-section" style={{padding:24}}>
+            <h2>Payment approval required</h2>
+            <p>Buy a package and pay by admin till number. After admin confirms payment, you can access card creation, sending, and RSVPs.</p>
+            <p><strong>Your credits:</strong> {access.card_credits ?? 0} | <strong>Latest order:</strong> {access.latest_order?.status || 'none'} | <strong>Latest payment:</strong> {access.latest_payment?.status || 'none'}</p>
+            <Link className="button button-dark" to="/package-pay">Go to Package & Payment</Link>
+          </div>
+        ) : (
+        <>
         <section className="rsvp-summary" aria-label="RSVP totals">
           <article className="rsvp-summary-card">
             <span>Total replies</span>
@@ -225,6 +237,8 @@ export default function Rsvps() {
             </div>
           )}
         </section>
+        </>
+        )}
       </main>
       <footer className="workspace-footer"><span>FontSmart Cards</span><span>Make every moment count.</span></footer>
     </div>

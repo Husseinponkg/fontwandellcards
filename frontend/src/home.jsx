@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import Brand from './components/Brand.jsx'
-import { getToken } from './session.js'
+import { getToken, getRole } from './session.js'
 import './App.css'
 
 const features = [
@@ -22,7 +22,7 @@ const features = [
 ]
 
 export default function Home() {
-  const authenticated = Boolean(getToken())
+  const authenticated = Boolean(getToken()) && getRole() === 'tenant'
 
   return (
     <div className="home-page">

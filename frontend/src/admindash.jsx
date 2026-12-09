@@ -9,8 +9,9 @@ function Adminadash() {
     { to: "/sms", label: "SMS Balance & More" },
     { to: "/tenants", label: "Tenants" },
     { to: "/activity", label: "Activities" },
-    { to: "/payments", label: "Payments" },
+    { to: "/admin/payments", label: "Payments" },
     { to: "/cards", label: "Cards" },
+    { to: "/packages", label: "Packages" },
   ];
 
   return (

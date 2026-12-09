@@ -5,13 +5,14 @@ export function apiUrl(path) {
 }
 
 export async function apiRequest(path, options = {}) {
+  const { headers: optHeaders, ...rest } = options
   const response = await fetch(apiUrl(path), {
+    ...rest,
     headers: {
       Accept: 'application/json',
       'Content-Type': 'application/json',
-      ...options.headers,
+      ...(optHeaders || {}),
     },
-    ...options,
   })
 
   const contentType = response.headers.get('content-type') || ''

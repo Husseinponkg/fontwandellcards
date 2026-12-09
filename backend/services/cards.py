@@ -18,6 +18,7 @@ from dotenv import load_dotenv
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse, RedirectResponse
 from middleware.auth import AuthMiddleware
+from config.db import createConnection
 from PIL import Image, ImageOps, UnidentifiedImageError
 from starlette.datastructures import UploadFile
 from fastapi.templating import Jinja2Templates
@@ -154,6 +155,87 @@ def tenant_identity(user):
     if type(tenant_id) is not int or tenant_id <= 0:
         raise HTTPException(status_code=401, detail="A valid tenant session is required.")
     return tenant_id, str(user.get("email", "")).strip().casefold()
+
+CARD_CREDIT_PRICE_TZS = 1500
+
+
+async def require_card_access(tenant_id: int, amount: int = 1):
+    conn = await createConnection()
+    try:
+        cur = conn.cursor()
+        await cur.execute(
+            "SELECT sms_balance FROM tenant_wallets WHERE tenant_id=%s",
+            (tenant_id,),
+        )
+        row = await cur.fetchone()
+        await cur.close()
+    finally:
+        await conn.close()
+    credits = int(row[0] or 0) if row else 0
+    if credits < amount:
+        raise HTTPException(
+            status_code=402,
+            detail=f"Insufficient credits. You need {amount} credit(s) but have {credits}. Buy a package and wait for admin approval.",
+        )
+    return credits
+
+
+async def consume_card_credit(tenant_id: int, amount: int = 1):
+    conn = await createConnection()
+    try:
+        cur = conn.cursor()
+        await cur.execute(
+            "SELECT sms_balance FROM tenant_wallets WHERE tenant_id=%s FOR UPDATE",
+            (tenant_id,),
+        )
+        row = await cur.fetchone()
+        balance = int(row[0] or 0) if row else 0
+        if balance < amount:
+            await conn.rollback()
+            raise HTTPException(
+                status_code=402,
+                detail=f"Insufficient package credits. You need {amount} but have {balance}. Buy/upgrade package and wait for admin approval.",
+            )
+        await cur.execute(
+            "UPDATE tenant_wallets SET sms_balance = sms_balance - %s, updated_at=CURRENT_TIMESTAMP WHERE tenant_id=%s",
+            (amount, tenant_id),
+        )
+        await conn.commit()
+        await cur.close()
+        return balance - amount
+    except HTTPException:
+        raise
+    except Exception as e:
+        await conn.rollback()
+        raise HTTPException(status_code=500, detail=str(e))
+    finally:
+        await conn.close()
+
+
+async def refund_card_credit(tenant_id: int, amount: int = 1):
+    if amount <= 0:
+        return
+    conn = await createConnection()
+    try:
+        cur = conn.cursor()
+        await cur.execute(
+            """
+            INSERT INTO tenant_wallets (tenant_id, sms_balance, whatsapp_balance, email_balance, updated_at)
+            VALUES (%s, %s, 0, 0, CURRENT_TIMESTAMP)
+            ON CONFLICT (tenant_id) DO UPDATE SET
+                sms_balance = tenant_wallets.sms_balance + EXCLUDED.sms_balance,
+                updated_at = CURRENT_TIMESTAMP
+            """,
+            (tenant_id, amount),
+        )
+        await conn.commit()
+        await cur.close()
+    except Exception:
+        await conn.rollback()
+        raise
+    finally:
+        await conn.close()
+
 
 
 async def optional_tenant_user(request: Request):
@@ -715,9 +797,11 @@ async def index(request: Request):
 @router.post("/create")
 async def create(request: Request, user: dict | None = Depends(optional_tenant_user)):
     tenant_id = None
-    if user:
-        tenant_id, tenant_email = tenant_identity(user)
-        assign_legacy_cards(tenant_id, tenant_email)
+    if not user:
+        raise HTTPException(status_code=401, detail="Login required before creating cards.")
+    tenant_id, tenant_email = tenant_identity(user)
+    assign_legacy_cards(tenant_id, tenant_email)
+    await require_card_access(tenant_id)
     form = await request.form()
     c = {k: str(form.get(k, "")).strip()[:n] for k, n in LIMITS.items()}
     c["kind"] = form.get("kind") if form.get("kind") in KINDS else "invitation"
@@ -995,7 +1079,17 @@ async def rsvp_verification_qr(request: Request, card_id: str, token: str):
 
 @router.get("/manage/{card_id}/{key}")
 async def manage(request: Request, card_id: str, key: str):
-    return manage_page(request, card_id, key, load_owned(card_id, key))
+    c = load_owned(card_id, key)
+    owner_tenant_id = None
+    with db() as con:
+        row = con.execute("SELECT tenant_id FROM cards WHERE id=?", (card_id,)).fetchone()
+        owner_tenant_id = row[0] if row else None
+    if owner_tenant_id:
+        try:
+            await require_card_access(int(owner_tenant_id))
+        except HTTPException as e:
+            return manage_page(request, card_id, key, c, error=e.detail, code=e.status_code)
+    return manage_page(request, card_id, key, c)
 
 
 @router.get("/manage/{card_id}/{key}/guests/template.xlsx", name="guest_template")
@@ -1214,10 +1308,16 @@ async def tenant_rsvp_export(user: dict = Depends(AuthMiddleware())):
 @router.post("/manage/{card_id}/{key}/send")
 async def send(request: Request, card_id: str, key: str):
     c = load_owned(card_id, key)
+    owner_tenant_id = None
+    with db() as con:
+        row = con.execute("SELECT tenant_id FROM cards WHERE id=?", (card_id,)).fetchone()
+        owner_tenant_id = row[0] if row else None
     form = dict(await request.form())
     channel = form.get("channel") if form.get("channel") in CHANNELS else "sms"
     form["channel"] = channel
     recips, bad = parse_recipients(form.get("recipients", ""))
+    if owner_tenant_id:
+        await require_card_access(int(owner_tenant_id), amount=max(1, len(recips)))
     text = form.get("text", "").strip()
     err = None
     if not recips:
@@ -1231,14 +1331,39 @@ async def send(request: Request, card_id: str, key: str):
         err = "NEXTSMS_SENDER (your approved Sender ID) is not set on the server."
     if err:
         return manage_page(request, card_id, key, c, error=err, form=form, code=400)
+    reserved = len(recips) if owner_tenant_id else 0
+    if owner_tenant_id and reserved > 0:
+        # reserve tenant package credits first; admin NextSMS balance does not grant tenant sends
+        await consume_card_credit(int(owner_tenant_id), amount=reserved)
     try:
         out = await run_in_threadpool(
             send_card, request, card_id, c, card_url(request, card_id),
             channel, recips, text, form,
         )
+        accepted = sum(1 for o in out if o.get("group") != "REJECTED")
+        rejected = max(0, reserved - accepted)
+        if owner_tenant_id and rejected > 0:
+            await refund_card_credit(int(owner_tenant_id), amount=rejected)
+    except HTTPException as e:
+        if owner_tenant_id and reserved > 0:
+            try:
+                await refund_card_credit(int(owner_tenant_id), amount=reserved)
+            except Exception:
+                _logger.exception("Failed to refund reserved credits after HTTPException")
+        return manage_page(request, card_id, key, c, error=e.detail, form=form, code=e.status_code)
     except SendError as e:
+        if owner_tenant_id and reserved > 0:
+            try:
+                await refund_card_credit(int(owner_tenant_id), amount=reserved)
+            except Exception:
+                _logger.exception("Failed to refund reserved credits after SendError")
         return manage_page(request, card_id, key, c, error=str(e), form=form)
     except Exception as e:  # noqa: BLE001
+        if owner_tenant_id and reserved > 0:
+            try:
+                await refund_card_credit(int(owner_tenant_id), amount=reserved)
+            except Exception:
+                _logger.exception("Failed to refund reserved credits after unexpected error")
         return manage_page(request, card_id, key, c, error=f"Send failed: {e}", form=form)
     result = dict(rows=out, bad=bad,
                   ok=sum(1 for o in out if o["group"] != "REJECTED"))
