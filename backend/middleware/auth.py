@@ -43,7 +43,20 @@ class AuthMiddleware:
         return hashed_password.decode("utf-8")
 
     async def verify_password(self, password: str, hashed_password: str) -> bool:
-        return checkpw(password.encode("utf-8"), hashed_password.encode("utf-8"))
+        if not hashed_password or not isinstance(hashed_password, str):
+            return False
+        if not hashed_password.startswith(("$2a$", "$2b$", "$2y$")):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Stored password is not a bcrypt hash. Reset this account password.",
+            )
+        try:
+            return checkpw(password.encode("utf-8"), hashed_password.encode("utf-8"))
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Stored password hash is invalid. Reset this account password.",
+            )
 
     async def encrypt_data(self, data: str, encryption_key: str) -> str:
         fernet = Fernet(encryption_key.encode("utf-8"))
