@@ -877,11 +877,9 @@ async def index(request: Request):
 @router.post("/create")
 async def create(request: Request, user: dict | None = Depends(optional_tenant_user)):
     tenant_id = None
-    if not user:
-        raise HTTPException(status_code=401, detail="Login required before creating cards.")
-    tenant_id, tenant_email = tenant_identity(user)
-    assign_legacy_cards(tenant_id, tenant_email)
-    await require_card_access(tenant_id)
+    if user:
+        tenant_id, tenant_email = tenant_identity(user)
+        assign_legacy_cards(tenant_id, tenant_email)
     form = await request.form()
     c = {k: str(form.get(k, "")).strip()[:n] for k, n in LIMITS.items()}
     c["kind"] = form.get("kind") if form.get("kind") in KINDS else "invitation"
