@@ -1388,18 +1388,19 @@ async def tenant_rsvp_export(user: dict = Depends(AuthMiddleware())):
 
 
 @router.post("/manage/{card_id}/{key}/send")
-async def send(request: Request, card_id: str, key: str):
+async def send(request: Request, card_id: str, key: str, user: dict | None = Depends(optional_tenant_user)):
     c = load_owned(card_id, key)
-    owner_tenant_id = None
-    with db() as con:
-        row = con.execute("SELECT tenant_id FROM cards WHERE id=?", (card_id,)).fetchone()
-        owner_tenant_id = row[0] if row else None
     form = dict(await request.form())
     channel = form.get("channel") if form.get("channel") in CHANNELS else "sms"
     form["channel"] = channel
     recips, bad = parse_recipients(form.get("recipients", ""))
-    if owner_tenant_id:
-        await require_card_access(int(owner_tenant_id), amount=max(1, len(recips)))
+    amount = max(1, len(recips))
+    # Tenant sending: deduct from the authenticated tenant's package credits,
+    # not the card creator (cards may be created anonymously with tenant_id=NULL).
+    send_tenant_id = None
+    if user:
+        send_tenant_id, _ = tenant_identity(user)
+        await require_card_access(int(send_tenant_id), amount=amount)
     text = form.get("text", "").strip()
     err = None
     if not recips:
@@ -1413,10 +1414,10 @@ async def send(request: Request, card_id: str, key: str):
         err = "NEXTSMS_SENDER (your approved Sender ID) is not set on the server."
     if err:
         return manage_page(request, card_id, key, c, error=err, form=form, code=400)
-    reserved = len(recips) if owner_tenant_id else 0
-    if owner_tenant_id and reserved > 0:
+    reserved = amount if send_tenant_id else 0
+    if send_tenant_id and reserved > 0:
         # reserve tenant package credits first; admin NextSMS balance does not grant tenant sends
-        await consume_card_credit(int(owner_tenant_id), amount=reserved)
+        await consume_card_credit(int(send_tenant_id), amount=reserved)
     try:
         out = await run_in_threadpool(
             send_card, request, card_id, c, card_url(request, card_id),
@@ -1424,26 +1425,26 @@ async def send(request: Request, card_id: str, key: str):
         )
         accepted = sum(1 for o in out if o.get("group") != "REJECTED")
         rejected = max(0, reserved - accepted)
-        if owner_tenant_id and rejected > 0:
-            await refund_card_credit(int(owner_tenant_id), amount=rejected)
+        if send_tenant_id and rejected > 0:
+            await refund_card_credit(int(send_tenant_id), amount=rejected)
     except HTTPException as e:
-        if owner_tenant_id and reserved > 0:
+        if send_tenant_id and reserved > 0:
             try:
-                await refund_card_credit(int(owner_tenant_id), amount=reserved)
+                await refund_card_credit(int(send_tenant_id), amount=reserved)
             except Exception:
                 _logger.exception("Failed to refund reserved credits after HTTPException")
         return manage_page(request, card_id, key, c, error=e.detail, form=form, code=e.status_code)
     except SendError as e:
-        if owner_tenant_id and reserved > 0:
+        if send_tenant_id and reserved > 0:
             try:
-                await refund_card_credit(int(owner_tenant_id), amount=reserved)
+                await refund_card_credit(int(send_tenant_id), amount=reserved)
             except Exception:
                 _logger.exception("Failed to refund reserved credits after SendError")
         return manage_page(request, card_id, key, c, error=str(e), form=form)
     except Exception as e:  # noqa: BLE001
-        if owner_tenant_id and reserved > 0:
+        if send_tenant_id and reserved > 0:
             try:
-                await refund_card_credit(int(owner_tenant_id), amount=reserved)
+                await refund_card_credit(int(send_tenant_id), amount=reserved)
             except Exception:
                 _logger.exception("Failed to refund reserved credits after unexpected error")
         return manage_page(request, card_id, key, c, error=f"Send failed: {e}", form=form)

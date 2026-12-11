@@ -19,20 +19,18 @@ class AuthMiddleware:
     # Use with Depends(auth_middleware) on protected FastAPI routes
     async def __call__(self, request: Request) -> dict:
         auth_header = request.headers.get("Authorization")
-        if not auth_header:
+        token = None
+        if auth_header:
+            parts = auth_header.split(" ")
+            if len(parts) == 2 and parts[0].lower() == "bearer":
+                token = parts[1]
+        if not token:
+            token = request.cookies.get("fontsmartcards_token")
+        if not token:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Authorization header missing",
             )
-
-        parts = auth_header.split(" ")
-        if len(parts) != 2 or parts[0].lower() != "bearer":
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Invalid Authorization header format. Expected: Bearer <token>",
-            )
-
-        token = parts[1]
         payload = await self.verify_token(token)
         request.state.user = payload
         return payload

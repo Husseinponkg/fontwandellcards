@@ -24,6 +24,7 @@ export default function Login() {
       })
       if (!result.token) throw new Error('The server did not return a sign-in token.')
       saveSession(result.token, email, 'tenant')
+      document.cookie = `fontsmartcards_token=${result.token}; path=/; SameSite=Lax`
       navigate('/dashboard', { replace: true })
     } catch (requestError) {
       setError(requestError.message || 'Unable to sign in. Please try again.')

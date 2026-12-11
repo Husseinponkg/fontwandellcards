@@ -24,6 +24,7 @@ function Admins() {
       const token = result.token;
       if (token) {
         saveSession(token, email, "admin");
+        document.cookie = `fontsmartcards_token=${token}; path=/; SameSite=Lax`;
         navigate("/admindash");
       } else {
         setError(result.message || "Login failed. Try again.");
