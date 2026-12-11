@@ -72,6 +72,18 @@
       </section>
     </div>
 
+    <section class="give bg-style-give" {% if c.kind != 'contribution' %}hidden{% endif %}>
+      <h3>Contribution</h3>
+      <dl class="bg-style-give-grid">
+        <div data-row {% if not c.goal %}hidden{% endif %}><dt>Target</dt><dd data-f="goal">{{ c.goal }}</dd></div>
+        <div data-row {% if not c.method %}hidden{% endif %}><dt>Pay with</dt><dd data-f="method">{{ c.method }}</dd></div>
+        <div data-row {% if not c.pay_number %}hidden{% endif %}><dt>Number</dt><dd data-f="pay_number">{{ c.pay_number }}</dd></div>
+        <div data-row {% if not c.pay_name %}hidden{% endif %}><dt>Account name</dt><dd data-f="pay_name">{{ c.pay_name }}</dd></div>
+        <div data-row {% if not c.pay_ref %}hidden{% endif %}><dt>Reference</dt><dd data-f="pay_ref">{{ c.pay_ref }}</dd></div>
+        <div data-row {% if not c.deadline %}hidden{% endif %}><dt>Pay by</dt><dd data-f="deadline">{{ c.deadline|pretty_date if c.deadline else '' }}</dd></div>
+      </dl>
+    </section>
+
     <footer class="closing">
       <p>Your presence<br>will make the event special.</p>
       <div class="ornament" aria-hidden="true"><span></span>❧<span></span></div>
