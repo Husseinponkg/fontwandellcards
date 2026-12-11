@@ -34,7 +34,7 @@ function sync() {
   });
 
   const theme = d.get('theme') || 'wine';
-  card.className = 'card bg-style-card theme-' + theme;
+  card.className = 'invitation card bg-style-card theme-' + theme;
   const give = d.get('kind') === 'contribution';
   card.querySelectorAll('.give').forEach(section => { section.hidden = !give; });
   const onlyGive = form.querySelector('.only-give');
