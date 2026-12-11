@@ -152,13 +152,13 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .bg-style-card.no-photo{grid-template-columns:1fr}
 .bg-style-card.no-photo .details{grid-column:1}
 .bg-style-card .portrait-backdrop{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0))}
-.bg-style-card .portrait-panel img{position:relative;z-index:1;width:auto;max-width:88%;height:auto;max-height:700px;min-height:0;display:block;object-fit:contain;object-position:center bottom;opacity:1;margin:0 auto}
+.bg-style-card .portrait-panel img{position:relative;z-index:1;width:auto;max-width:78%;height:auto;max-height:620px;min-height:0;display:block;object-fit:contain;object-position:center bottom;opacity:1;margin:0 auto}
 .bg-style-card .bg-style-give{margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(6,69,44,.15)}
 @media (max-width: 620px){
   .bg-style-card.invitation{grid-template-columns:1fr;min-height:auto;border-radius:16px}
   .bg-style-card .details{order:2;grid-column:1;grid-row:auto;padding:34px 26px 30px}
-  .bg-style-card .portrait-panel{order:1;grid-column:1;grid-row:auto;height:min(112vw,490px);min-height:0;border-left:0;border-bottom:5px solid var(--gold);border-radius:0 0 42% 0 / 0 0 12% 0}
-  .bg-style-card .portrait-panel img{min-height:0;height:100%;object-position:center 18%}
+  .bg-style-card .portrait-panel{order:1;grid-column:1;grid-row:auto;height:min(100vw,420px);min-height:0;border-left:0;border-bottom:5px solid var(--gold);border-radius:0 0 42% 0 / 0 0 12% 0;padding:16px 12px 0;align-items:flex-end;justify-content:center}
+  .bg-style-card .portrait-panel img{min-height:0;width:auto;max-width:82%;height:auto;max-height:100%;object-fit:contain;object-position:center bottom}
   .bg-style-card .script,.bg-style-card .bg-style-kicker{font-size:2.8rem}
   .bg-style-card h1,.bg-style-card .bg-style-title{font-size:clamp(3.2rem,14vw,4.8rem)}
   .bg-style-card .event-info{gap:16px}
