@@ -178,11 +178,12 @@ class PaymentsController:
                 (data.order_id, tenant_id, data.payment_account_id, data.payment_channel, data.receipt_reference.strip(), data.payer_phone.strip(), data.payer_name, data.amount_paid_tzs, data.receipt_screenshot_url),
             )
             row = await cur.fetchone()
+            cols = [d[0] for d in cur.description]
+            payment = _row_dict(cols, row)
             await cur.execute("UPDATE credit_orders SET status='payment_submitted', updated_at=CURRENT_TIMESTAMP WHERE id=%s", (data.order_id,))
             await conn.commit()
-            cols = [d[0] for d in cur.description]
             await cur.close()
-            return _row_dict(cols, row)
+            return payment
         except HTTPException:
             raise
         except Exception as e:
@@ -282,6 +283,8 @@ class PaymentsController:
                 (status_value, admin_id, admin_remarks, payment_id),
             )
             updated = await cur.fetchone()
+            cols = [d[0] for d in cur.description]
+            result = _row_dict(cols, updated)
             if status_value == 'confirmed':
                 await cur.execute(
                     """
@@ -306,9 +309,8 @@ class PaymentsController:
                     (order_id,),
                 )
             await conn.commit()
-            cols = [d[0] for d in cur.description]
             await cur.close()
-            return _row_dict(cols, updated)
+            return result
         except HTTPException:
             raise
         except Exception as e:

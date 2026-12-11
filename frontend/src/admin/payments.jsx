@@ -17,6 +17,8 @@ export default function AdminPayments() {
   const [form, setForm] = useState({
     payment_type: 'lipa_namba', network_or_provider: '', till_number: '', account_name: '', ussd_instructions: '', is_active: true,
   })
+  const sortedPayments = [...payments].sort((a, b) => (a.status === 'pending' ? 0 : 1) - (b.status === 'pending' ? 0 : 1));
+  const pendingCount = payments.filter((p) => p.status === 'pending').length;
 
   async function load() {
     setError('')
@@ -102,9 +104,9 @@ export default function AdminPayments() {
       </div>
 
       <div className="table-wrapper" style={{marginBottom:24}}>
-        <h3 style={{padding:16}}>Payment submissions (approve/reject)</h3>
+        <h3 style={{padding:16}}>Payment submissions (approve/reject) {pendingCount > 0 ? `- ${pendingCount} pending` : ''}</h3>
         <table className="sms-table"><thead><tr><th>Tenant</th><th>Order</th><th>Amount</th><th>Receipt</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
-          <tbody>{payments.length===0 ? <tr><td colSpan="7">No payments.</td></tr> : payments.map(p=>(
+          <tbody>{sortedPayments.length===0 ? <tr><td colSpan="7">No payments.</td></tr> : sortedPayments.map(p=>(
             <tr key={p.id}>
               <td>{p.tenant_name || p.tenant_email || p.tenant_id}</td>
               <td>{p.order_number || p.order_id}</td>

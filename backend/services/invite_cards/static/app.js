@@ -2,15 +2,13 @@ const form = document.getElementById('f');
 const authWarning = document.getElementById('auth-warning');
 const authError = document.getElementById('auth-error');
 const card = document.getElementById('card');
-const photoInput = form.elements.couple_image;
-const photoFigures = card.querySelectorAll('[data-couple-photo]');
-const photoImages = card.querySelectorAll('[data-couple-image]');
-const mapLocations = card.querySelectorAll('[data-map-location]');
-const mapFrames = card.querySelectorAll('[data-map-frame]');
-const mapLinks = card.querySelectorAll('[data-map-link]');
-const sendoffLayout = card.querySelector('.sendoff-layout');
-const standardLayout = card.querySelector('.standard-layout');
-const photoPlaceholders = card.querySelectorAll('[data-photo-placeholder]');
+const photoInput = form ? form.elements.couple_image : null;
+const photoFigures = card ? card.querySelectorAll('[data-couple-photo]') : [];
+const photoImages = card ? card.querySelectorAll('[data-couple-image]') : [];
+const mapLocations = card ? card.querySelectorAll('[data-map-location]') : [];
+const mapFrames = card ? card.querySelectorAll('[data-map-frame]') : [];
+const mapLinks = card ? card.querySelectorAll('[data-map-link]') : [];
+const photoPlaceholders = card ? card.querySelectorAll('[data-photo-placeholder]') : [];
 let previewPhotoUrl;
 let mapTimer;
 let authToken = sessionStorage.getItem('fontsmartcards_token') || '';
@@ -29,61 +27,34 @@ function sync() {
     let v = d.get(key) || '';
     if (key === 'date' || key === 'deadline') v = fmt(v);
     if (key === 'title' && !v) v = 'Your event title';
-    if (key === 'headline' && d.get('theme') !== 'sendoff' && v === 'Umekaribishwa') v = 'You are invited to';
-    if (key === 'headline' && d.get('theme') === 'sendoff' && (v === 'You are invited to' || v === 'Umekaribishwa')) v = 'Send-off invitation';
+    if (key === 'headline' && !v) v = 'You are invited';
     el.textContent = v;
     const row = el.closest('[data-row]');
     if (row) row.hidden = !v;
   });
-  const contacts = card.querySelector('.sendoff-rsvp span');
-  if (contacts) {
-    contacts.textContent = (d.get('rsvp') || '').split(/[;,\n]+/).map(value => value.trim()).filter(Boolean).join('\n');
-  }
-  const theme = d.get('theme');
-  card.className = 'card theme-' + theme;
-  const sendoff = theme === 'sendoff';
-  sendoffLayout.hidden = !sendoff;
-  const specialThemes = ['poster','elegant','floral','sendoff2','sendoff3','sendoff-4'];
-  standardLayout.hidden = sendoff || specialThemes.includes(theme);
-  ['poster','elegant','floral','sendoff2','sendoff3'].forEach(name => {
-    const el = card.querySelector('.' + name + '-layout');
-    if (el) el.hidden = theme !== name;
-  });
-  const s4 = card.querySelector('.sendoff4-layout');
-  if (s4) s4.hidden = theme !== 'sendoff-4';
+
+  const theme = d.get('theme') || 'wine';
+  card.className = 'card bg-style-card theme-' + theme;
   const give = d.get('kind') === 'contribution';
   card.querySelectorAll('.give').forEach(section => { section.hidden = !give; });
-  form.querySelector('.only-give').hidden = !give;
-  const sendoff4 = theme === 'sendoff-4';
-  const eventFields = form.querySelector('#event-fields');
-  if (eventFields) {
-    eventFields.querySelectorAll('[data-field]').forEach(el => {
-      const key = el.dataset.field;
-      const show = sendoff4 ? key === 'image' : true;
-      el.hidden = !show;
-      el.querySelectorAll('input,textarea,select').forEach(input => {
-        if (input.name === 'couple_image') return;
-        if (show) {
-          if (input.dataset.wasRequired === '1') input.required = true;
-        } else {
-          if (input.required) input.dataset.wasRequired = '1';
-          input.required = false;
-        }
-      });
-    });
-  }
+  const onlyGive = form.querySelector('.only-give');
+  if (onlyGive) onlyGive.hidden = !give;
+
   const vEl = form.elements.venue;
   const dEl = form.elements.date;
   const tEl = form.elements.title;
-  if (vEl) vEl.required = !give && !sendoff4;
-  if (dEl) dEl.required = !give && !sendoff4;
-  if (tEl) tEl.required = !sendoff4;
-  const countdowns = card.querySelectorAll('[data-event-countdown]');
-  countdowns.forEach(countdown => {
-    countdown.dataset.date = d.get('date') || '';
-    countdown.dataset.time = d.get('time') || '';
-    if (typeof window.refreshCardCountdowns === 'function') window.refreshCardCountdowns(countdown);
-  });
+  if (vEl) vEl.required = !give;
+  if (dEl) dEl.required = !give;
+  if (tEl) tEl.required = true;
+
+  const bg = d.get('bg_image') || '';
+  if (bg) {
+    card.classList.add('has-custom-bg');
+    card.style.setProperty('--card-bg-image', `url("/cards/styles/${encodeURIComponent(bg)}")`);
+  } else {
+    card.classList.remove('has-custom-bg');
+    card.style.removeProperty('--card-bg-image');
+  }
 }
 
 function applyPhotoPreview(src) {
@@ -103,18 +74,17 @@ function applyPhotoPreview(src) {
     if (fig) {
       fig.hidden = false;
       fig.style.display = 'block';
-      fig.style.backgroundImage = `url("${src}")`;
-      fig.style.backgroundSize = 'cover';
-      fig.style.backgroundPosition = 'center top';
+      fig.style.backgroundImage = '';
     }
   });
   photoFigures.forEach(figure => { figure.hidden = false; figure.style.display = 'block'; });
   photoPlaceholders.forEach(el => { el.hidden = true; el.style.display = 'none'; });
-  document.querySelectorAll('.sendoff4-photo-side-full').forEach(el => {
-    el.style.backgroundImage = `url("${src}")`;
-    el.style.backgroundSize = 'cover';
-    el.style.backgroundPosition = 'center top';
-  });
+  const bgLayer = card ? card.querySelector('[data-photo-bg]') : null;
+  if (bgLayer) {
+    bgLayer.hidden = false;
+    bgLayer.style.display = 'block';
+    bgLayer.style.backgroundImage = `url("${src}")`;
+  }
 }
 
 function clearPhotoPreview() {
@@ -126,15 +96,27 @@ function clearPhotoPreview() {
       image.style.display = 'block';
       image.style.visibility = 'visible';
       image.style.opacity = '1';
-      if (fig) { fig.hidden = false; fig.style.display = 'block'; fig.style.backgroundImage = ''; hasSavedPhoto = true; }
+      if (fig) { fig.hidden = false; fig.style.display = 'block'; hasSavedPhoto = true; }
     } else {
       image.removeAttribute('src');
       image.style.display = 'none';
-      if (fig) { fig.hidden = true; fig.style.display = 'none'; fig.style.backgroundImage = ''; }
+      if (fig) { fig.hidden = true; fig.style.display = 'none'; }
     }
   });
   photoPlaceholders.forEach(el => { el.hidden = hasSavedPhoto; el.style.display = hasSavedPhoto ? 'none' : ''; });
-  document.querySelectorAll('.sendoff4-photo-side-full').forEach(el => { if (!hasSavedPhoto) el.style.backgroundImage = ''; });
+  const bgLayer = card ? card.querySelector('[data-photo-bg]') : null;
+  if (bgLayer) {
+    if (hasSavedPhoto) {
+      const saved = Array.from(photoImages).find(img => img.dataset.savedSrc);
+      bgLayer.hidden = false;
+      bgLayer.style.display = 'block';
+      bgLayer.style.backgroundImage = saved ? `url("${saved.dataset.savedSrc}")` : '';
+    } else {
+      bgLayer.hidden = true;
+      bgLayer.style.display = 'none';
+      bgLayer.style.backgroundImage = '';
+    }
+  }
 }
 
 function syncPhoto() {
@@ -184,7 +166,7 @@ window.addEventListener('message', event => {
   }
 });
 
-form.addEventListener('submit', async event => {
+if (form) form.addEventListener('submit', async event => {
   event.preventDefault();
   if (!authToken) {
     authWarning.textContent = 'You are not signed in through a tenant dashboard. This card will not appear in tenant RSVP reports.';
@@ -232,21 +214,21 @@ form.addEventListener('submit', async event => {
   }
 });
 
-form.addEventListener('input', event => {
+if (form) form.addEventListener('input', event => {
   sync();
   if (event.target.name === 'venue' || event.target.name === 'address') {
     clearTimeout(mapTimer);
     mapTimer = setTimeout(syncMap, 400);
   }
 });
-if (photoInput) {
+if (photoInput && form) {
   photoInput.addEventListener('change', () => { syncPhoto(); });
   photoInput.addEventListener('input', () => { syncPhoto(); });
 }
 window.addEventListener('beforeunload', () => {
   if (previewPhotoUrl) URL.revokeObjectURL(previewPhotoUrl);
 });
-form.querySelectorAll('[required]').forEach(i=>{ if(!i.dataset.wasRequired) i.dataset.wasRequired='1'; });
-try { sync(); } catch (e) { console.error('sync error', e); }
-try { syncPhoto(); } catch (e) { console.error('syncPhoto error', e); }
-try { syncMap(); } catch (e) { console.error('syncMap error', e); }
+(form ? form.querySelectorAll('[required]') : []).forEach(i=>{ if(!i.dataset.wasRequired) i.dataset.wasRequired='1'; });
+if (form && card) { try { sync(); } catch (e) { console.error('sync error', e); } }
+if (form && card) { try { syncPhoto(); } catch (e) { console.error('syncPhoto error', e); } }
+if (form && card) { try { syncMap(); } catch (e) { console.error('syncMap error', e); } }

@@ -5,467 +5,70 @@
 {% macro event_verification_qr(card_id, title) -%}
 <figure class="qr event-verification-qr">
   {% if card_id %}
-  <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP verification QR code for {{ title }}" width="128" height="128">
-  <figcaption>Scan to check an RSVP</figcaption>
+  <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP verification QR code for {{ title }}" width="120" height="120">
+  <figcaption>Scan to verify RSVP</figcaption>
   {% else %}
   <div class="event-qr-placeholder" aria-hidden="true">RSVP QR</div>
-  <figcaption>Save the invitation to create its verification QR</figcaption>
+  <figcaption>QR appears after save</figcaption>
   {% endif %}
 </figure>
 {%- endmacro %}
 {% set map_query = [c.venue, c.address]|select|join(', ') %}
-<article class="card theme-{{ c.theme }}" id="card">
-  <div class="frame">
-    <div class="sendoff-layout" {% if c.theme != 'sendoff' %}hidden{% endif %}>
-      <div class="sendoff-card" id="invitationCard">
+{% set bg = url_for('style_image', filename=c.bg_image) if c.bg_image else '' %}
+<article class="card bg-style-card theme-{{ c.theme }}{% if c.bg_image %} has-custom-bg{% endif %}" id="card"{% if c.bg_image %} style="--card-bg-image: url('{{ bg }}');"{% endif %}>
+  <div class="bg-style-overlay">
+    <figure class="bg-style-photo-side" data-couple-photo {% if not c.image %}hidden{% endif %}>
+      {% if c.image %}
+      <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event photo">
+      {% else %}
+      <img data-couple-image alt="Event photo">
+      {% endif %}
+    </figure>
 
-        <div class="header">
-          <div class="mwaliko" data-f="headline">{{ c.headline or 'Mwaliko wa' }}</div>
-          <div class="sendoff" aria-hidden="true">Send Off</div>
+    <div class="bg-style-inner">
+      <header class="bg-style-header">
+        <p class="bg-style-kicker" data-f="headline">{{ c.headline or 'You are invited' }}</p>
+        <h1 class="bg-style-title" data-f="title">{{ c.title or 'Your event title' }}</h1>
+        <p class="bg-style-host" data-row {% if not c.host %}hidden{% endif %}><span data-f="host">{{ c.host }}</span></p>
+      </header>
+
+      <p class="bg-style-message" data-f="message" data-row {% if not c.message %}hidden{% endif %}>{{ c.message }}</p>
+
+      <div class="bg-style-details">
+        <p class="bg-style-detail" data-row {% if not c.date %}hidden{% endif %}><span class="bg-style-label">Date:</span> <strong data-f="date">{{ c.date|pretty_date if c.date else '' }}</strong></p>
+        <p class="bg-style-detail" data-row {% if not c.venue %}hidden{% endif %}><span class="bg-style-label">Venue:</span> <strong data-f="venue">{{ c.venue }}</strong></p>
+        <p class="bg-style-detail" data-row {% if not c.time %}hidden{% endif %}><span class="bg-style-label">Time:</span> <strong data-f="time">{{ c.time }}</strong></p>
+        <p class="bg-style-detail" data-row {% if not c.address %}hidden{% endif %}><span class="bg-style-label">Location:</span> <strong data-f="address">{{ c.address }}</strong></p>
+      </div>
+
+      <div class="bg-style-bottom">
+        <div class="bg-style-qr">
+          {{ event_verification_qr(card_id, c.title) }}
         </div>
-
-        <div class="body">
-          <div class="photo-side">
-            <figure class="couple-photo" data-couple-photo {% if not c.image %}hidden{% endif %}>
-              {% if c.image %}
-              <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait">
-              {% else %}
-              <img data-couple-image alt="Event portrait">
-              {% endif %}
-            </figure>
-            {% if not c.image %}<div class="photo-placeholder" data-photo-placeholder>Pakia picha<br>ionekane hapa</div>{% endif %}
-          </div>
-
-          <div class="text-side">
-            <div class="invite-text" data-row {% if not c.message %}hidden{% endif %}><span data-f="message">{{ c.message or '' }}</span></div>
-
-            <div class="name-invite" data-row {% if not c.host %}hidden{% endif %}><span data-f="host">{{ c.host or 'Henry joseph shaulua' }}</span></div>
-            <div class="for-text">kwenye sendoff ya binti yetu<br>mpendwa</div>
-
-            <div class="daughter-name" data-f="title">{{ c.title or 'PAULINE DAUDI\nSHALUA (KOTINDI)' }}</div>
-
-            <div class="details">
-              <div data-row {% if not c.date %}hidden{% endif %}><span>Tarehe:</span> <span data-f="date">{{ c.date|pretty_date if c.date else '' }}</span></div>
-              <div data-row {% if not c.venue %}hidden{% endif %}><span>Ukumbi:</span> <span data-f="venue">{{ c.venue or '' }}</span></div>
-              <div data-row {% if not c.time %}hidden{% endif %}><span>Muda:</span> <span data-f="time">{{ c.time or '' }}</span></div>
-              <div data-row {% if not c.address %}hidden{% endif %}><span>Mahali:</span> <span data-f="address">{{ c.address or '' }}</span></div>
-            </div>
-
-            <div class="contact-area">
-              <div class="qr-box">
-                {% if card_id %}
-                <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP verification QR code for {{ c.title }}" width="140" height="140">
-                {% else %}
-                <div class="qr-placeholder" aria-hidden="true">QR</div>
-                {% endif %}
-              </div>
-              <div class="phones">
-                <strong>Mawasiliano;</strong><br>
-                <span data-f="rsvp">{{ c.rsvp or '0784713065\n0785465044\n0696563696' }}</span>
-              </div>
-            </div>
-
-            <div class="palette">
-              <div class="palette-title">DOUBLE</div>
-              <div class="swatches">
-                <div class="swatch-item"><div class="swatch" id="swatch1" style="background:#4a7c3f"></div><div class="swatch-name">Olive Green</div></div>
-                <div class="swatch-item"><div class="swatch" id="swatch2" style="background:#b08bc7"></div><div class="swatch-name">Lavender</div></div>
-                <div class="swatch-item"><div class="swatch" id="swatch3" style="background:#ffffff; border:1px solid #ccc"></div><div class="swatch-name">White</div></div>
-                <div class="swatch-item"><div class="swatch" id="swatch4" style="background:#1a1a1a"></div><div class="swatch-name">Black</div></div>
-                <div class="swatch-item"><div class="swatch" id="swatch5" style="background:#8b5e3c"></div><div class="swatch-name">Mocha Brown</div></div>
-                <div class="swatch-item"><div class="swatch" id="swatch6" style="background:#e8d5b7"></div><div class="swatch-name">Beige</div></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <section class="event-countdown sendoff-countdown" data-event-countdown data-language="en"
-          data-date="{{ c.date }}" data-time="{{ c.time }}" data-timezone="Africa/Dar_es_Salaam"
-          {% if not c.date %}hidden{% endif %} aria-label="Countdown to the event">
-          <p class="countdown-title">Countdown to the event</p>
-          <div class="countdown-units">
-            <div><strong data-count-days>00</strong><span>Days</span></div>
-            <div><strong data-count-hours>00</strong><span>Hours</span></div>
-            <div><strong data-count-minutes>00</strong><span>Minutes</span></div>
-            <div><strong data-count-seconds>00</strong><span>Seconds</span></div>
-          </div>
-          <p class="countdown-message" data-countdown-message></p>
-        </section>
-
-        <section class="map-location sendoff-map" data-map-location {% if not map_query %}hidden{% endif %}>
-          <p class="sendoff-map-title">Ramani / Mahali</p>
+        <section class="map-location bg-style-map" data-map-location {% if not map_query %}hidden{% endif %} aria-label="Location map">
+          <p class="bg-style-label">Map</p>
           <iframe data-map-frame
             title="Map to {{ c.venue or c.address }}"
             loading="lazy"
             referrerpolicy="no-referrer-when-downgrade"
             {% if map_query %}src="https://maps.google.com/maps?q={{ map_query|urlencode }}&amp;output=embed"{% endif %}></iframe>
-          <a data-map-link
+          <a data-map-link class="bg-style-map-link"
             {% if map_query %}href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query|urlencode }}"{% else %}hidden{% endif %}
             target="_blank" rel="noopener">Open map</a>
         </section>
-
-        <div class="footer">
-          <div class="karibuni">Karibuni sana</div>
-        </div>
       </div>
-    </div>
-    <div class="standard-layout" {% if c.theme in ['sendoff','poster','elegant','floral','sendoff2','sendoff3','sendoff-4'] %}hidden{% endif %}>
-    <figure class="couple-photo" data-couple-photo {% if not c.image %}hidden{% endif %}>
-      {% if c.image %}
-      <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait">
-      {% else %}
-      <img data-couple-image alt="Event portrait">
-      {% endif %}
-    </figure>
-    <div class="standard-copy">
-    <p class="headline" data-f="headline">{{ 'You are invited to' if c.headline == 'Umekaribishwa' else c.headline }}</p>
-    <h2 class="title" data-f="title">{{ c.title or 'Your event title' }}</h2>
-    <p class="host" data-row {% if not c.host %}hidden{% endif %}><span data-f="host">{{ c.host }}</span></p>
-    <p class="msg" data-f="message">{{ c.message }}</p>
 
-    <dl class="when">
-      {{ row('Date', 'date', c.date, 'date') }}
-      {{ row('Time', 'time', c.time) }}
-      {{ row('Dress code', 'dress', c.dress) }}
-      {{ row('RSVP', 'rsvp', c.rsvp) }}
-    </dl>
-
-    <section class="event-countdown" data-event-countdown
-      data-date="{{ c.date }}" data-time="{{ c.time }}" data-timezone="Africa/Dar_es_Salaam"
-      {% if not c.date %}hidden{% endif %} aria-label="Countdown to the event" data-language="en">
-      <p class="countdown-title">Counting down to the celebration</p>
-      <div class="countdown-units">
-        <div><strong data-count-days>00</strong><span>Days</span></div>
-        <div><strong data-count-hours>00</strong><span>Hours</span></div>
-        <div><strong data-count-minutes>00</strong><span>Minutes</span></div>
-        <div><strong data-count-seconds>00</strong><span>Seconds</span></div>
-      </div>
-      <p class="countdown-message" data-countdown-message></p>
-    </section>
-
-    <section class="map-location" data-map-location {% if not map_query %}hidden{% endif %}
-      aria-labelledby="location-title">
-      <h3 id="location-title">Location</h3>
-      <p class="location-venue" data-row {% if not c.venue %}hidden{% endif %}>
-        <strong data-f="venue">{{ c.venue }}</strong>
-      </p>
-      <p class="location-address" data-row {% if not c.address %}hidden{% endif %}>
-        <span data-f="address">{{ c.address }}</span>
-      </p>
-      <iframe data-map-frame
-        title="Map to {{ c.venue or c.address }}"
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-        {% if map_query %}src="https://maps.google.com/maps?q={{ map_query|urlencode }}&amp;output=embed"{% endif %}></iframe>
-      <a data-map-link
-        {% if map_query %}href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query|urlencode }}"{% else %}hidden{% endif %}
-        target="_blank" rel="noopener">Open in Google Maps</a>
-    </section>
-
-    <section class="give" {% if c.kind != 'contribution' %}hidden{% endif %}>
-      <h3>How to contribute</h3>
-      <dl>
-        {{ row('Target', 'goal', c.goal) }}
-        {{ row('Pay with', 'method', c.method) }}
-        {{ row('Number', 'pay_number', c.pay_number) }}
-        {{ row('Account name', 'pay_name', c.pay_name) }}
-        {{ row('Reference', 'pay_ref', c.pay_ref) }}
-        {{ row('Pay by', 'deadline', c.deadline, 'date') }}
-      </dl>
-    </section>
-
-    {{ event_verification_qr(card_id, c.title) }}
-
-    </div>
-    <div class="poster-layout" {% if c.theme != 'poster' %}hidden{% endif %}>
-      <div class="poster-wrapper">
-        <div class="top-banner" data-f="headline">{{ c.headline or 'Save the Date' }}</div>
-        <div class="floral-decor floral-top-left" aria-hidden="true"></div>
-        <div class="floral-decor floral-bottom-left" aria-hidden="true"></div>
-        <div class="invitation-card">
-          <div class="card-header">
-            <div class="save-the-date">
-              <span class="script-word" data-f="headline">{{ c.headline or 'Save' }}</span>
-              <span class="the-pill">THE</span>
-              <span class="script-word" data-f="headline">{{ c.headline or 'Date' }}</span>
-            </div>
-            <div class="header-center">
-              <div class="join-text">{{ c.headline or 'Join us celebrate our wedding' }}</div>
-              <div class="couple-names" data-f="title">{{ c.title or 'Peter<br>&amp; Susan' }}</div>
-            </div>
-            <div class="event-meta">
-              {% if c.date %}<strong data-f="date">{{ c.date }}</strong>{% endif %}
-              {% if c.venue %}<span data-f="venue">{{ c.venue }}</span>{% endif %}
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="couple-photo-box" {% if not c.image %}hidden{% endif %}>
-              {% if c.image %}
-              <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait">
-              {% endif %}
-            </div>
-            <div class="quote-box">
-              <span data-f="message">{{ c.message }}</span>
-              {% if c.host %}<span class="author">- {{ c.host }}</span>{% endif %}
-            </div>
-          </div>
-        </div>
-        <div class="bottom-bar">
-          <div class="social-icons">
-            <div class="social-circle">W</div>
-            <div class="social-circle">IG</div>
-            <div class="social-circle">f</div>
-          </div>
-          <div class="contact-strip">
-            {% if c.rsvp %}<span data-f="rsvp">{{ c.rsvp }}</span>{% endif %}
-            <span class="divider">|</span>
-            <span data-f="address">{{ c.address or '' }}</span>
-        </div>
-      </div>
-    </div>
-    <div class="elegant-layout" {% if c.theme != 'elegant' %}hidden{% endif %}>
-      <div class="brand">
-        <div class="brand-logo">✦</div>
-        <div class="brand-text">
-          <h3 data-f="headline">FIVE BLESSINGS MEDIA</h3>
-          <p>TURNING YOUR SATISFACTION INTO REALITY · 2026 DESIGNS</p>
-        </div>
-      </div>
-      <div class="stage">
-        <div class="back one" aria-hidden="true"></div>
-        <div class="back two" aria-hidden="true"></div>
-        <div class="back three" aria-hidden="true"></div>
-        <article class="card">
-          <span class="decor top">❧</span>
-          <div class="photo" {% if not c.image %}hidden{% endif %}>
-            {% if c.image %}
-            <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Couple portrait">
-            {% endif %}
-          </div>
-          <div class="content">
-            <p class="subtitle">{{ c.headline or 'Together with their families' }}</p>
-            <h1 class="wedding">Wedding</h1>
-            <p class="invitation">Invitation</p>
-            <div class="family">
-              <p>The family of</p>
-              <h3>{{ c.host or 'Mr. & Mrs. Family' }}</h3>
-              <p>{{ c.venue or 'Venue' }}</p>
-            </div>
-            {% if c.address %}
-            <div class="family">
-              <p>The family of</p>
-              <h3>{{ c.host or 'Mr. & Mrs. Family' }}</h3>
-              <p>{{ c.address }}</p>
-            </div>
-            {% endif %}
-            <p class="cordially">Cordially invite you to witness</p>
-            <p class="ceremony">The Wedding Ceremony of Their Children</p>
-            <h2 class="couple-names" data-f="title">{{ c.title or 'Laurent & Shanteel' }}</h2>
-            <div class="date">
-              <span>Saturday</span>
-              <strong data-f="date">{{ c.date or '09' }}</strong>
-              <span>August</span>
-              <strong>2026</strong>
-            </div>
-            <div class="program">
-              <h3>Wedding Reception</h3>
-              <div class="program-details">
-                <div>
-                  <strong>Church</strong>
-                  <span>{{ c.venue or 'St. Pius Catholic Church' }}</span>
-                  <span>{{ c.address or 'St. Kizito Village' }}</span>
-                  <span>{{ c.time or '9:00 AM' }}</span>
-                </div>
-                <div>
-                  <strong>Reception</strong>
-                  <span>Garden Venue</span>
-                  <span>12:00 PM</span>
-                  <span>Onwards</span>
-                </div>
-              </div>
-            </div>
-            <p class="footer">God blessings of prayers and wishes</p>
-            <div class="rsvp">
-              <strong>RSVP</strong>
-              {% if c.rsvp %}<span data-f="rsvp">{{ c.rsvp }}</span>{% endif %}
-              <span>+255 000 000 000</span>
-            </div>
-          </div>
-          <span class="decor bottom">❧</span>
-        </article>
-      </div>
-    </div>
-    {{ event_verification_qr(card_id, c.title) }}
-    </div>
-    <div class="floral-layout" {% if c.theme != 'floral' %}hidden{% endif %}>
-      <div class="floral-card">
-        <div class="floral-border">
-          <div class="floral-corner top-left">❀</div>
-          <div class="floral-corner top-right">❀</div>
-          <div class="floral-corner bottom-left">❀</div>
-          <div class="floral-corner bottom-right">❀</div>
-          <div class="floral-vine left" aria-hidden="true"></div>
-          <div class="floral-vine right" aria-hidden="true"></div>
-          <div class="photo-frame">
-            <div class="couple-photo" {% if not c.image %}hidden{% endif %}>
-              {% if c.image %}
-              <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait">
-              {% endif %}
-            </div>
-          </div>
-          <div class="rsvp-placeholder">
-            <div class="qr-box">
-              <div class="qr-placeholder">RSVP QR</div>
-              <p class="qr-hint">Save the invitation to create its verification QR</p>
-            </div>
-          </div>
-          <div class="invite-text">
-            <p class="invited">— YOU ARE INVITED TO —</p>
-            <h1 class="event-title" data-f="title">{{ c.title or 'Your event title' }}</h1>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="sendoff2-layout" {% if c.theme != 'sendoff2' %}hidden{% endif %}>
-      <article class="card" id="s2-card" aria-label="Kadi ya mwaliko">
-        <div class="grp" id="s2-g-tl"><div class="rose s2-r1"></div><div class="rose s2-r2"></div><div class="rose s2-r3"></div><div class="leaf s2-l1"></div><div class="leaf s2-l2"></div></div>
-        <div class="grp" id="s2-g-tr"><div class="rose s2-r4"></div><div class="leaf s2-l3"></div></div>
-        <div class="grp" id="s2-g-br"><div class="rose s2-r7"></div><div class="rose s2-r6"></div><div class="rose s2-r5"></div><div class="leaf s2-l4"></div><div class="leaf s2-l5"></div></div>
-        <img class="fl" id="s2-i-tl" alt="" hidden><img class="fl" id="s2-i-tr" alt="" hidden><img class="fl" id="s2-i-br" alt="" hidden>
-
-        <div class="photo" id="s2-photo">
-          {% if c.image %}
-          <img id="s2-photoImg" data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Picha ya mhusika" style="display:block">
-          {% else %}
-          <img id="s2-photoImg" data-couple-image alt="Picha ya mhusika">
-          {% endif %}
-          <div class="ph">Pakia picha<br>ionekane hapa</div>
-        </div>
-
-        <div class="txt">
-          <h1 class="title" data-f="headline">{{ c.headline or 'Mwaliko wa' }}</h1>
-          <div class="script" data-f="script">{{ c.script or c.headline2 or 'Send Off' }}</div>
-          <p class="intro" data-f="message">{{ c.message or 'Familia ya bwana na bibi Daudi\nshalua wa olasiti Arusha\ntunayo furaha kukualika' }}</p>
-          <p class="host" data-f="host">{{ c.host or 'Henry joseph shalua' }}</p>
-          <div class="rule"><i></i></div>
-          <p class="mid" data-f="mid">{{ c.mid or 'kwenye sendoff ya bint yetu\nmpendwa' }}</p>
-          <p class="name" data-f="title">{{ c.title or 'PAULINE DAUDI SHALUA(KOTINDI)' }}</p>
-          <dl class="info">
-            <dt>Tarehe:</dt><dd data-f="date">{{ c.date or 'Alhamisi, 10 desember, 2026' }}</dd>
-            <dt>Ukumbi:</dt><dd data-f="venue">{{ c.venue or 'Aim mall, majengo' }}</dd>
-            <dt>Muda:</dt><dd data-f="time">{{ c.time or 'Saa 12:00, jioni' }}</dd>
-          </dl>
-          <div class="foot">
-            <div class="qr">
-              {% if card_id %}
-              <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP QR">
-              {% else %}
-              <span id="s2-qrPh">QR</span>
-              {% endif %}
-            </div>
-            <div class="contact">
-              <h4>Mawasiliano;</h4>
-              <p data-f="rsvp">{{ c.rsvp or '0784713065\n07854653044\n0696563696' }}</p>
-            </div>
-          </div>
-          <div class="colors">
-            <b data-f="dc">{{ c.dc or 'DOUBLE' }}</b>
-            <div class="sw" id="s2-sw"></div>
-          </div>
-          <div class="welcome" data-f="end">{{ c.end or 'Karibu sana' }}</div>
-        </div>
-      </article>
-    </div>
-    <div class="sendoff3-layout" {% if c.theme != 'sendoff3' %}hidden{% endif %}>
-      <article class="card" id="s3-card" aria-label="Kadi ya mwaliko">
-        <div class="grp" id="s3-g-tl"><div class="rose s3-r1"></div><div class="rose s3-r2"></div><div class="rose s3-r3"></div><div class="leaf s3-l1"></div><div class="leaf s3-l2"></div></div>
-        <div class="grp" id="s3-g-tr"><div class="rose s3-r4"></div><div class="leaf s3-l3"></div></div>
-        <div class="grp" id="s3-g-br"><div class="rose s3-r7"></div><div class="rose s3-r6"></div><div class="rose s3-r5"></div><div class="leaf s3-l4"></div><div class="leaf s3-l5"></div></div>
-        <img class="fl" id="s3-i-tl" alt="" hidden><img class="fl" id="s3-i-tr" alt="" hidden><img class="fl" id="s3-i-br" alt="" hidden>
-
-        <div class="photo" id="s3-photo">
-          {% if c.image %}
-          <img id="s3-photoImg" data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Picha ya mhusika" style="display:block">
-          {% else %}
-          <img id="s3-photoImg" data-couple-image alt="Picha ya mhusika">
-          {% endif %}
-          <div class="ph">Pakia picha<br>ionekane hapa</div>
-        </div>
-
-        <div class="txt">
-          <h1 class="title" data-f="headline">{{ c.headline or 'Mwaliko wa' }}</h1>
-          <div class="script" data-f="script">{{ c.script or c.headline2 or 'Send Off' }}</div>
-          <p class="intro" data-f="message">{{ c.message or 'Familia ya bwana na bibi Daudi\nshalua wa olasiti Arusha\ntunayo furaha kukualika' }}</p>
-          <p class="host" data-f="host">{{ c.host or 'Henry joseph shalua' }}</p>
-          <div class="rule"><i></i></div>
-          <p class="mid" data-f="mid">{{ c.mid or 'kwenye sendoff ya bint yetu\nmpendwa' }}</p>
-          <p class="name" data-f="title">{{ c.title or 'PAULINE DAUDI SHALUA(KOTINDI)' }}</p>
-          <dl class="info">
-            <dt>Tarehe:</dt><dd data-f="date">{{ c.date or 'Alhamisi, 10 desember, 2026' }}</dd>
-            <dt>Ukumbi:</dt><dd data-f="venue">{{ c.venue or 'Aim mall, majengo' }}</dd>
-            <dt>Muda:</dt><dd data-f="time">{{ c.time or 'Saa 12:00, jioni' }}</dd>
-          </dl>
-          <div class="foot">
-            <div class="qr">
-              {% if card_id %}
-              <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP QR">
-              {% else %}
-              <span id="s3-qrPh">QR</span>
-              {% endif %}
-            </div>
-            <div class="contact">
-              <h4>Mawasiliano;</h4>
-              <p data-f="rsvp">{{ c.rsvp or '0784713065\n07854653044\n0696563696' }}</p>
-            </div>
-          </div>
-          <div class="colors">
-            <b data-f="dc">{{ c.dc or 'DOUBLE' }}</b>
-            <div class="sw" id="s3-sw"></div>
-          </div>
-          <div class="welcome" data-f="end">{{ c.end or 'Karibu sana' }}</div>
-        </div>
-      </article>
-    </div>
-    <div class="sendoff4-layout" {% if c.theme != 'sendoff-4' %}hidden{% endif %}>
-      <div class="sendoff4-card" id="s4-card">
-        <div class="sendoff4-photo-side-full">
-          <figure class="sendoff4-photo-figure" data-couple-photo {% if not c.image %}hidden{% endif %}>
-            {% if c.image %}
-            <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Event portrait" class="sendoff4-photo-full">
-            {% else %}
-            <img data-couple-image alt="Event portrait" class="sendoff4-photo-full">
-            {% endif %}
-          </figure>
-          <div class="sendoff4-photo-placeholder-full" data-photo-placeholder {% if c.image %}hidden{% endif %}>Pakia picha</div>
-        </div>
-
-        <div class="sendoff4-overlay">
-          <div class="sendoff4-qr">
-            {% if card_id %}
-            <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP QR" width="72" height="72">
-            {% else %}
-            <div class="sendoff4-qr-placeholder">QR</div>
-            {% endif %}
-          </div>
-
-          {% if feedback_sent %}
-          <div class="sendoff4-confirm" role="status">
-            {% if feedback_response == 'attending' %}Uthibitisho umepokelewa. Karibu!{% elif feedback_response == 'declined' %}Asante kwa kutujulisha.{% else %}Asante, jibu limepokelewa.{% endif %}
-          </div>
-          {% if feedback_response == 'attending' and verification_token %}
-          <img class="sendoff4-verify-qr" src="{{ url_for('rsvp_verification_qr', card_id=card_id, token=verification_token) }}" alt="QR ya uthibitisho" width="72" height="72">
-          {% endif %}
-          {% elif card_id %}
-          <form class="sendoff4-rsvp" method="post" action="{{ url_for('submit_feedback', card_id=card_id) }}">
-            <div class="sendoff4-rsvp-actions">
-              <button type="submit" name="response" value="attending" class="sendoff4-btn attending">Nitakuja</button>
-              <button type="submit" name="response" value="declined" class="sendoff4-btn declined">Sihudhurii</button>
-            </div>
-          </form>
-          {% endif %}
-        </div>
-      </div>
-    </div>
+      <section class="give bg-style-give" {% if c.kind != 'contribution' %}hidden{% endif %}>
+        <h3>Contribution</h3>
+        <dl class="bg-style-give-grid">
+          {{ row('Target', 'goal', c.goal) }}
+          {{ row('Pay with', 'method', c.method) }}
+          {{ row('Number', 'pay_number', c.pay_number) }}
+          {{ row('Account name', 'pay_name', c.pay_name) }}
+          {{ row('Reference', 'pay_ref', c.pay_ref) }}
+          {{ row('Pay by', 'deadline', c.deadline, 'date') }}
+        </dl>
+      </section>
     </div>
   </div>
 </article>

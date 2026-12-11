@@ -21,6 +21,24 @@
     <fieldset><legend>Look</legend>
       <div class="seg">{% for k, label in themes.items() %}
         <label><input type="radio" name="theme" value="{{ k }}" {{ 'checked' if c.theme == k }}><span>{{ label }}</span></label>{% endfor %}</div>
+      <div class="bg-picker" data-field="bg_image">
+        <p class="bg-picker-label">Card background image (optional)</p>
+        <div class="bg-picker-grid">
+          <label class="bg-choice">
+            <input type="radio" name="bg_image" value="" {{ 'checked' if not c.bg_image }}>
+            <span class="bg-choice-thumb bg-choice-none">None</span>
+          </label>
+          {% for img in style_images %}
+          <label class="bg-choice">
+            <input type="radio" name="bg_image" value="{{ img }}" {{ 'checked' if c.bg_image == img }}>
+            <span class="bg-choice-thumb">
+              <img src="{{ url_for('style_image', filename=img) }}" alt="Background {{ loop.index }}" loading="lazy">
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+        <small>Choose a background from styles. It will be applied behind the card design.</small>
+      </div>
     </fieldset>
 
     <fieldset id="event-fields"><legend>Event</legend>

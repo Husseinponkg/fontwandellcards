@@ -29,6 +29,7 @@ load_dotenv(os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env"))
 BASE_DIR = os.path.dirname(__file__)
 TEMPLATE_DIR = os.path.join(BASE_DIR, "invite_cards", "templates")
 STATIC_DIR = os.path.join(BASE_DIR, "invite_cards", "static")
+STYLES_DIR = os.path.join(BASE_DIR, "invite_cards", "styles")
 UPLOAD_DIR = os.path.join(os.path.dirname(BASE_DIR), "uploads", "card-images")
 router = APIRouter()
 templates = Jinja2Templates(directory=TEMPLATE_DIR)
@@ -79,7 +80,7 @@ LIMITS = dict(headline=60, title=120, host=80, message=500, date=10, time=30, ve
 DEFAULTS = dict(kind="invitation", theme="blue", headline="You are invited to",
                 title="", host="", message="", date="", time="", venue="", address="",
                 dress="", rsvp="", goal="", method="", pay_number="", pay_name="",
-                pay_ref="", deadline="", image="")
+                pay_ref="", deadline="", image="", bg_image="")
 FINAL = {"DELIVERED", "READ", "UNDELIVERABLE", "EXPIRED", "REJECTED", "FAILED"}
 
 
@@ -283,21 +284,54 @@ async def save_couple_image(upload):
         with Image.open(io.BytesIO(raw)) as source:
             image = ImageOps.exif_transpose(source)
             image.thumbnail((1600, 1600))
-            if "A" in image.getbands() or "transparency" in image.info:
-                rgba = image.convert("RGBA")
-                normalized = Image.new("RGB", rgba.size, "white")
-                normalized.paste(rgba, mask=rgba.getchannel("A"))
-                image = normalized
-            else:
-                image = image.convert("RGB")
+
+            cutout = None
+            try:
+                from rembg import remove as rembg_remove  # optional dependency
+            except Exception:
+                rembg_remove = None
+            if rembg_remove is not None:
+                try:
+                    cutout = rembg_remove(image)
+                    if not isinstance(cutout, Image.Image):
+                        cutout = Image.open(io.BytesIO(cutout))
+                    cutout = cutout.convert("RGBA")
+                    alpha = cutout.getchannel("A")
+                    bbox = alpha.getbbox()
+                    if bbox:
+                        # keep a small margin so edges are not clipped
+                        pad = 12
+                        cutout = cutout.crop((
+                            max(0, bbox[0] - pad),
+                            max(0, bbox[1] - pad),
+                            min(cutout.width, bbox[2] + pad),
+                            min(cutout.height, bbox[3] + pad),
+                        ))
+                    else:
+                        cutout = None
+                except Exception:
+                    cutout = None
 
             output = io.BytesIO()
-            image.save(output, format="JPEG", quality=88, optimize=True)
+            if cutout is not None:
+                cutout.save(output, format="PNG", optimize=True)
+                ext = "png"
+            else:
+                # fallback: keep original image when bg-removal is unavailable
+                if "A" in image.getbands() or "transparency" in image.info:
+                    rgba = image.convert("RGBA")
+                    normalized = Image.new("RGB", rgba.size, "white")
+                    normalized.paste(rgba, mask=rgba.getchannel("A"))
+                    image = normalized
+                else:
+                    image = image.convert("RGB")
+                image.save(output, format="JPEG", quality=88, optimize=True)
+                ext = "jpg"
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise ValueError("Upload a valid JPEG, PNG, or WebP couple photo.") from exc
 
     os.makedirs(UPLOAD_DIR, exist_ok=True)
-    filename = f"{secrets.token_hex(16)}.jpg"
+    filename = f"{secrets.token_hex(16)}.{ext}"
     with open(os.path.join(UPLOAD_DIR, filename), "xb") as image_file:
         image_file.write(output.getvalue())
     return filename
@@ -785,12 +819,36 @@ def manage_page(request, card_id, key, c, result=None, error=None, form=None, co
 
 
 # ---------------------------------------------------------------------- routes
+def list_style_images():
+    if not os.path.isdir(STYLES_DIR):
+        return []
+    files = []
+    for name in os.listdir(STYLES_DIR):
+        if re.fullmatch(r"[A-Za-z0-9._-]+\.(?:jpe?g|png|webp)", name, re.IGNORECASE):
+            files.append(name)
+    def key(name):
+        m = re.match(r"(\d+)", name)
+        return (int(m.group(1)) if m else 9999, name.lower())
+    return sorted(files, key=key)
+
+
+@router.get("/styles/{filename}", name="style_image")
+async def style_image(filename: str):
+    if not re.fullmatch(r"[A-Za-z0-9._-]+\.(?:jpe?g|png|webp)", filename, re.IGNORECASE):
+        raise HTTPException(status_code=404, detail="Style not found")
+    image_path = os.path.join(STYLES_DIR, filename)
+    if not os.path.isfile(image_path):
+        raise HTTPException(status_code=404, detail="Style not found")
+    media = "image/png" if filename.lower().endswith(".png") else "image/webp" if filename.lower().endswith(".webp") else "image/jpeg"
+    return FileResponse(image_path, media_type=media, headers={"Cache-Control": "public, max-age=86400"})
+
+
 @router.get("/")
 async def index(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="index.html",
-        context={"c": DEFAULTS, "themes": THEMES, "kinds": KINDS, "error": None},
+        context={"c": DEFAULTS, "themes": THEMES, "kinds": KINDS, "style_images": list_style_images(), "error": None},
     )
 
 
@@ -806,6 +864,9 @@ async def create(request: Request, user: dict | None = Depends(optional_tenant_u
     c = {k: str(form.get(k, "")).strip()[:n] for k, n in LIMITS.items()}
     c["kind"] = form.get("kind") if form.get("kind") in KINDS else "invitation"
     c["theme"] = form.get("theme") if form.get("theme") in THEMES else "wine"
+    bg_image = str(form.get("bg_image", "")).strip()
+    allowed_bg = set(list_style_images())
+    c["bg_image"] = bg_image if bg_image in allowed_bg else ""
     error = None
     if c["theme"] == "sendoff-4":
         c["kind"] = "invitation"
@@ -830,7 +891,7 @@ async def create(request: Request, user: dict | None = Depends(optional_tenant_u
             request=request,
             name="index.html",
             context={
-                "c": {**DEFAULTS, **c}, "themes": THEMES, "kinds": KINDS,
+                "c": {**DEFAULTS, **c}, "themes": THEMES, "kinds": KINDS, "style_images": list_style_images(),
                 "error": error,
             },
             status_code=400,
@@ -842,7 +903,7 @@ async def create(request: Request, user: dict | None = Depends(optional_tenant_u
             request=request,
             name="index.html",
             context={
-                "c": {**DEFAULTS, **c}, "themes": THEMES, "kinds": KINDS,
+                "c": {**DEFAULTS, **c}, "themes": THEMES, "kinds": KINDS, "style_images": list_style_images(),
                 "error": str(exc),
             },
             status_code=400,
@@ -862,14 +923,15 @@ async def create(request: Request, user: dict | None = Depends(optional_tenant_u
 
 @router.get("/uploads/{filename}", name="couple_image")
 async def couple_image(filename: str):
-    if not re.fullmatch(r"[a-f0-9]{32}\.jpg", filename):
+    if not re.fullmatch(r"[a-f0-9]{32}\.(?:jpg|png)", filename):
         raise HTTPException(status_code=404, detail="Image not found")
     image_path = os.path.join(UPLOAD_DIR, filename)
     if not os.path.isfile(image_path):
         raise HTTPException(status_code=404, detail="Image not found")
+    media = "image/png" if filename.lower().endswith(".png") else "image/jpeg"
     return FileResponse(
         image_path,
-        media_type="image/jpeg",
+        media_type=media,
         headers={"Cache-Control": "public, max-age=31536000, immutable"},
     )
 
