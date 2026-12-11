@@ -153,11 +153,11 @@
             {{ event_verification_qr(card_id, c.title or 'Invitation') }}
 
 
-            {% if map_query %}
             <section
                 class="map-location bg-style-map"
                 data-map-location
                 aria-label="Event location map"
+                {% if not map_query %}hidden{% endif %}
             >
 
                 <p class="bg-style-label">Find the venue</p>
@@ -165,7 +165,7 @@
                 <iframe
                     data-map-frame
                     title="Map to {{ c.venue or c.address }}"
-                    src="https://maps.google.com/maps?q={{ map_query|urlencode }}&amp;output=embed"
+                    {% if map_query %}src="https://maps.google.com/maps?q={{ map_query|urlencode }}&amp;output=embed"{% endif %}
                     loading="lazy"
                     referrerpolicy="no-referrer-when-downgrade"
                 ></iframe>
@@ -173,7 +173,7 @@
                 <a
                     data-map-link
                     class="bg-style-map-link"
-                    href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query|urlencode }}"
+                    {% if map_query %}href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query|urlencode }}"{% else %}hidden{% endif %}
                     target="_blank"
                     rel="noopener noreferrer"
                 >
@@ -181,69 +181,25 @@
                 </a>
 
             </section>
-            {% endif %}
 
         </div>
 
 
         <!-- CONTRIBUTION INFORMATION -->
-        {% if c.kind == 'contribution' %}
-
-        <section class="give bg-style-give">
+        <section class="give bg-style-give" {% if c.kind != 'contribution' %}hidden{% endif %}>
 
             <h3>Contribution</h3>
 
             <dl class="bg-style-give-grid">
-
-                {% if c.goal %}
-                <div data-row>
-                    <dt>Target</dt>
-                    <dd data-f="goal">{{ c.goal }}</dd>
-                </div>
-                {% endif %}
-
-                {% if c.method %}
-                <div data-row>
-                    <dt>Pay with</dt>
-                    <dd data-f="method">{{ c.method }}</dd>
-                </div>
-                {% endif %}
-
-                {% if c.pay_number %}
-                <div data-row>
-                    <dt>Number</dt>
-                    <dd data-f="pay_number">{{ c.pay_number }}</dd>
-                </div>
-                {% endif %}
-
-                {% if c.pay_name %}
-                <div data-row>
-                    <dt>Account name</dt>
-                    <dd data-f="pay_name">{{ c.pay_name }}</dd>
-                </div>
-                {% endif %}
-
-                {% if c.pay_ref %}
-                <div data-row>
-                    <dt>Reference</dt>
-                    <dd data-f="pay_ref">{{ c.pay_ref }}</dd>
-                </div>
-                {% endif %}
-
-                {% if c.deadline %}
-                <div data-row>
-                    <dt>Pay by</dt>
-                    <dd data-f="deadline">
-                        {{ c.deadline|pretty_date }}
-                    </dd>
-                </div>
-                {% endif %}
-
+                <div data-row {% if not c.goal %}hidden{% endif %}><dt>Target</dt><dd data-f="goal">{{ c.goal }}</dd></div>
+                <div data-row {% if not c.method %}hidden{% endif %}><dt>Pay with</dt><dd data-f="method">{{ c.method }}</dd></div>
+                <div data-row {% if not c.pay_number %}hidden{% endif %}><dt>Number</dt><dd data-f="pay_number">{{ c.pay_number }}</dd></div>
+                <div data-row {% if not c.pay_name %}hidden{% endif %}><dt>Account name</dt><dd data-f="pay_name">{{ c.pay_name }}</dd></div>
+                <div data-row {% if not c.pay_ref %}hidden{% endif %}><dt>Reference</dt><dd data-f="pay_ref">{{ c.pay_ref }}</dd></div>
+                <div data-row {% if not c.deadline %}hidden{% endif %}><dt>Pay by</dt><dd data-f="deadline">{{ c.deadline|pretty_date if c.deadline else '' }}</dd></div>
             </dl>
 
         </section>
-
-        {% endif %}
 
 
         <!-- FOOTER -->
