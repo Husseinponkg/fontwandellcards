@@ -12,6 +12,8 @@ const photoPlaceholders = card ? card.querySelectorAll('[data-photo-placeholder]
 let previewPhotoUrl;
 let mapTimer;
 let authToken = sessionStorage.getItem('fontsmartcards_token') || '';
+const urlParams = new URLSearchParams(window.location.search);
+if (!authToken) authToken = urlParams.get('token') || '';
 
 const fmt = v => {
   if (!v) return '';
@@ -162,7 +164,7 @@ function syncMap() {
 }
 
 window.addEventListener('message', event => {
-  if (event.source !== window.parent || event.origin !== window.location.origin) return;
+  if (event.source !== window.parent) return;
   if (event.data?.type === 'fontsmartcards:auth' && typeof event.data.token === 'string') {
     authToken = event.data.token;
     authWarning.hidden = true;
