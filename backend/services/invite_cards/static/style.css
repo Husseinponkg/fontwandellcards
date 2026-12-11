@@ -108,7 +108,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 }
 .bg-style-card.invitation{
   --green:#06452c; --deep-green:#032f20; --gold:#c49a3a; --cream:#fffaf0; --ink:#171b18;
-  position:relative;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(220px,.55fr);min-height:720px;width:min(100%,760px);max-width:760px;
+  position:relative;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);min-height:700px;width:min(100%,760px);max-width:760px;
   margin:0 auto;overflow:hidden;border:1px solid var(--gold);border-radius:22px;padding:0;
   background:radial-gradient(ellipse at 8% 10%,rgba(202,222,202,.38),transparent 30%),linear-gradient(135deg,#fffdf7,#f7f1e4);
   box-shadow:0 24px 70px rgba(0,0,0,.35);color:var(--ink);font-family:"DM Sans",Arial,sans-serif;
@@ -117,21 +117,21 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
   background-image:linear-gradient(180deg,rgba(255,251,244,.40),rgba(247,241,228,.34)),var(--card-bg-image) !important;
   background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;
 }
-.bg-style-card .details{position:relative;z-index:2;padding:34px 18px 24px 28px;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;word-break:break-word;background:linear-gradient(180deg,rgba(255,251,244,.18),rgba(255,251,244,.08))}
+.bg-style-card .details{position:relative;z-index:2;padding:28px 14px 22px 24px;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;word-break:break-word;background:linear-gradient(180deg,rgba(255,251,244,.18),rgba(255,251,244,.08))}
 .bg-style-card .intro{text-align:left}
-.bg-style-card .script,.bg-style-card .bg-style-kicker{margin:0;color:var(--green);font-family:"Great Vibes",cursive;font-size:clamp(1.8rem,3.8vw,2.6rem);line-height:1.05;letter-spacing:0;text-transform:none}
-.bg-style-card .to-line{display:flex;align-items:center;gap:10px;width:76%;margin:6px 0 10px;color:var(--gold)}
+.bg-style-card .script,.bg-style-card .bg-style-kicker{margin:0;color:var(--green);font-family:"Great Vibes",cursive;font-size:clamp(1.5rem,3.2vw,2.2rem);line-height:1.05;letter-spacing:0;text-transform:none}
+.bg-style-card .to-line{display:flex;align-items:center;gap:10px;width:76%;margin:4px 0 8px;color:var(--gold)}
 .bg-style-card .to-line span,.bg-style-card .ornament span{height:1px;flex:1;background:linear-gradient(90deg,transparent,var(--gold))}
 .bg-style-card .to-line em{font-family:"Great Vibes",cursive;font-size:1.7rem;font-style:normal}
-.bg-style-card h1,.bg-style-card .bg-style-title{margin:0;color:var(--green);font-family:"Playfair Display",Georgia,serif;font-size:clamp(2.2rem,4.8vw,3.6rem);font-weight:800;line-height:.95;letter-spacing:-1px;overflow-wrap:anywhere;word-break:break-word}
-.bg-style-card .subtitle,.bg-style-card .bg-style-host{margin:10px 0 8px;font-family:"Playfair Display",Georgia,serif;font-size:1.2rem;font-style:italic;color:var(--ink);overflow-wrap:anywhere}
-.bg-style-card .ornament{display:flex;align-items:center;gap:8px;width:86%;margin:10px 0 16px;color:var(--gold);font-size:1.5rem}
-.bg-style-card .bg-style-message{margin:0 0 14px;font-size:.92rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:#2b2f2c}
+.bg-style-card h1,.bg-style-card .bg-style-title{margin:0;color:var(--green);font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;line-height:.98;letter-spacing:-.5px;overflow-wrap:anywhere;word-break:break-word}
+.bg-style-card .subtitle,.bg-style-card .bg-style-host{margin:8px 0 6px;font-family:"Playfair Display",Georgia,serif;font-size:1rem;font-style:italic;color:var(--ink);overflow-wrap:anywhere}
+.bg-style-card .ornament{display:flex;align-items:center;gap:8px;width:86%;margin:8px 0 12px;color:var(--gold);font-size:1.3rem}
+.bg-style-card .bg-style-message{margin:0 0 10px;font-size:.82rem;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;color:#2b2f2c}
 .bg-style-card .event-info{display:grid;gap:12px;margin-top:2px}
 .bg-style-card .info-row{display:grid;grid-template-columns:42px 1fr;align-items:center;gap:10px;min-width:0}
 .bg-style-card .icon{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:var(--green);color:#fff;font-size:1.3rem;flex:0 0 auto}
-.bg-style-card .info-row strong{display:block;margin-bottom:2px;font-size:1rem;font-weight:800;color:var(--ink)}
-.bg-style-card .info-row p{margin:0;font-size:.95rem;line-height:1.35;font-weight:500;overflow-wrap:anywhere;word-break:break-word;color:#1f2321}
+.bg-style-card .info-row strong{display:block;margin-bottom:2px;font-size:.9rem;font-weight:800;color:var(--ink)}
+.bg-style-card .info-row p{margin:0;font-size:.84rem;line-height:1.3;font-weight:500;overflow-wrap:anywhere;word-break:break-word;color:#1f2321}
 .bg-style-card .bg-style-bottom{display:block;margin-top:18px}
 .bg-style-card .qr-card{width:min(100%,190px);margin:0 0 0 4px;padding:10px;border:1px solid rgba(6,69,44,.22);border-radius:12px;background:rgba(255,255,255,.78);text-align:center}
 .bg-style-card .qr-placeholder{min-height:120px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;border:2px dashed rgba(6,69,44,.5);border-radius:9px;color:var(--green)}
@@ -147,32 +147,17 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .bg-style-card .closing p{margin:0;color:var(--deep-green);font-family:"Great Vibes",cursive;font-size:clamp(1.4rem,3vw,2rem);line-height:1.15}
 .bg-style-card .closing .ornament{margin:10px auto 0}
 /* ==================================
-   TRANSPARENT HUMAN PORTRAIT
+   TRANSPARENT HUMAN PORTRAIT (base)
+   Final look is set in the last block of this file
 ================================== */
-.bg-style-card .portrait-panel{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:flex-end;min-width:0;min-height:100%;overflow:hidden;background:transparent;border-left:2px solid #c49a3a;grid-column:2;grid-row:1;align-self:stretch;padding:10px 0 0 0}
+.bg-style-card .portrait-panel{position:relative;isolation:isolate;display:flex;align-items:flex-end;justify-content:center;min-width:0;min-height:100%;overflow:hidden;background:transparent;grid-column:2;grid-row:1;align-self:stretch;padding:0}
 .bg-style-card .portrait-panel[hidden]{display:none !important}
 .bg-style-card .details{grid-column:1;grid-row:1}
-.bg-style-card.no-photo{grid-template-columns:1fr}
-.bg-style-card.no-photo .details{grid-column:1}
 /* Card background behind the person */
 .bg-style-card .portrait-backdrop{position:absolute;inset:0;z-index:0;background:linear-gradient(145deg,#087449,#03452f)}
 /* Transparent person */
-.bg-style-card .portrait-panel img{position:relative;z-index:2;display:block;width:auto;max-width:100%;height:100%;min-height:720px;max-height:720px;object-fit:contain;object-position:right bottom;background:transparent;border:none;border-radius:0;box-shadow:none;mix-blend-mode:normal;margin-left:auto}
+.bg-style-card .portrait-panel img{position:relative;z-index:2;display:block;width:100%;height:100%;min-height:0;max-width:none;max-height:none;object-fit:cover;object-position:center 18%;background:transparent;border:none;border-radius:0;box-shadow:none;mix-blend-mode:normal;margin:0}
 .bg-style-card .bg-style-give{margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(6,69,44,.15)}
-@media (max-width: 620px){
-  .bg-style-card.invitation{grid-template-columns:1fr;min-height:auto;border-radius:16px}
-  .bg-style-card .details{order:2;grid-column:1;grid-row:auto;padding:28px 22px 26px}
-  .bg-style-card .portrait-panel{order:1;grid-column:1;grid-row:auto;width:100%;height:360px;min-height:0;border:none;border-bottom:3px solid #c49a3a;justify-content:center;padding:8px 0 0}
-  .bg-style-card .portrait-panel img{width:auto;max-width:72%;height:100%;min-height:0;max-height:none;object-fit:contain;object-position:center bottom;margin:0 auto}
-  .bg-style-card .script,.bg-style-card .bg-style-kicker{font-size:2.8rem}
-  .bg-style-card h1,.bg-style-card .bg-style-title{font-size:clamp(3.2rem,14vw,4.8rem)}
-  .bg-style-card .event-info{gap:16px}
-  .bg-style-card .info-row{grid-template-columns:50px 1fr;gap:12px}
-  .bg-style-card .icon{width:46px;height:46px;font-size:1.5rem}
-  .bg-style-card .info-row strong,.bg-style-card .info-row p{font-size:1.05rem}
-  .bg-style-card .qr-card{margin-left:auto;margin-right:auto}
-  .bg-style-card .closing{margin-top:28px}
-}
 .bg-picker{margin-top:14px}
 .bg-picker-label{margin:0 0 8px;font-size:.86rem;font-weight:600}
 .bg-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:10px}
@@ -203,6 +188,7 @@ img[alt="Event portrait"] {
   margin: 0 auto !important;
   display: block !important;
 }
+img[alt="Event portrait"][hidden]{display:none !important}
 
 .card-photo {
   width: 100%;
@@ -862,13 +848,14 @@ code{font-size:.85em}
   .theme-sendoff .couple-photo{width:100% !important;max-width:none !important;margin:0 !important;flex:1 !important;display:flex !important;}
   .theme-sendoff .couple-photo img{height:100% !important;min-height:360px !important;object-fit:cover !important;max-height:none !important;}
 
-  /* Portrait image - larger on phones without cutting heads */
+  /* Portrait image on phones (invitation card keeps it inside the curved panel) */
   img[alt="Event portrait"] {
-    width: 95% !important;
+    width: 85% !important;
     max-width: 450px !important;
-    margin: 0 auto 12px auto !important;
+    margin: 0 auto !important;
     display: block !important;
   }
+  img[alt="Event portrait"][hidden]{display:none !important}
 
   /* keep sendoff portrait inside left column */
   .theme-sendoff .photo-side img[alt="Event portrait"],
@@ -1110,7 +1097,8 @@ code{font-size:.85em}
     flex-direction: column;
 
     min-width: 0;
-    padding: 55px 28px 40px 40px;
+    /* extra right padding keeps text clear of the curved photo panel */
+    padding: 55px 14% 40px 40px;
 
     background: transparent;
 }
@@ -1179,12 +1167,14 @@ code{font-size:.85em}
     color: var(--deep-green);
 
     font-family: "Playfair Display", Georgia, serif;
-    font-size: clamp(42px, 6vw, 68px);
+    font-size: clamp(32px, 4.8vw, 54px);
     font-weight: 800;
-    line-height: 1.02;
+    line-height: 1.05;
 
-    letter-spacing: -1.5px;
-    overflow-wrap: anywhere;
+    letter-spacing: -0.5px;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
 }
 
 .invitation .subtitle {
@@ -1481,19 +1471,34 @@ code{font-size:.85em}
 
 /* =====================================
    RIGHT PORTRAIT
+   Deep curved left edge (the big arc from the sketch),
+   with the person standing inside it.
 ===================================== */
 
 .invitation .portrait-panel {
     position: relative;
+    isolation: isolate;
+    z-index: 3;
+
+    grid-column: 2;
+    grid-row: 1;
+    align-self: stretch;
+
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
 
     min-width: 0;
     min-height: 100%;
-
+    padding: 0;
     overflow: hidden;
 
-    border-left: 5px solid var(--gold);
+    /* pull the arc slightly over the text column */
+    margin-left: -12%;
 
-    border-radius: 45% 0 0 45% / 15% 0 0 15%;
+    /* half-ellipse arc: change 100% / 50% to make it deeper or shallower */
+    border-left: 5px solid var(--gold);
+    border-radius: 100% 0 0 100% / 50% 0 0 50%;
 
     background: var(--deep-green);
 }
@@ -1501,10 +1506,11 @@ code{font-size:.85em}
 .invitation .portrait-backdrop {
     position: absolute;
     inset: 0;
+    z-index: 0;
 
     background:
         radial-gradient(
-            ellipse at center,
+            ellipse at 60% 40%,
             rgba(255, 255, 255, .2),
             transparent 55%
         ),
@@ -1515,118 +1521,108 @@ code{font-size:.85em}
         );
 }
 
+/* transparent person: fill the right side, bottom aligned */
 .invitation .portrait-panel img {
     position: relative;
-    z-index: 1;
-
+    z-index: 2;
     display: block;
-
     width: 100%;
     height: 100%;
-    min-height: 900px;
-
+    min-height: 0;
+    max-width: none;
+    max-height: none;
     object-fit: cover;
-    object-position: center top;
+    object-position: center 18%;
+    margin: 0;
+    background: transparent;
 }
 
-
-/* NO PORTRAIT */
-
-.invitation.no-photo {
-    grid-template-columns: 1fr;
+.invitation .portrait-panel img[hidden] {
+    display: none !important;
 }
 
-.invitation.no-photo .details {
-    max-width: 650px;
-    width: 100%;
-    margin: auto;
+/* placeholder shown in the preview until a photo is added */
+.invitation .portrait-placeholder {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+
+    display: grid;
+    place-items: center;
+    padding: 0 18% 0 28%;
+
+    text-align: center;
+    color: rgba(255, 250, 240, .7);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 15px;
+    font-style: italic;
 }
 
 
 /* =====================================
    MOBILE RESPONSIVENESS
+   Keeps the side-by-side layout from the sketch,
+   just with tighter spacing and smaller type.
 ===================================== */
 
 @media screen and (max-width: 650px) {
 
     .invitation.bg-style-card {
-        grid-template-columns: 1fr;
-
-        min-height: auto;
-
+        min-height: 640px;
         border-radius: 15px;
     }
 
-    .invitation .portrait-panel {
-        order: 1;
-
-        width: 100%;
-        height: min(115vw, 480px);
-        min-height: 0;
-
-        border: 0;
-        border-bottom: 5px solid var(--gold);
-
-        border-radius: 0 0 35% 0 / 0 0 12% 0;
-    }
-
-    .invitation .portrait-panel img {
-        width: 100%;
-        height: 100%;
-        min-height: 0;
-
-        object-fit: cover;
-        object-position: center 15%;
-    }
-
     .invitation .details {
-        order: 2;
-
-        padding: 32px 22px 28px;
+        padding: 28px 14% 24px 18px;
     }
 
     .invitation .script {
-        font-size: 43px;
+        font-size: 30px;
+    }
+
+    .invitation .to-line em {
+        font-size: 24px;
     }
 
     .invitation .bg-style-title {
-        font-size: clamp(38px, 11vw, 55px);
+        font-size: clamp(30px, 9vw, 46px);
         line-height: 1.05;
     }
 
     .invitation .subtitle {
-        font-size: 19px;
+        font-size: 17px;
     }
 
     .invitation .event-info {
-        gap: 16px;
+        gap: 14px;
     }
 
     .invitation .info-row {
-        grid-template-columns: 45px minmax(0, 1fr);
-        gap: 12px;
+        grid-template-columns: 38px minmax(0, 1fr);
+        gap: 10px;
     }
 
     .invitation .icon {
-        width: 43px;
-        height: 43px;
-        font-size: 21px;
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
     }
 
     .invitation .info-row strong {
-        font-size: 15px;
-    }
-
-    .invitation .info-row p {
         font-size: 14px;
     }
 
+    .invitation .info-row p {
+        font-size: 13px;
+    }
+
     .invitation .bg-style-bottom {
-        justify-content: center;
+        justify-content: flex-start;
     }
 
     .invitation .qr-card {
-        width: min(100%, 220px);
+        width: min(100%, 150px);
+        margin: 0;
     }
 
     .invitation .bg-style-map {
@@ -1638,16 +1634,12 @@ code{font-size:.85em}
     }
 
     .invitation .closing {
-        margin-top: 30px;
+        margin-top: 24px;
         padding-top: 15px;
     }
 
     .invitation .closing p {
-        font-size: 32px;
-    }
-
-    .invitation.no-photo .details {
-        padding: 35px 25px;
+        font-size: 24px;
     }
 }
 
@@ -1657,15 +1649,15 @@ code{font-size:.85em}
 @media screen and (max-width: 380px) {
 
     .invitation .details {
-        padding: 28px 16px;
+        padding: 24px 14% 22px 14px;
     }
 
     .invitation .script {
-        font-size: 37px;
+        font-size: 26px;
     }
 
     .invitation .bg-style-title {
-        font-size: 37px;
+        font-size: 28px;
     }
 
     .invitation .bg-style-give {
@@ -1706,12 +1698,12 @@ code{font-size:.85em}
     }
 
     .invitation .details {
-        padding: 10mm 5mm 8mm 8mm;
+        padding: 10mm 14% 8mm 8mm;
     }
 
     .invitation .portrait-panel img {
         min-height: 0;
-        height: 100%;
+        height: auto;
     }
 
 }

@@ -218,11 +218,10 @@
     </div>
 
 
-    <!-- PORTRAIT SECTION -->
+    <!-- PORTRAIT SECTION (always visible so the curved panel shows in the preview) -->
     <section
         class="portrait-panel bg-style-photo-side"
         data-couple-photo
-        {% if not c.image %}hidden{% endif %}
     >
         <div class="portrait-backdrop" aria-hidden="true"></div>
 
@@ -240,6 +239,9 @@
             alt="Event portrait"
             hidden
         >
+        <div class="portrait-placeholder" data-portrait-placeholder aria-hidden="true">
+            <span>Your photo here</span>
+        </div>
         {% endif %}
     </section>
 
