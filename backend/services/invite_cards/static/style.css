@@ -146,13 +146,13 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .bg-style-card .closing{margin-top:auto;padding-top:18px;text-align:center}
 .bg-style-card .closing p{margin:0;color:var(--deep-green);font-family:"Great Vibes",cursive;font-size:clamp(1.4rem,3vw,2rem);line-height:1.15}
 .bg-style-card .closing .ornament{margin:10px auto 0}
-.bg-style-card .portrait-panel{position:relative;min-width:0;overflow:hidden;background:transparent;border-left:5px solid var(--gold);border-radius:48% 0 0 48% / 18% 0 0 18%;min-height:760px;grid-column:2;grid-row:1;align-self:stretch}
+.bg-style-card .portrait-panel{position:relative;min-width:0;overflow:hidden;background:transparent;border-left:5px solid var(--gold);border-radius:48% 0 0 48% / 18% 0 0 18%;min-height:760px;grid-column:2;grid-row:1;align-self:stretch;display:flex;align-items:flex-end;justify-content:center;padding:24px 18px 0}
 .bg-style-card .portrait-panel[hidden]{display:none !important}
 .bg-style-card .details{grid-column:1;grid-row:1}
 .bg-style-card.no-photo{grid-template-columns:1fr}
 .bg-style-card.no-photo .details{grid-column:1}
 .bg-style-card .portrait-backdrop{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0))}
-.bg-style-card .portrait-panel img{position:relative;z-index:1;width:100%;height:100%;min-height:760px;display:block;object-fit:cover;object-position:center top;opacity:1}
+.bg-style-card .portrait-panel img{position:relative;z-index:1;width:auto;max-width:88%;height:auto;max-height:700px;min-height:0;display:block;object-fit:contain;object-position:center bottom;opacity:1;margin:0 auto}
 .bg-style-card .bg-style-give{margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(6,69,44,.15)}
 @media (max-width: 620px){
   .bg-style-card.invitation{grid-template-columns:1fr;min-height:auto;border-radius:16px}
