@@ -108,16 +108,16 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 }
 .bg-style-card.invitation{
   --green:#06452c; --deep-green:#032f20; --gold:#c49a3a; --cream:#fffaf0; --ink:#171b18;
-  position:relative;display:grid;grid-template-columns:53% 47%;min-height:1050px;width:min(100%,760px);max-width:760px;
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:1050px;width:min(100%,760px);max-width:760px;
   margin:0 auto;overflow:hidden;border:1px solid var(--gold);border-radius:22px;padding:0;
   background:radial-gradient(ellipse at 8% 10%,rgba(202,222,202,.38),transparent 30%),linear-gradient(135deg,#fffdf7,#f7f1e4);
   box-shadow:0 24px 70px rgba(0,0,0,.35);color:var(--ink);font-family:"DM Sans",Arial,sans-serif;
 }
 .card.has-custom-bg.bg-style-card.invitation{
-  background-image:radial-gradient(ellipse at 8% 10%,rgba(202,222,202,.30),transparent 30%),linear-gradient(135deg,rgba(255,253,247,.86),rgba(247,241,228,.84)),var(--card-bg-image) !important;
-  background-size:auto,auto,cover !important;background-position:center !important;background-repeat:no-repeat !important;
+  background-image:linear-gradient(180deg,rgba(255,251,244,.40),rgba(247,241,228,.34)),var(--card-bg-image) !important;
+  background-size:cover !important;background-position:center !important;background-repeat:no-repeat !important;
 }
-.bg-style-card .details{position:relative;z-index:2;padding:64px 24px 46px 42px;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.bg-style-card .details{position:relative;z-index:2;padding:64px 24px 46px 42px;display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere;word-break:break-word;background:linear-gradient(180deg,rgba(255,251,244,.18),rgba(255,251,244,.08))}
 .bg-style-card .intro{text-align:left}
 .bg-style-card .script,.bg-style-card .bg-style-kicker{margin:0;color:var(--green);font-family:"Great Vibes",cursive;font-size:clamp(2.3rem,5vw,3.5rem);line-height:1.05;letter-spacing:0;text-transform:none}
 .bg-style-card .to-line{display:flex;align-items:center;gap:12px;width:82%;margin:8px 0 16px;color:var(--gold)}
@@ -146,10 +146,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .bg-style-card .closing{margin-top:auto;padding-top:30px;text-align:center}
 .bg-style-card .closing p{margin:0;color:var(--deep-green);font-family:"Great Vibes",cursive;font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.15}
 .bg-style-card .closing .ornament{margin:10px auto 0}
-.bg-style-card .portrait-panel{position:relative;min-width:0;overflow:hidden;background:var(--deep-green);border-left:5px solid var(--gold);border-radius:48% 0 0 48% / 18% 0 0 18%;min-height:1050px}
+.bg-style-card .portrait-panel{position:relative;min-width:0;overflow:hidden;background:transparent;border-left:5px solid var(--gold);border-radius:48% 0 0 48% / 18% 0 0 18%;min-height:1050px}
 .bg-style-card .portrait-panel[hidden]{display:none !important}
 .bg-style-card.no-photo{grid-template-columns:1fr}
-.bg-style-card .portrait-backdrop{position:absolute;inset:0;background:linear-gradient(145deg,#0b6840,#032f20)}
+.bg-style-card .portrait-backdrop{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0))}
 .bg-style-card .portrait-panel img{position:relative;z-index:1;width:100%;height:100%;min-height:1050px;display:block;object-fit:cover;object-position:center top;opacity:1}
 .bg-style-card .bg-style-give{margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(6,69,44,.15)}
 @media (max-width: 620px){
