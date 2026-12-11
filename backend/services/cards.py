@@ -300,17 +300,16 @@ async def save_couple_image(upload):
             source.verify()
 
         with Image.open(io.BytesIO(raw)) as source:
-            image = ImageOps.exif_transpose(source)
-            image = image.convert("RGBA")
+            image = ImageOps.exif_transpose(source).convert("RGBA")
             image.thumbnail((1600, 1600))
 
             cutout = None
+            session = _get_rembg_session()
             try:
-                from rembg import remove as rembg_remove  # optional dependency
+                from rembg import remove as rembg_remove
             except Exception:
                 rembg_remove = None
 
-            session = _get_rembg_session()
             if rembg_remove is not None and session is not None:
                 try:
                     cutout = rembg_remove(
@@ -321,39 +320,33 @@ async def save_couple_image(upload):
                         alpha_matting_background_threshold=10,
                         alpha_matting_erode_size=10,
                     )
-                    if not isinstance(cutout, Image.Image):
-                        cutout = Image.open(io.BytesIO(cutout))
-                    cutout = cutout.convert("RGBA")
-                    alpha = cutout.getchannel("A")
-                    bbox = alpha.getbbox()
-                    if bbox:
-                        pad = 12
-                        cutout = cutout.crop((
-                            max(0, bbox[0] - pad),
-                            max(0, bbox[1] - pad),
-                            min(cutout.width, bbox[2] + pad),
-                            min(cutout.height, bbox[3] + pad),
-                        ))
-                    else:
-                        cutout = None
                 except Exception:
-                    # retry without alpha matting for compatibility/perf
                     try:
                         cutout = rembg_remove(image, session=session)
-                        if not isinstance(cutout, Image.Image):
-                            cutout = Image.open(io.BytesIO(cutout))
-                        cutout = cutout.convert("RGBA")
-                        bbox = cutout.getchannel("A").getbbox()
-                        cutout = cutout.crop(bbox) if bbox else None
                     except Exception:
                         cutout = None
 
-            output = io.BytesIO()
             if cutout is not None:
-                cutout.save(output, format="PNG", optimize=True)
-                ext = "png"
-            else:
-                # fallback: keep original image when bg-removal is unavailable
+                if not isinstance(cutout, Image.Image):
+                    cutout = Image.open(io.BytesIO(cutout))
+                cutout = cutout.convert("RGBA")
+                bbox = cutout.getchannel("A").getbbox()
+                if bbox:
+                    pad = 12
+                    cutout = cutout.crop((
+                        max(0, bbox[0] - pad),
+                        max(0, bbox[1] - pad),
+                        min(cutout.width, bbox[2] + pad),
+                        min(cutout.height, bbox[3] + pad),
+                    ))
+                    output = io.BytesIO()
+                    cutout.save(output, format="PNG", optimize=True)
+                    ext = "png"
+                else:
+                    cutout = None
+
+            if cutout is None:
+                output = io.BytesIO()
                 image.convert("RGB").save(output, format="JPEG", quality=88, optimize=True)
                 ext = "jpg"
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
