@@ -259,6 +259,24 @@ def assign_legacy_cards(tenant_id, email):
             )
 
 
+_rembg_session = None
+
+
+def _get_rembg_session():
+    global _rembg_session
+    if _rembg_session is not None:
+        return _rembg_session
+    try:
+        from rembg import new_session
+    except Exception:
+        return None
+    try:
+        _rembg_session = new_session("u2net")
+    except Exception:
+        _rembg_session = None
+    return _rembg_session
+
+
 async def save_couple_image(upload):
     if not isinstance(upload, UploadFile) or not upload.filename:
         return ""
@@ -283,6 +301,7 @@ async def save_couple_image(upload):
 
         with Image.open(io.BytesIO(raw)) as source:
             image = ImageOps.exif_transpose(source)
+            image = image.convert("RGBA")
             image.thumbnail((1600, 1600))
 
             cutout = None
@@ -290,16 +309,24 @@ async def save_couple_image(upload):
                 from rembg import remove as rembg_remove  # optional dependency
             except Exception:
                 rembg_remove = None
-            if rembg_remove is not None:
+
+            session = _get_rembg_session()
+            if rembg_remove is not None and session is not None:
                 try:
-                    cutout = rembg_remove(image)
+                    cutout = rembg_remove(
+                        image,
+                        session=session,
+                        alpha_matting=True,
+                        alpha_matting_foreground_threshold=240,
+                        alpha_matting_background_threshold=10,
+                        alpha_matting_erode_size=10,
+                    )
                     if not isinstance(cutout, Image.Image):
                         cutout = Image.open(io.BytesIO(cutout))
                     cutout = cutout.convert("RGBA")
                     alpha = cutout.getchannel("A")
                     bbox = alpha.getbbox()
                     if bbox:
-                        # keep a small margin so edges are not clipped
                         pad = 12
                         cutout = cutout.crop((
                             max(0, bbox[0] - pad),
@@ -310,7 +337,16 @@ async def save_couple_image(upload):
                     else:
                         cutout = None
                 except Exception:
-                    cutout = None
+                    # retry without alpha matting for compatibility/perf
+                    try:
+                        cutout = rembg_remove(image, session=session)
+                        if not isinstance(cutout, Image.Image):
+                            cutout = Image.open(io.BytesIO(cutout))
+                        cutout = cutout.convert("RGBA")
+                        bbox = cutout.getchannel("A").getbbox()
+                        cutout = cutout.crop(bbox) if bbox else None
+                    except Exception:
+                        cutout = None
 
             output = io.BytesIO()
             if cutout is not None:
@@ -318,14 +354,7 @@ async def save_couple_image(upload):
                 ext = "png"
             else:
                 # fallback: keep original image when bg-removal is unavailable
-                if "A" in image.getbands() or "transparency" in image.info:
-                    rgba = image.convert("RGBA")
-                    normalized = Image.new("RGB", rgba.size, "white")
-                    normalized.paste(rgba, mask=rgba.getchannel("A"))
-                    image = normalized
-                else:
-                    image = image.convert("RGB")
-                image.save(output, format="JPEG", quality=88, optimize=True)
+                image.convert("RGB").save(output, format="JPEG", quality=88, optimize=True)
                 ext = "jpg"
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise ValueError("Upload a valid JPEG, PNG, or WebP couple photo.") from exc

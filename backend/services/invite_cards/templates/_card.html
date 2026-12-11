@@ -1,101 +1,285 @@
-{% macro event_verification_qr(card_id, title) -%}
+{% macro event_verification_qr(card_id, title) %}
 <div class="qr-card">
-  {% if card_id %}
-  <img src="{{ url_for('event_verification_qr', card_id=card_id) }}" alt="RSVP verification QR code for {{ title }}" width="180" height="180" class="qr-image">
-  <small>Scan to verify RSVP</small>
-  {% else %}
-  <div class="qr-placeholder">
-    <span class="qr-mark">▦</span>
-    <strong>SCAN QR</strong>
-  </div>
-  <small>QR code appears after save</small>
-  {% endif %}
+    {% if card_id %}
+        <img
+            src="{{ url_for('event_verification_qr', card_id=card_id) }}"
+            alt="RSVP verification QR code for {{ title }}"
+            class="qr-image"
+            width="180"
+            height="180"
+        >
+        <strong class="qr-caption">SCAN TO VERIFY</strong>
+        <small>Scan to verify your invitation and RSVP</small>
+    {% else %}
+        <div class="qr-placeholder">
+            <span class="qr-mark">▦</span>
+            <strong>SCAN QR</strong>
+        </div>
+        <small>QR code appears after saving</small>
+    {% endif %}
 </div>
-{%- endmacro %}
-{% set map_query = [c.venue, c.address]|select|join(', ') %}
+{% endmacro %}
+
+
+{% set map_query = [c.venue, c.address] | select | join(', ') %}
 {% set bg = url_for('style_image', filename=c.bg_image) if c.bg_image else '' %}
-<article class="invitation bg-style-card theme-{{ c.theme }}{% if c.bg_image %} has-custom-bg{% endif %}" id="card"{% if c.bg_image %} style="--card-bg-image: url('{{ bg }}');"{% endif %}>
-  <div class="details bg-style-inner">
-    <header class="intro bg-style-header">
-      <p class="script bg-style-kicker" data-f="headline">{{ c.headline or 'You are invited' }}</p>
-      <div class="to-line" aria-hidden="true"><span></span><em>to</em><span></span></div>
-      <h1 class="bg-style-title" data-f="title">{{ c.title or 'Your event title' }}</h1>
-      <p class="subtitle bg-style-host" data-row {% if not c.host %}hidden{% endif %}><span data-f="host">{{ c.host }}</span></p>
-      <div class="ornament" aria-hidden="true"><span></span>❧<span></span></div>
-    </header>
 
-    <p class="bg-style-message" data-f="message" data-row {% if not c.message %}hidden{% endif %}>{{ c.message }}</p>
 
-    <div class="event-info bg-style-details">
-      <div class="info-row bg-style-detail" data-row {% if not c.date %}hidden{% endif %}>
-        <span class="icon" aria-hidden="true">▦</span>
-        <div>
-          <strong>Date:</strong>
-          <p data-f="date">{{ c.date|pretty_date if c.date else '' }}</p>
+<article
+    class="invitation bg-style-card theme-{{ c.theme }}{% if c.bg_image %} has-custom-bg{% endif %}{% if c.image %} has-photo{% else %} no-photo{% endif %}"
+    id="card"
+    {% if c.bg_image %}
+    style="--card-bg-image: url('{{ bg }}');"
+    {% endif %}
+>
+
+    <!-- DECORATIVE BACKGROUND -->
+    <div class="card-decoration decoration-top" aria-hidden="true"></div>
+    <div class="card-decoration decoration-bottom" aria-hidden="true"></div>
+
+
+    <!-- LEFT CONTENT -->
+    <div class="details bg-style-inner">
+
+        <!-- HEADER -->
+        <header class="intro bg-style-header">
+
+            <p class="script bg-style-kicker" data-f="headline">
+                {{ c.headline or 'You are invited' }}
+            </p>
+
+            <div class="to-line" aria-hidden="true">
+                <span></span>
+                <em>to</em>
+                <span></span>
+            </div>
+
+            <h1 class="bg-style-title" data-f="title">
+                {{ c.title or 'Your event title' }}
+            </h1>
+
+            <p
+                class="subtitle bg-style-host"
+                data-row
+                {% if not c.host %}hidden{% endif %}
+            >
+                <span data-f="host">{{ c.host or '' }}</span>
+            </p>
+
+            <div class="ornament" aria-hidden="true">
+                <span></span>❧<span></span>
+            </div>
+
+        </header>
+
+
+        <!-- PERSONAL MESSAGE -->
+        <p
+            class="bg-style-message"
+            data-f="message"
+            data-row
+            {% if not c.message %}hidden{% endif %}
+        >
+            {{ c.message or '' }}
+        </p>
+
+
+        <!-- EVENT INFORMATION -->
+        <div class="event-info bg-style-details">
+
+            <div
+                class="info-row bg-style-detail"
+                data-row
+                {% if not c.date %}hidden{% endif %}
+            >
+                <span class="icon" aria-hidden="true">▦</span>
+
+                <div>
+                    <strong>Date:</strong>
+                    <p data-f="date">
+                        {{ c.date|pretty_date if c.date else '' }}
+                    </p>
+                </div>
+            </div>
+
+
+            <div
+                class="info-row bg-style-detail"
+                data-row
+                {% if not c.venue %}hidden{% endif %}
+            >
+                <span class="icon" aria-hidden="true">◷</span>
+
+                <div>
+                    <strong>Venue:</strong>
+                    <p data-f="venue">{{ c.venue or '' }}</p>
+                </div>
+            </div>
+
+
+            <div
+                class="info-row bg-style-detail"
+                data-row
+                {% if not c.time %}hidden{% endif %}
+            >
+                <span class="icon" aria-hidden="true">◷</span>
+
+                <div>
+                    <strong>Time:</strong>
+                    <p data-f="time">{{ c.time or '' }}</p>
+                </div>
+            </div>
+
+
+            <div
+                class="info-row bg-style-detail"
+                data-row
+                {% if not c.address %}hidden{% endif %}
+            >
+                <span class="icon" aria-hidden="true">⌖</span>
+
+                <div>
+                    <strong>Location:</strong>
+                    <p data-f="address">{{ c.address or '' }}</p>
+                </div>
+            </div>
+
         </div>
-      </div>
-      <div class="info-row bg-style-detail" data-row {% if not c.venue %}hidden{% endif %}>
-        <span class="icon" aria-hidden="true">◷</span>
-        <div>
-          <strong>Venue:</strong>
-          <p data-f="venue">{{ c.venue }}</p>
+
+
+        <!-- QR AND MAP SECTION -->
+        <div class="bg-style-bottom">
+
+            {{ event_verification_qr(card_id, c.title or 'Invitation') }}
+
+
+            {% if map_query %}
+            <section
+                class="map-location bg-style-map"
+                data-map-location
+                aria-label="Event location map"
+            >
+
+                <p class="bg-style-label">Find the venue</p>
+
+                <iframe
+                    data-map-frame
+                    title="Map to {{ c.venue or c.address }}"
+                    src="https://maps.google.com/maps?q={{ map_query|urlencode }}&amp;output=embed"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                ></iframe>
+
+                <a
+                    data-map-link
+                    class="bg-style-map-link"
+                    href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query|urlencode }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Open location in Google Maps →
+                </a>
+
+            </section>
+            {% endif %}
+
         </div>
-      </div>
-      <div class="info-row bg-style-detail" data-row {% if not c.time %}hidden{% endif %}>
-        <span class="icon" aria-hidden="true">⌖</span>
-        <div>
-          <strong>Time:</strong>
-          <p data-f="time">{{ c.time }}</p>
-        </div>
-      </div>
-      <div class="info-row bg-style-detail" data-row {% if not c.address %}hidden{% endif %}>
-        <span class="icon" aria-hidden="true">▤</span>
-        <div>
-          <strong>Location:</strong>
-          <p data-f="address">{{ c.address }}</p>
-        </div>
-      </div>
+
+
+        <!-- CONTRIBUTION INFORMATION -->
+        {% if c.kind == 'contribution' %}
+
+        <section class="give bg-style-give">
+
+            <h3>Contribution</h3>
+
+            <dl class="bg-style-give-grid">
+
+                {% if c.goal %}
+                <div data-row>
+                    <dt>Target</dt>
+                    <dd data-f="goal">{{ c.goal }}</dd>
+                </div>
+                {% endif %}
+
+                {% if c.method %}
+                <div data-row>
+                    <dt>Pay with</dt>
+                    <dd data-f="method">{{ c.method }}</dd>
+                </div>
+                {% endif %}
+
+                {% if c.pay_number %}
+                <div data-row>
+                    <dt>Number</dt>
+                    <dd data-f="pay_number">{{ c.pay_number }}</dd>
+                </div>
+                {% endif %}
+
+                {% if c.pay_name %}
+                <div data-row>
+                    <dt>Account name</dt>
+                    <dd data-f="pay_name">{{ c.pay_name }}</dd>
+                </div>
+                {% endif %}
+
+                {% if c.pay_ref %}
+                <div data-row>
+                    <dt>Reference</dt>
+                    <dd data-f="pay_ref">{{ c.pay_ref }}</dd>
+                </div>
+                {% endif %}
+
+                {% if c.deadline %}
+                <div data-row>
+                    <dt>Pay by</dt>
+                    <dd data-f="deadline">
+                        {{ c.deadline|pretty_date }}
+                    </dd>
+                </div>
+                {% endif %}
+
+            </dl>
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- FOOTER -->
+        <footer class="closing">
+
+            <p>
+                {{ c.message_footer or 'Your presence will make the event special.' }}
+            </p>
+
+            <div class="ornament" aria-hidden="true">
+                <span></span>❧<span></span>
+            </div>
+
+        </footer>
+
     </div>
 
-    <div class="bg-style-bottom">
-      {{ event_verification_qr(card_id, c.title) }}
-      <section class="map-location bg-style-map" data-map-location {% if not map_query %}hidden{% endif %} aria-label="Location map">
-        <p class="bg-style-label">Map</p>
-        <iframe data-map-frame
-          title="Map to {{ c.venue or c.address }}"
-          loading="lazy"
-          referrerpolicy="no-referrer-when-downgrade"
-          {% if map_query %}src="https://maps.google.com/maps?q={{ map_query|urlencode }}&amp;output=embed"{% endif %}></iframe>
-        <a data-map-link class="bg-style-map-link"
-          {% if map_query %}href="https://www.google.com/maps/search/?api=1&amp;query={{ map_query|urlencode }}"{% else %}hidden{% endif %}
-          target="_blank" rel="noopener">Open map</a>
-      </section>
-    </div>
 
-    <section class="give bg-style-give" {% if c.kind != 'contribution' %}hidden{% endif %}>
-      <h3>Contribution</h3>
-      <dl class="bg-style-give-grid">
-        <div data-row {% if not c.goal %}hidden{% endif %}><dt>Target</dt><dd data-f="goal">{{ c.goal }}</dd></div>
-        <div data-row {% if not c.method %}hidden{% endif %}><dt>Pay with</dt><dd data-f="method">{{ c.method }}</dd></div>
-        <div data-row {% if not c.pay_number %}hidden{% endif %}><dt>Number</dt><dd data-f="pay_number">{{ c.pay_number }}</dd></div>
-        <div data-row {% if not c.pay_name %}hidden{% endif %}><dt>Account name</dt><dd data-f="pay_name">{{ c.pay_name }}</dd></div>
-        <div data-row {% if not c.pay_ref %}hidden{% endif %}><dt>Reference</dt><dd data-f="pay_ref">{{ c.pay_ref }}</dd></div>
-        <div data-row {% if not c.deadline %}hidden{% endif %}><dt>Pay by</dt><dd data-f="deadline">{{ c.deadline|pretty_date if c.deadline else '' }}</dd></div>
-      </dl>
+    <!-- RIGHT PORTRAIT -->
+    <section
+        class="portrait-panel bg-style-photo-side"
+        data-couple-photo
+        {% if not c.image %}hidden{% endif %}
+    >
+        <div class="portrait-backdrop" aria-hidden="true"></div>
+        {% if c.image %}
+        <img
+            data-couple-image
+            src="{{ url_for('couple_image', filename=c.image) }}"
+            data-saved-src="{{ url_for('couple_image', filename=c.image) }}"
+            alt="Portrait for {{ c.title or 'event invitation' }}"
+            loading="eager"
+        >
+        {% else %}
+        <img data-couple-image alt="Portrait for event invitation" loading="eager" hidden>
+        {% endif %}
     </section>
 
-    <footer class="closing">
-      <p>Your presence<br>will make the event special.</p>
-      <div class="ornament" aria-hidden="true"><span></span>❧<span></span></div>
-    </footer>
-  </div>
-
-  <section class="portrait-panel bg-style-photo-side" data-couple-photo {% if not c.image %}hidden{% endif %}>
-    <div class="portrait-backdrop" aria-hidden="true"></div>
-    {% if c.image %}
-    <img data-couple-image src="{{ url_for('couple_image', filename=c.image) }}" data-saved-src="{{ url_for('couple_image', filename=c.image) }}" alt="Invitation portrait">
-    {% else %}
-    <img data-couple-image alt="Invitation portrait">
-    {% endif %}
-  </section>
 </article>

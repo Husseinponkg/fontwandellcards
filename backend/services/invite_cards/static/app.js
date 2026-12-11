@@ -39,6 +39,9 @@ function sync() {
   card.querySelectorAll('.give').forEach(section => { section.hidden = !give; });
   const onlyGive = form.querySelector('.only-give');
   if (onlyGive) onlyGive.hidden = !give;
+  const hasPhoto = Array.from(photoImages || []).some(img => img.getAttribute('src'));
+  card.classList.toggle('has-photo', hasPhoto);
+  card.classList.toggle('no-photo', !hasPhoto);
 
   const vEl = form.elements.venue;
   const dEl = form.elements.date;
