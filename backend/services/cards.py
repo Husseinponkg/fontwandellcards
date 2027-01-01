@@ -978,7 +978,7 @@ async def view(request: Request, card_id: str):
             ).fetchone()
         if row:
             feedback_response = row[0]
-    return templates.TemplateResponse(
+    response = templates.TemplateResponse(
         request=request,
         name="card.html",
         context={
@@ -997,6 +997,10 @@ async def view(request: Request, card_id: str):
             "feedback_message": "",
         },
     )
+    response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    return response
 
 
 @router.post("/card/{card_id}/feedback")

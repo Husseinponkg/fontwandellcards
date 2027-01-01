@@ -873,6 +873,38 @@ body.view { background: #edf0e9; }
   .manage-stats { grid-template-columns: 1fr 1fr; }
   .manage-two,
   .import-form { grid-template-columns: 1fr; }
+}
+
+/* Public invitation: remain full-size and readable on phones */
+body.view .single.public-page {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 16px 10px 48px;
+}
+body.view #invitationContent {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+}
+body.view .modern-card {
+  flex: none;
+  width: 620px;
+  max-width: none;
+}
+@media (max-width: 680px) {
+  body.view .single.public-page {
+    overflow-x: hidden;
+  }
+  body.view .modern-card {
+    transform: scale(.55);
+    transform-origin: top center;
+    margin-bottom: -396px;
+  }
+  body.view #feedback,
+  body.view .actions {
+    width: 100%;
+  }
   .maker-preview { width: 100%; overflow: hidden; }
   .maker-preview .modern-card {
     width: 620px;
