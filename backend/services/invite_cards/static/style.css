@@ -223,18 +223,20 @@ body {
 .modern-card.palette-terracotta { --paper:#fff8ef; --ink:#4a3328; --accent:#ca916b; --accent-dark:#8a4d38; --soft:#f1e3d4; }
 .modern-card.has-frame {
   background:
-    linear-gradient(rgba(255, 252, 245, .82), rgba(255, 252, 245, .82)),
+    linear-gradient(rgba(255, 252, 245, .94), rgba(255, 252, 245, .94)),
     var(--frame-image) center / cover no-repeat;
 }
 .modern-card.has-frame::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 14px;
   z-index: -1;
   background:
-    radial-gradient(circle at 12% 18%, rgba(194, 160, 96, .24), transparent 24%),
+    linear-gradient(90deg, rgba(255,255,255,.06), transparent 18%, transparent 82%, rgba(255,255,255,.06)),
     var(--frame-image) center / cover no-repeat;
-  opacity: .38;
+  opacity: .28;
+  -webkit-mask-image: linear-gradient(90deg,#000 0,#000 8%,transparent 18%,transparent 82%,#000 92%,#000 100%);
+  mask-image: linear-gradient(90deg,#000 0,#000 8%,transparent 18%,transparent 82%,#000 92%,#000 100%);
 }
 .modern-frame {
   position: absolute;
@@ -295,6 +297,8 @@ body {
   margin: 0 27px;
   border-top: 1px solid rgba(177, 138, 67, .35);
   border-bottom: 1px solid rgba(177, 138, 67, .35);
+  background: rgba(255, 255, 255, .76);
+  border-radius: 3px;
 }
 .modern-photo {
   position: relative;

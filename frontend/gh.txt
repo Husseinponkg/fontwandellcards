@@ -1,0 +1,17 @@
+cd /var/www/fontwandellcards
+
+sudo systemctl stop fontwandell.service
+sudo chown www-data:www-data backend/services/cards.db
+sudo chmod 664 backend/services/cards.db
+sudo chown www-data:www-data backend/services
+sudo chmod 775 backend/services
+
+sudo rm -f backend/services/cards.db-wal backend/services/cards.db-shm
+sudo systemctl start fontwandell.service
+sudo systemctl is-active fontwandell.service
+
+
+runuser -u www-data -- /var/www/fontwandellcards/.venv/bin/python -c "import sqlite3; c=sqlite3.connect('/var/www/fontwandellcards/backend/services/cards.db', timeout=30); c.execute('BEGIN IMMEDIATE'); c.rollback(); print('SQLite write access OK')"
+
+sudo chown -R www-data:www-data backend/uploads/card-images
+sudo chmod 775 backend/uploads/card-images
