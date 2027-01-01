@@ -47,11 +47,11 @@ export default function Card() {
         {error && <p className="form-error">{error}</p>}
         {access && !access.can_send ? (
           <div className="rsvp-records-section" style={{padding:24}}>
-            <h2>Payment required before card creation/sending</h2>
-            <p>Buy a package and pay using the admin till number. After admin confirms payment, you will get card credits.</p>
+            <h2>Payment approval required</h2>
+            <p>Your package payment must be approved before card sending is enabled.</p>
             <p><strong>Your credits:</strong> {access.card_credits ?? 0} | <strong>Rule:</strong> 1 credit = 1 card send (1500 TZS, covers SMS/WhatsApp).</p>
             <p><strong>Latest order:</strong> {access.latest_order?.status || 'none'} | <strong>Latest payment:</strong> {access.latest_payment?.status || 'none'}</p>
-            <Link className="button button-dark" to="/package-pay">Go to Package & Payment</Link>
+            <p className="hint">Return here after your payment is approved. This page does not redirect to the payment area.</p>
           </div>
         ) : (
           <iframe
