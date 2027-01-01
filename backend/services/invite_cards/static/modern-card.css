@@ -1,4 +1,5 @@
 :root {
+  color-scheme: light;
   --studio-bg: #eef0ea;
   --studio-ink: #20251f;
   --studio-muted: #697066;
@@ -10,13 +11,18 @@
   --script: "Great Vibes", cursive;
 }
 
+html {
+  color-scheme: light;
+  background: #eef0ea;
+}
+
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
 body {
   margin: 0;
   color: var(--studio-ink);
-  background: var(--studio-bg);
+  background: var(--studio-bg) !important;
   font-family: var(--sans);
 }
 body.view { background: #edf0e9; }

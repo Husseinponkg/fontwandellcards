@@ -5,7 +5,7 @@ import Brand from './components/Brand.jsx'
 import { getToken } from './session.js'
 
 export default function Card() {
-  const editorUrl = apiUrl('/cards/')
+  const editorUrl = `${apiUrl('/cards/')}?studio=202701011345`
   const frameRef = useRef(null)
   const [access, setAccess] = useState(null)
   const [error, setError] = useState('')
