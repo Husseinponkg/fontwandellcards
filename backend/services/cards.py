@@ -624,6 +624,28 @@ def send_card(request, card_id, c, link, channel, recips, text, form):
             "invite_token": token,
             "invite_link": guest_invitation_url(link, token),
         })
+
+    # Persist guest invitation tokens before contacting the SMS provider.
+    # This prevents a provider timeout or response mismatch from producing
+    # a link that does not exist in SQLite.
+    with db() as con:
+        for recipient in prepared:
+            con.execute(
+                """INSERT INTO guests (card_id, name, phone, invited_at)
+                   VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+                   ON CONFLICT(card_id, phone) DO UPDATE SET
+                     name=CASE WHEN excluded.name != '' THEN excluded.name ELSE guests.name END,
+                     invited_at=CURRENT_TIMESTAMP""",
+                (card_id, recipient["name"], recipient["to"]),
+            )
+            guest_id = con.execute(
+                "SELECT id FROM guests WHERE card_id=? AND phone=?",
+                (card_id, recipient["to"]),
+            ).fetchone()[0]
+            con.execute(
+                "INSERT OR IGNORE INTO guest_tokens (token_hash,guest_id,card_id) VALUES (?,?,?)",
+                (guest_token_hash(recipient["invite_token"]), guest_id, card_id),
+            )
     out = []
 
     def collect(data):

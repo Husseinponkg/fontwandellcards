@@ -130,6 +130,20 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(single_call[0][0], "/api/sms/v2/text/single")
 
+    def test_guest_link_resolves_when_provider_returns_no_messages(self):
+        recipient = cards.parse_recipients("0712345678, Asha")[0][0]
+        with patch.object(cards, "ns_call", return_value={"messages": []}):
+            cards.send_card(
+                None, "test-card", self.card_data(), "https://events.test/cards/card/test-card",
+                "sms", [recipient], cards.default_text(self.card_data(), ""), {},
+            )
+
+        with cards.db() as con:
+            row = con.execute(
+                "SELECT token_hash, guest_id FROM guest_tokens WHERE card_id='test-card' LIMIT 1"
+            ).fetchone()
+        self.assertIsNotNone(row)
+
     def test_legacy_test_field_still_uses_live_sms_endpoint(self):
         calls = []
         recipient = cards.parse_recipients("0712345678, Asha")[0][0]
