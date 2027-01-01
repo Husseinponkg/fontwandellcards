@@ -1,97 +1,110 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Card maker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=48">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FontSmart Card Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=70">
 </head>
-<body>
-<header class="top"><h1>Card maker</h1><p>Design an invitation or contribution card, then share it or print it.</p></header>
-<main class="studio">
-  <form id="f" method="post" action="{{ url_for('create') }}" enctype="multipart/form-data" class="panel">
-    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<body class="maker-body">
+  <header class="maker-topbar">
+    <div>
+      <span class="maker-brand">FONTSMART</span>
+      <h1>Card Studio</h1>
+    </div>
+    <p>Design, preview and share</p>
+  </header>
 
-    <fieldset><legend>Card type</legend>
-      <div class="seg">{% for k, label in kinds.items() %}
-        <label><input type="radio" name="kind" value="{{ k }}" {{ 'checked' if c.kind == k }}><span>{{ label }}</span></label>{% endfor %}</div>
-    </fieldset>
+  <main class="maker-shell">
+    <form id="f" class="maker-form" method="post" action="{{ url_for('create') }}" enctype="multipart/form-data">
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
-    <fieldset><legend>Look</legend>
-      <div class="seg">{% for k, label in themes.items() %}
-        <label><input type="radio" name="theme" value="{{ k }}" {{ 'checked' if c.theme == k }}><span>{{ label }}</span></label>{% endfor %}</div>
-      <div class="bg-picker" data-field="bg_image">
-        <p class="bg-picker-label">Card background image (optional)</p>
-        <div class="bg-picker-grid">
-          <label class="bg-choice">
-            <input type="radio" name="bg_image" value="" {{ 'checked' if not c.bg_image }}>
-            <span class="bg-choice-thumb bg-choice-none">None</span>
-          </label>
-          {% for img in style_images %}
-          <label class="bg-choice">
-            <input type="radio" name="bg_image" value="{{ img }}" {{ 'checked' if c.bg_image == img }}>
-            <span class="bg-choice-thumb">
-              <img src="{{ url_for('style_image', filename=img) }}" alt="Background {{ loop.index }}" loading="lazy">
-            </span>
+      <fieldset>
+        <legend>Card type</legend>
+        <div class="segment">
+          {% for k, label in kinds.items() %}
+          <label><input type="radio" name="kind" value="{{ k }}" {{ 'checked' if c.kind == k }}><span>{{ label }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Style</legend>
+        <div class="palette-options">
+          {% for k, label in themes.items() %}
+          <label>
+            <input type="radio" name="theme" value="{{ k }}" {{ 'checked' if c.theme == k }}>
+            <span class="palette-swatch palette-swatch-{{ k }}">{{ label }}</span>
           </label>
           {% endfor %}
         </div>
-        <small>Choose a background from styles. It will be applied behind the card design.</small>
-      </div>
-    </fieldset>
+      </fieldset>
 
-    <fieldset id="event-fields"><legend>Event</legend>
-      <div data-field="headline"><label>Opening line<input name="headline" value="{{ c.headline }}" maxlength="60"></label></div>
-      <div data-field="title"><label>Title<input name="title" value="{{ c.title }}" maxlength="120" required placeholder="Amina &amp; Joseph's wedding"></label></div>
-      <div data-field="host"><label>Hosted by<input name="host" value="{{ c.host }}" maxlength="80"></label></div>
-      <div data-field="message"><label>Message<textarea name="message" rows="3" maxlength="500">{{ c.message }}</textarea></label></div>
-      <div data-field="image"><label class="upload-field">Portrait or couple photo (optional)
-        <input type="file" name="couple_image" accept="image/jpeg,image/png,image/webp">
-        <small>JPEG, PNG, or WebP; maximum 5 MB. Photos appear on the left on desktop and above the details on mobile.</small>
-      </label></div>
-      <div class="two" data-field="date-time">
-        <label>Date (required for invitations)
-          <input type="date" name="date" value="{{ c.date }}" {{ 'required' if c.kind == 'invitation' }}>
-        </label>
-        <label>Time<input name="time" value="{{ c.time }}" maxlength="30" placeholder="4:00 PM or 16:00"></label>
-      </div>
-      <div data-field="venue"><label>Venue (required for invitations)
-        <input name="venue" value="{{ c.venue }}" maxlength="120" placeholder="e.g. The Garden Hall"
-          {{ 'required' if c.kind == 'invitation' }}>
-      </label></div>
-      <div data-field="address"><label>Address <small>Include the area and city to help guests find the right place.</small>
-        <input name="address" value="{{ c.address }}" maxlength="160" placeholder="e.g. Mikocheni, Dar es Salaam">
-      </label></div>
-      <div class="two" data-field="dress-rsvp">
-        <label>Dress code<input name="dress" value="{{ c.dress }}" maxlength="60" placeholder="e.g. Formal attire"></label>
-        <label>RSVP contact<textarea name="rsvp" rows="2" maxlength="120" placeholder="One number per line">{{ c.rsvp }}</textarea></label>
-      </div>
-    </fieldset>
+      <fieldset>
+        <legend>Frame</legend>
+        <div class="frame-picker">
+          <label>
+            <input type="radio" name="bg_image" value="" {{ 'checked' if not c.bg_image }}>
+            <span class="frame-choice frame-none">Plain</span>
+          </label>
+          {% for img in style_images %}
+          <label>
+            <input type="radio" name="bg_image" value="{{ img }}" {{ 'checked' if c.bg_image == img }}>
+            <span class="frame-choice"><img src="{{ url_for('style_image', filename=img) }}" alt="Frame {{ loop.index }}" loading="lazy"></span>
+          </label>
+          {% endfor %}
+        </div>
+      </fieldset>
 
-    <fieldset class="only-give" {% if c.kind != 'contribution' %}hidden{% endif %}><legend>Contribution details</legend>
-      <label>Target<input name="goal" value="{{ c.goal }}" maxlength="60" placeholder="TZS 2,000,000"></label>
-      <div class="two">
-        <label>Pay with<input name="method" value="{{ c.method }}" maxlength="40" placeholder="M-Pesa"></label>
-        <label>Number<input name="pay_number" value="{{ c.pay_number }}" maxlength="40"></label>
-      </div>
-      <div class="two">
-        <label>Account name<input name="pay_name" value="{{ c.pay_name }}" maxlength="80"></label>
-        <label>Reference<input name="pay_ref" value="{{ c.pay_ref }}" maxlength="60"></label>
-      </div>
-      <label>Pay by<input type="date" name="deadline" value="{{ c.deadline }}"></label>
-    </fieldset>
+      <fieldset>
+        <legend>Event details</legend>
+        <div class="field-grid">
+          <label>Opening line<input name="headline" value="{{ c.headline }}" maxlength="60" placeholder="You are invited"></label>
+          <label>Event title<input name="title" value="{{ c.title }}" maxlength="120" required placeholder="Amina &amp; Joseph Wedding"></label>
+          <label>Hosted by<input name="host" value="{{ c.host }}" maxlength="80" placeholder="The Families of ..."></label>
+          <label>Personal message<textarea name="message" rows="3" maxlength="500" placeholder="Write a warm invitation message">{{ c.message }}</textarea></label>
 
-    <p id="auth-warning" class="hint" role="status" hidden></p>
-    <p id="auth-error" class="error" role="alert" hidden></p>
-    <button class="primary" type="submit">Save card and manage RSVPs</button>
-  </form>
+          <label class="full">Portrait or couple photo
+            <input type="file" name="couple_image" accept="image/jpeg,image/png,image/webp">
+            <small>JPEG, PNG or WebP, maximum 5 MB</small>
+          </label>
 
-  <section class="preview" aria-label="Live preview">
-    {% set card_id = None %}{% include "_card.html" %}
-  </section>
-</main>
-<script src="{{ url_for('cards_static', path='countdown.js') }}?v=2"></script>
-<script src="{{ url_for('cards_static', path='app.js') }}?v=29"></script>
+          <label>Date<input type="date" name="date" value="{{ c.date }}" {{ 'required' if c.kind == 'invitation' }}></label>
+          <label>Time<input name="time" value="{{ c.time }}" maxlength="30" placeholder="11:30 AM"></label>
+          <label>Venue<input name="venue" value="{{ c.venue }}" maxlength="120" placeholder="Garden Hall" {{ 'required' if c.kind == 'invitation' }}></label>
+          <label>Address<input name="address" value="{{ c.address }}" maxlength="160" placeholder="Area, City"></label>
+          <label>Dress code<input name="dress" value="{{ c.dress }}" maxlength="80" placeholder="Formal, traditional or smart casual"></label>
+          <label>Dress colours<input name="dress_colors" value="{{ c.dress_colors }}" maxlength="100" placeholder="Wine, gold and ivory"></label>
+          <label>RSVP contact<textarea name="rsvp" rows="2" maxlength="120" placeholder="Names or phone numbers">{{ c.rsvp }}</textarea></label>
+          <label>Closing text<input name="message_footer" value="{{ c.message_footer }}" maxlength="160"></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="contribution-fields" {% if c.kind != 'contribution' %}hidden{% endif %}>
+        <legend>Contribution details</legend>
+        <div class="field-grid">
+          <label>Target<input name="goal" value="{{ c.goal }}" maxlength="60" placeholder="TZS 2,000,000"></label>
+          <label>Payment method<input name="method" value="{{ c.method }}" maxlength="40" placeholder="M-Pesa"></label>
+          <label>Payment number<input name="pay_number" value="{{ c.pay_number }}" maxlength="40"></label>
+          <label>Account name<input name="pay_name" value="{{ c.pay_name }}" maxlength="80"></label>
+          <label>Reference<input name="pay_ref" value="{{ c.pay_ref }}" maxlength="60"></label>
+          <label>Deadline<input type="date" name="deadline" value="{{ c.deadline }}"></label>
+        </div>
+      </fieldset>
+
+      <p id="auth-warning" class="hint" role="status" hidden></p>
+      <p id="auth-error" class="error" role="alert" hidden></p>
+      <button class="save-button" type="submit">Save &amp; manage RSVPs</button>
+    </form>
+
+    <section class="maker-preview" aria-label="Live card preview">
+      {% set card_id = None %}{% include "_card.html" %}
+    </section>
+  </main>
+
+  <script src="{{ url_for('cards_static', path='app.js') }}?v=70"></script>
 </body>
 </html>

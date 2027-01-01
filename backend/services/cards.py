@@ -53,20 +53,13 @@ WA_TEMPLATE = os.environ.get("NEXTSMS_WA_TEMPLATE", "")
 WA_PARAMS = os.environ.get("NEXTSMS_WA_PARAMS", "name,title,link")  # template placeholders, in plain words
 
 THEMES = {
-    "blue": "Blue Garden",
-    "navy": "Navy & Gold",
-    "ivory": "Ivory Floral",
-    "wine": "Wine & Gold",
-    "forest": "Forest",
-    "plum": "Plum",
-    "linen": "Linen",
-    "sendoff": "Send-off Poster",
-    "sendoff2": "Send-off Poster 2",
-    "sendoff3": "Send-off Poster 3",
-    "sendoff-4": "Send-off Poster 4",
-    "poster": "Square Poster",
-    "elegant": "Vintage Elegant",
-    "floral": "Floral Vertical",
+    "ivory": "Ivory & Gold",
+    "wine": "Classic Wine",
+    "forest": "Forest Green",
+    "navy": "Navy Blue",
+    "blush": "Rose Blush",
+    "lavender": "Soft Lavender",
+    "terracotta": "Terracotta",
 }
 KINDS = {"invitation": "Invitation", "contribution": "Contribution"}
 CHANNELS = {
@@ -75,12 +68,13 @@ CHANNELS = {
     "whatsapp": "WhatsApp",
 }
 LIMITS = dict(headline=60, title=120, host=80, message=500, date=10, time=30, venue=120,
-              address=160, dress=60, rsvp=120, goal=60, method=40, pay_number=40,
-              pay_name=80, pay_ref=60, deadline=10)
-DEFAULTS = dict(kind="invitation", theme="blue", headline="You are invited to",
+              address=160, dress=80, dress_colors=100, rsvp=120, goal=60, method=40,
+              pay_number=40, pay_name=80, pay_ref=60, deadline=10, message_footer=160)
+DEFAULTS = dict(kind="invitation", theme="ivory", headline="You are invited",
                 title="", host="", message="", date="", time="", venue="", address="",
-                dress="", rsvp="", goal="", method="", pay_number="", pay_name="",
-                pay_ref="", deadline="", image="", bg_image="")
+                dress="", dress_colors="", rsvp="", goal="", method="", pay_number="", pay_name="",
+                pay_ref="", deadline="", message_footer="We would be delighted to celebrate with you.",
+                image="", bg_image="")
 FINAL = {"DELIVERED", "READ", "UNDELIVERABLE", "EXPIRED", "REJECTED", "FAILED"}
 
 
