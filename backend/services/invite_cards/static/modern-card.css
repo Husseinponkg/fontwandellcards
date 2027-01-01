@@ -880,7 +880,7 @@ body.view .single.public-page {
   max-width: 760px;
   width: 100%;
   margin: 0 auto;
-  padding: 16px 10px 48px;
+  padding: 24px 16px 64px;
 }
 body.view #invitationContent {
   display: grid;
@@ -890,11 +890,20 @@ body.view #invitationContent {
 body.view .modern-card {
   flex: none;
   width: 620px;
+  height: 880px;
   max-width: none;
+  margin: 0 auto;
+  transform: none;
+}
+body.view #feedback,
+body.view .actions {
+  width: 620px;
+  max-width: 100%;
 }
 @media (max-width: 680px) {
   body.view .single.public-page {
     overflow-x: hidden;
+    padding: 12px 10px 40px;
   }
   body.view .modern-card {
     transform: scale(.55);
@@ -905,23 +914,12 @@ body.view .modern-card {
   body.view .actions {
     width: 100%;
   }
-  .maker-preview { width: 100%; overflow: hidden; }
-  .maker-preview .modern-card {
-    width: 620px;
-    transform: scale(.55);
-    transform-origin: top center;
-    margin-bottom: -396px;
-  }
-  .preview .modern-card,
+}
+@media (max-width: 380px) {
   body.view .modern-card {
-    width: 620px;
-    transform: scale(.55);
-    transform-origin: top center;
-    margin-bottom: -396px;
+    transform: scale(.50);
+    margin-bottom: -440px;
   }
-  .field-grid { grid-template-columns: 1fr; }
-  .frame-picker { grid-template-columns: repeat(5, minmax(52px, 1fr)); }
-  .rsvp-options { grid-template-columns: 1fr; }
 }
 @media print {
   body { background: #fff; }
