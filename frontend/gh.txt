@@ -1,5 +1,15 @@
 cd /var/www/fontwandellcards
 
+cd /var/www/fontwandellcards/frontend
+npm install
+npm run build
+
+cd /var/www/fontwandellcards
+sudo systemctl restart fontwandell.service
+sudo systemctl restart nginx
+
+sudo systemctl is-active fontwandell.service nginx
+
 sudo systemctl stop fontwandell.service
 sudo chown www-data:www-data backend/services/cards.db
 sudo chmod 664 backend/services/cards.db

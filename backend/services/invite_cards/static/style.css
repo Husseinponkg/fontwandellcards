@@ -192,6 +192,14 @@ body {
   justify-items: center;
 }
 
+.preview .modern-card {
+  width: 620px;
+  height: 880px;
+  transform: scale(.68);
+  transform-origin: top center;
+  margin-bottom: -282px;
+}
+
 /* Modern invitation poster */
 .modern-card {
   --paper: #fffaf0;
@@ -531,7 +539,14 @@ body {
   .maker-topbar { padding-inline: 14px; }
   .maker-shell { padding-inline: 10px; }
   .maker-preview { width: 100%; overflow: hidden; }
-  .modern-card {
+  .maker-preview .modern-card {
+    width: 620px;
+    transform: scale(.55);
+    transform-origin: top center;
+    margin-bottom: -396px;
+  }
+  .preview .modern-card,
+  body.view .modern-card {
     width: 620px;
     transform: scale(.55);
     transform-origin: top center;
