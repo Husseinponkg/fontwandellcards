@@ -241,6 +241,62 @@ body.view { background: #edf0e9; }
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
+
+/* Added premium frame families */
+.modern-card.frame-21 {
+  --ink: #24303a;
+  --accent: #d4c17b;
+  --accent-dark: #7a3f38;
+  --soft: #edf1ef;
+}
+.modern-card.frame-22 {
+  --ink: #263843;
+  --accent: #b89a67;
+  --accent-dark: #315d67;
+  --soft: #eef2e9;
+}
+.modern-card.frame-23 {
+  --ink: #463b33;
+  --accent: #c7b271;
+  --accent-dark: #8a4d38;
+  --soft: #f6f3ea;
+}
+.modern-card.frame-21 .modern-layout,
+.modern-card.frame-22 .modern-layout,
+.modern-card.frame-23 .modern-layout {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.modern-card.frame-21 .modern-header,
+.modern-card.frame-22 .modern-header,
+.modern-card.frame-23 .modern-header {
+  background: rgba(255,255,255,.76);
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: blur(1px);
+}
+.modern-card.frame-21 .modern-details,
+.modern-card.frame-22 .modern-details,
+.modern-card.frame-23 .modern-details {
+  background: transparent;
+  text-shadow: 0 1px 5px rgba(255,255,255,.95);
+}
+.modern-card.frame-21 .modern-photo,
+.modern-card.frame-22 .modern-photo,
+.modern-card.frame-23 .modern-photo {
+  border: 3px solid rgba(255,255,255,.92);
+  box-shadow:
+    0 8px 22px rgba(36,39,35,.18),
+    0 0 0 1px var(--accent);
+}
+.modern-card.frame-21 .modern-footer,
+.modern-card.frame-22 .modern-footer,
+.modern-card.frame-23 .modern-footer {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
 .modern-card.has-frame::before {
   content: "";
   position: absolute;

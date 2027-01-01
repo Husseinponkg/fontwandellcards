@@ -17,7 +17,7 @@
 
 <article
   id="card"
-  class="modern-card palette-{{ c.theme or 'ivory' }}{% if c.bg_image %} has-frame{% endif %}{% if c.image %} has-photo{% else %} no-photo{% endif %}"
+  class="modern-card palette-{{ c.theme or 'ivory' }}{% if c.bg_image %} has-frame frame-{{ c.bg_image|replace('.png','')|replace('.jpeg','')|replace('.jpg','') }}{% endif %}{% if c.image %} has-photo{% else %} no-photo{% endif %}"
   {% if c.bg_image %}style="--frame-image: url('{{ frame }}');"{% endif %}
 >
   <div class="modern-frame" aria-hidden="true"></div>
