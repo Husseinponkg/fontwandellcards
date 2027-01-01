@@ -432,6 +432,59 @@ body.view { background: #edf0e9; }
   font: 600 11px/1.25 var(--serif);
   overflow-wrap: anywhere;
 }
+.modern-countdown {
+  margin-top: 10px;
+  border: 1px solid rgba(177, 138, 67, .42);
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 50% 0, rgba(177, 138, 67, .13), transparent 48%),
+    rgba(255, 255, 255, .72);
+  padding: 8px;
+  text-align: center;
+}
+.modern-countdown-title {
+  display: block;
+  color: var(--accent-dark);
+  font: 700 8px/1.2 var(--sans);
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+.modern-countdown-units {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 6px;
+}
+.modern-countdown-units div {
+  min-width: 0;
+  border: 1px solid rgba(177, 138, 67, .28);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .78);
+  padding: 5px 2px 4px;
+}
+.modern-countdown-units strong {
+  display: block;
+  color: var(--accent-dark);
+  font: 700 20px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  animation: countdownPulse 1s ease-in-out infinite;
+}
+.modern-countdown-units span {
+  display: block;
+  margin-top: 3px;
+  color: #747b6c;
+  font: 700 7px/1 var(--sans);
+  text-transform: uppercase;
+}
+.modern-countdown p {
+  margin: 5px 0 0;
+  color: #747b6c;
+  font: 600 8px/1.2 var(--sans);
+}
+@keyframes countdownPulse {
+  0%, 100% { opacity: 1; transform: translateY(0); }
+  50% { opacity: .72; transform: translateY(-1px); }
+}
 .modern-contribution {
   margin-top: 10px;
   padding: 9px 10px;
@@ -942,32 +995,51 @@ body.view .actions {
     gap: 3px;
   }
   body.view .modern-event {
-    grid-template-columns: 24px minmax(0, 1fr);
-    gap: 4px;
-    padding: 3px 0;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 6px;
+    padding: 5px 0;
   }
   body.view .modern-event-icon {
-    width: 24px;
-    height: 24px;
-    font-size: 8px;
+    width: 30px;
+    height: 30px;
+    font-size: 10px;
   }
   body.view .modern-event small,
   body.view .modern-guidance small,
   body.view .modern-contribution-grid small {
-    font-size: 6px;
+    font-size: 7px;
   }
   body.view .modern-event strong {
-    margin-top: 1px;
-    font-size: clamp(8px, 2.5vw, 11px);
+    margin-top: 2px;
+    font-size: clamp(11px, 3.2vw, 14px);
   }
   body.view .modern-guidance {
-    gap: 3px;
-    margin-top: 5px;
-    padding: 5px;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 7px;
   }
   body.view .modern-guidance strong {
-    margin-top: 2px;
-    font-size: clamp(7px, 2.2vw, 9px);
+    margin-top: 3px;
+    font-size: clamp(9px, 2.7vw, 11px);
+  }
+  body.view .modern-countdown {
+    margin-top: 8px;
+    padding: 7px 6px;
+  }
+  body.view .modern-countdown-title {
+    font-size: 8px;
+  }
+  body.view .modern-countdown-units {
+    gap: 4px;
+  }
+  body.view .modern-countdown-units strong {
+    font-size: clamp(16px, 5vw, 22px);
+  }
+  body.view .modern-countdown-units span {
+    font-size: 6px;
+  }
+  body.view .modern-countdown p {
+    font-size: 7px;
   }
   body.view .modern-contribution {
     margin-top: 5px;

@@ -77,6 +77,14 @@ function syncCard() {
   if (venue) venue.required = kind !== 'contribution';
   if (date) date.required = kind !== 'contribution';
 
+  const countdown = card.querySelector('[data-event-countdown]');
+  if (countdown) {
+    countdown.dataset.date = data.get('date') || '';
+    countdown.dataset.time = data.get('time') || '';
+    countdown.hidden = !data.get('date');
+    if (window.refreshCardCountdowns) window.refreshCardCountdowns(countdown);
+  }
+
   syncMap(data);
 }
 

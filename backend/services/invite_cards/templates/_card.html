@@ -70,6 +70,44 @@
         </div>
       </div>
 
+      {% if c.date %}
+      <section
+        class="modern-countdown"
+        data-event-countdown
+        data-date="{{ c.date }}"
+        data-time="{{ c.time or '' }}"
+        data-timezone="Africa/Dar_es_Salaam"
+        aria-label="Countdown to the event"
+      >
+        <span class="modern-countdown-title">Time until the event</span>
+        <div class="modern-countdown-units">
+          <div><strong data-count-days>00</strong><span>Days</span></div>
+          <div><strong data-count-hours>00</strong><span>Hours</span></div>
+          <div><strong data-count-minutes>00</strong><span>Minutes</span></div>
+          <div><strong data-count-seconds>00</strong><span>Seconds</span></div>
+        </div>
+        <p data-countdown-message>Time remaining until the celebration.</p>
+      </section>
+      {% else %}
+      <section
+        class="modern-countdown"
+        data-event-countdown
+        data-date=""
+        data-time=""
+        hidden
+        aria-label="Countdown to the event"
+      >
+        <span class="modern-countdown-title">Time until the event</span>
+        <div class="modern-countdown-units">
+          <div><strong data-count-days>00</strong><span>Days</span></div>
+          <div><strong data-count-hours>00</strong><span>Hours</span></div>
+          <div><strong data-count-minutes>00</strong><span>Minutes</span></div>
+          <div><strong data-count-seconds>00</strong><span>Seconds</span></div>
+        </div>
+        <p data-countdown-message>Time remaining until the celebration.</p>
+      </section>
+      {% endif %}
+
       <section class="modern-contribution" {% if c.kind != 'contribution' %}hidden{% endif %}>
         <h2>Contribution</h2>
         <div class="modern-contribution-grid">
