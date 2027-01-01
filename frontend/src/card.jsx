@@ -32,9 +32,6 @@ export default function Card() {
           <Link to="/rsvps">RSVPs</Link>
           <span className="workspace-active">Card maker</span>
         </nav>
-        <a className="button button-outline button-small" href={editorUrl} target="_blank" rel="noreferrer">
-          Open in new tab ↗
-        </a>
       </header>
       <main className="editor-main">
         <div className="editor-heading">
