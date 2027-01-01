@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from io import BytesIO
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from urllib.parse import parse_qs, urlsplit
 
 from fastapi import HTTPException
@@ -143,6 +143,52 @@ class InvitationWorkflowTests(unittest.IsolatedAsyncioTestCase):
                 "SELECT token_hash, guest_id FROM guest_tokens WHERE card_id='test-card' LIMIT 1"
             ).fetchone()
         self.assertIsNotNone(row)
+
+    async def test_message_credit_helpers_use_channel_specific_balances(self):
+        class FakeCursor:
+            def __init__(self):
+                self.statements = []
+
+            async def execute(self, statement, params=None):
+                self.statements.append((statement, params))
+
+            async def fetchone(self):
+                return (5,)
+
+            async def close(self):
+                pass
+
+        class FakeConnection:
+            def __init__(self):
+                self.cursor_instance = FakeCursor()
+
+            async def cursor(self):
+                return self.cursor_instance
+
+            async def commit(self):
+                pass
+
+            async def rollback(self):
+                pass
+
+            async def close(self):
+                pass
+
+        sms_connection = FakeConnection()
+        whatsapp_connection = FakeConnection()
+        with patch.object(cards, "createConnection", new=AsyncMock(side_effect=[
+            sms_connection,
+            whatsapp_connection,
+        ])):
+            sms_balance = await cards.require_card_access(41, amount=2, channel="sms")
+            whatsapp_balance = await cards.require_card_access(41, amount=2, channel="whatsapp")
+
+        self.assertEqual(sms_balance, 5)
+        self.assertEqual(whatsapp_balance, 5)
+        sms_statement = sms_connection.cursor_instance.statements[0][0]
+        whatsapp_statement = whatsapp_connection.cursor_instance.statements[0][0]
+        self.assertIn("sms_balance", sms_statement)
+        self.assertIn("whatsapp_balance", whatsapp_statement)
 
     def test_legacy_test_field_still_uses_live_sms_endpoint(self):
         calls = []

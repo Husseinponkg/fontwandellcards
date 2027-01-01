@@ -159,12 +159,13 @@ def tenant_identity(user):
 CARD_CREDIT_PRICE_TZS = 1500
 
 
-async def require_card_access(tenant_id: int, amount: int = 1):
+async def require_card_access(tenant_id: int, amount: int = 1, channel: str = "sms"):
     conn = await createConnection()
     try:
         cur = conn.cursor()
+        balance_column = "whatsapp_balance" if channel == "whatsapp" else "sms_balance"
         await cur.execute(
-            "SELECT sms_balance FROM tenant_wallets WHERE tenant_id=%s",
+            f"SELECT {balance_column} FROM tenant_wallets WHERE tenant_id=%s",
             (tenant_id,),
         )
         row = await cur.fetchone()
@@ -180,12 +181,13 @@ async def require_card_access(tenant_id: int, amount: int = 1):
     return credits
 
 
-async def consume_card_credit(tenant_id: int, amount: int = 1):
+async def consume_card_credit(tenant_id: int, amount: int = 1, channel: str = "sms"):
     conn = await createConnection()
     try:
         cur = conn.cursor()
+        balance_column = "whatsapp_balance" if channel == "whatsapp" else "sms_balance"
         await cur.execute(
-            "SELECT sms_balance FROM tenant_wallets WHERE tenant_id=%s FOR UPDATE",
+            f"SELECT {balance_column} FROM tenant_wallets WHERE tenant_id=%s FOR UPDATE",
             (tenant_id,),
         )
         row = await cur.fetchone()
@@ -197,7 +199,7 @@ async def consume_card_credit(tenant_id: int, amount: int = 1):
                 detail=f"Insufficient package credits. You need {amount} but have {balance}. Buy/upgrade package and wait for admin approval.",
             )
         await cur.execute(
-            "UPDATE tenant_wallets SET sms_balance = sms_balance - %s, updated_at=CURRENT_TIMESTAMP WHERE tenant_id=%s",
+            f"UPDATE tenant_wallets SET {balance_column} = {balance_column} - %s, updated_at=CURRENT_TIMESTAMP WHERE tenant_id=%s",
             (amount, tenant_id),
         )
         await conn.commit()
@@ -212,22 +214,34 @@ async def consume_card_credit(tenant_id: int, amount: int = 1):
         await conn.close()
 
 
-async def refund_card_credit(tenant_id: int, amount: int = 1):
+async def refund_card_credit(tenant_id: int, amount: int = 1, channel: str = "sms"):
     if amount <= 0:
         return
     conn = await createConnection()
     try:
         cur = conn.cursor()
-        await cur.execute(
-            """
-            INSERT INTO tenant_wallets (tenant_id, sms_balance, whatsapp_balance, email_balance, updated_at)
-            VALUES (%s, %s, 0, 0, CURRENT_TIMESTAMP)
-            ON CONFLICT (tenant_id) DO UPDATE SET
-                sms_balance = tenant_wallets.sms_balance + EXCLUDED.sms_balance,
-                updated_at = CURRENT_TIMESTAMP
-            """,
-            (tenant_id, amount),
-        )
+        if channel == "whatsapp":
+            await cur.execute(
+                """
+                INSERT INTO tenant_wallets (tenant_id, sms_balance, whatsapp_balance, email_balance, updated_at)
+                VALUES (%s, 0, %s, 0, CURRENT_TIMESTAMP)
+                ON CONFLICT (tenant_id) DO UPDATE SET
+                    whatsapp_balance = tenant_wallets.whatsapp_balance + EXCLUDED.whatsapp_balance,
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (tenant_id, amount),
+            )
+        else:
+            await cur.execute(
+                """
+                INSERT INTO tenant_wallets (tenant_id, sms_balance, whatsapp_balance, email_balance, updated_at)
+                VALUES (%s, %s, 0, 0, CURRENT_TIMESTAMP)
+                ON CONFLICT (tenant_id) DO UPDATE SET
+                    sms_balance = tenant_wallets.sms_balance + EXCLUDED.sms_balance,
+                    updated_at = CURRENT_TIMESTAMP
+                """,
+                (tenant_id, amount),
+            )
         await conn.commit()
         await cur.close()
     except Exception:
@@ -1188,15 +1202,6 @@ async def rsvp_verification_qr(request: Request, card_id: str, token: str):
 @router.get("/manage/{card_id}/{key}")
 async def manage(request: Request, card_id: str, key: str):
     c = load_owned(card_id, key)
-    owner_tenant_id = None
-    with db() as con:
-        row = con.execute("SELECT tenant_id FROM cards WHERE id=?", (card_id,)).fetchone()
-        owner_tenant_id = row[0] if row else None
-    if owner_tenant_id:
-        try:
-            await require_card_access(int(owner_tenant_id))
-        except HTTPException as e:
-            return manage_page(request, card_id, key, c, error=e.detail, code=e.status_code)
     return manage_page(request, card_id, key, c)
 
 
@@ -1426,7 +1431,7 @@ async def send(request: Request, card_id: str, key: str, user: dict | None = Dep
     send_tenant_id = None
     if user:
         send_tenant_id, _ = tenant_identity(user)
-        await require_card_access(int(send_tenant_id), amount=amount)
+        await require_card_access(int(send_tenant_id), amount=amount, channel=channel)
     text = form.get("text", "").strip()
     err = None
     if not recips:
@@ -1443,7 +1448,7 @@ async def send(request: Request, card_id: str, key: str, user: dict | None = Dep
     reserved = amount if send_tenant_id else 0
     if send_tenant_id and reserved > 0:
         # reserve tenant package credits first; admin NextSMS balance does not grant tenant sends
-        await consume_card_credit(int(send_tenant_id), amount=reserved)
+        await consume_card_credit(int(send_tenant_id), amount=reserved, channel=channel)
     try:
         out = await run_in_threadpool(
             send_card, request, card_id, c, card_url(request, card_id),
@@ -1452,25 +1457,25 @@ async def send(request: Request, card_id: str, key: str, user: dict | None = Dep
         accepted = sum(1 for o in out if o.get("group") != "REJECTED")
         rejected = max(0, reserved - accepted)
         if send_tenant_id and rejected > 0:
-            await refund_card_credit(int(send_tenant_id), amount=rejected)
+            await refund_card_credit(int(send_tenant_id), amount=rejected, channel=channel)
     except HTTPException as e:
         if send_tenant_id and reserved > 0:
             try:
-                await refund_card_credit(int(send_tenant_id), amount=reserved)
+                await refund_card_credit(int(send_tenant_id), amount=reserved, channel=channel)
             except Exception:
                 _logger.exception("Failed to refund reserved credits after HTTPException")
         return manage_page(request, card_id, key, c, error=e.detail, form=form, code=e.status_code)
     except SendError as e:
         if send_tenant_id and reserved > 0:
             try:
-                await refund_card_credit(int(send_tenant_id), amount=reserved)
+                await refund_card_credit(int(send_tenant_id), amount=reserved, channel=channel)
             except Exception:
                 _logger.exception("Failed to refund reserved credits after SendError")
         return manage_page(request, card_id, key, c, error=str(e), form=form)
     except Exception as e:  # noqa: BLE001
         if send_tenant_id and reserved > 0:
             try:
-                await refund_card_credit(int(send_tenant_id), amount=reserved)
+                await refund_card_credit(int(send_tenant_id), amount=reserved, channel=channel)
             except Exception:
                 _logger.exception("Failed to refund reserved credits after unexpected error")
         return manage_page(request, card_id, key, c, error=f"Send failed: {e}", form=form)

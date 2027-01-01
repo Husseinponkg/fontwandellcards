@@ -375,16 +375,18 @@ class PaymentsController:
             await cur.close()
         finally:
             await conn.close()
-        # 1 credit = 1 card (1500 TZS). We use sms_balance as card credits.
-        credits = int(wallet.get("sms_balance") or 0)
+        sms_credits = int(wallet.get("sms_balance") or 0)
+        whatsapp_credits = int(wallet.get("whatsapp_balance") or 0)
         has_paid_access = has_confirmed or (order_data or {}).get("status") == "completed"
         return {
             "has_access": has_paid_access,
-            "can_send": credits > 0,
-            "card_credits": credits,
+            "can_send": sms_credits > 0 or whatsapp_credits > 0,
+            "card_credits": sms_credits,
+            "sms_credits": sms_credits,
+            "whatsapp_credits": whatsapp_credits,
             "wallet": wallet,
             "latest_order": order_data,
             "latest_payment": pay_data,
             "credit_price_tzs": 1500,
-            "credit_rule": "1 credit = 1 SMS/card send recipient. Tenant can send only up to package credits; admin NextSMS balance is separate.",
+            "credit_rule": "1 credit = 1 message sent to 1 recipient. SMS uses SMS credits and WhatsApp uses WhatsApp credits.",
         }
