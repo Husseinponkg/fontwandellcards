@@ -539,8 +539,6 @@ body.view { background: #edf0e9; }
 .rsvp-confirmation { padding: 12px; border: 1px solid #a4b6aa; border-radius: 8px; }
 .qr.rsvp-verification-qr { width: 220px; display: grid; gap: 8px; }
 .qr.rsvp-verification-qr img { width: 100%; }
-.envelope-stage { min-height: 560px; display: grid; place-content: center; justify-items: center; text-align: center; }
-.envelope-art { width: 280px; height: 180px; position: relative; border: 1px solid #c8b27e; background: #fffaf0; }
 
 @media (max-width: 1120px) {
   .maker-shell { grid-template-columns: 390px 620px; gap: 18px; }
