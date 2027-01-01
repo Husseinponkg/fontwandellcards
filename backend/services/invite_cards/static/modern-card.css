@@ -236,66 +236,92 @@ body.view { background: #edf0e9; }
 .modern-card.palette-blush { --paper:#fff7f4; --ink:#4a3035; --accent:#c7959b; --accent-dark:#8d4e59; --soft:#f4e5e3; }
 .modern-card.palette-lavender { --paper:#fbf8f2; --ink:#3e3948; --accent:#b1a1be; --accent-dark:#7d728e; --soft:#eee9ef; }
 .modern-card.palette-terracotta { --paper:#fff8ef; --ink:#4a3328; --accent:#ca916b; --accent-dark:#8a4d38; --soft:#f1e3d4; }
+.modern-card.palette-midnight-gold {
+  --paper:#f8f5e8;
+  --ink:#26313a;
+  --accent:#d1bb70;
+  --accent-dark:#8a5b37;
+  --soft:#21384a;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(209,187,112,.18), transparent 24%),
+    linear-gradient(145deg, #fffdf7 0 58%, #f5f0df 58%);
+}
+.modern-card.palette-botanical {
+  --paper:#fffdf7;
+  --ink:#294239;
+  --accent:#9cad83;
+  --accent-dark:#3f684f;
+  --soft:#edf2e7;
+  background:
+    radial-gradient(ellipse at 8% 5%, rgba(92,127,80,.16), transparent 18%),
+    radial-gradient(ellipse at 92% 8%, rgba(92,127,80,.16), transparent 18%),
+    linear-gradient(145deg, #fffef9, #f7f5ed);
+}
+.modern-card.palette-floral-ivory {
+  --paper:#fffdf8;
+  --ink:#493d35;
+  --accent:#c8b38b;
+  --accent-dark:#8d5d48;
+  --soft:#f5efe5;
+  background:
+    radial-gradient(circle at 6% 12%, rgba(203,174,127,.15), transparent 12%),
+    radial-gradient(circle at 94% 12%, rgba(203,174,127,.15), transparent 12%),
+    linear-gradient(145deg, #fffefb, #faf6ed);
+}
+.modern-card.palette-midnight-gold .modern-frame {
+  border: 2px solid var(--accent);
+  box-shadow:
+    inset 0 0 0 7px rgba(255,255,255,.50),
+    inset 0 0 0 9px rgba(209,187,112,.45);
+}
+.modern-card.palette-midnight-gold .modern-layout {
+  border-color: rgba(209,187,112,.62);
+}
+.modern-card.palette-midnight-gold .modern-photo {
+  border: 4px solid rgba(255,255,255,.88);
+  box-shadow: 0 12px 28px rgba(31,48,65,.24);
+}
+
+.modern-card.palette-botanical .modern-frame {
+  border: 1px solid rgba(63,104,79,.62);
+  background:
+    radial-gradient(ellipse at 0 0, rgba(106,133,89,.50) 0 4%, transparent 4.5%),
+    radial-gradient(ellipse at 100% 0, rgba(106,133,89,.50) 0 4%, transparent 4.5%),
+    radial-gradient(ellipse at 0 100%, rgba(106,133,89,.50) 0 4%, transparent 4.5%),
+    radial-gradient(ellipse at 100% 100%, rgba(106,133,89,.50) 0 4%, transparent 4.5%);
+  box-shadow: inset 0 0 0 5px rgba(255,255,255,.62);
+}
+.modern-card.palette-botanical .modern-layout {
+  border-color: rgba(63,104,79,.32);
+}
+.modern-card.palette-botanical .modern-event-icon,
+.modern-card.palette-botanical .modern-countdown,
+.modern-card.palette-botanical .modern-guidance {
+  border-color: rgba(63,104,79,.38);
+}
+
+.modern-card.palette-floral-ivory .modern-frame {
+  border: 1px solid var(--accent);
+  box-shadow:
+    inset 0 0 0 5px rgba(255,255,255,.78),
+    inset 0 0 0 7px rgba(200,179,139,.38);
+  background:
+    radial-gradient(circle at 5% 5%, rgba(200,179,139,.42) 0 2.5%, transparent 3%),
+    radial-gradient(circle at 95% 5%, rgba(200,179,139,.42) 0 2.5%, transparent 3%),
+    radial-gradient(circle at 5% 95%, rgba(200,179,139,.42) 0 2.5%, transparent 3%),
+    radial-gradient(circle at 95% 95%, rgba(200,179,139,.42) 0 2.5%, transparent 3%);
+}
+.modern-card.palette-floral-ivory .modern-layout {
+  border-color: rgba(200,179,139,.44);
+}
+.modern-card.palette-floral-ivory .modern-photo {
+  border: 3px solid rgba(255,255,255,.92);
+  box-shadow: 0 10px 24px rgba(74,61,51,.15);
+}
 .modern-card.has-frame {
   background: var(--frame-image) center / cover no-repeat;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
-}
-
-/* Added premium frame families */
-.modern-card.frame-21 {
-  --ink: #24303a;
-  --accent: #d4c17b;
-  --accent-dark: #7a3f38;
-  --soft: #edf1ef;
-}
-.modern-card.frame-22 {
-  --ink: #263843;
-  --accent: #b89a67;
-  --accent-dark: #315d67;
-  --soft: #eef2e9;
-}
-.modern-card.frame-23 {
-  --ink: #463b33;
-  --accent: #c7b271;
-  --accent-dark: #8a4d38;
-  --soft: #f6f3ea;
-}
-.modern-card.frame-21 .modern-layout,
-.modern-card.frame-22 .modern-layout,
-.modern-card.frame-23 .modern-layout {
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-}
-.modern-card.frame-21 .modern-header,
-.modern-card.frame-22 .modern-header,
-.modern-card.frame-23 .modern-header {
-  background: rgba(255,255,255,.76);
-  border: 0;
-  box-shadow: none;
-  backdrop-filter: blur(1px);
-}
-.modern-card.frame-21 .modern-details,
-.modern-card.frame-22 .modern-details,
-.modern-card.frame-23 .modern-details {
-  background: transparent;
-  text-shadow: 0 1px 5px rgba(255,255,255,.95);
-}
-.modern-card.frame-21 .modern-photo,
-.modern-card.frame-22 .modern-photo,
-.modern-card.frame-23 .modern-photo {
-  border: 3px solid rgba(255,255,255,.92);
-  box-shadow:
-    0 8px 22px rgba(36,39,35,.18),
-    0 0 0 1px var(--accent);
-}
-.modern-card.frame-21 .modern-footer,
-.modern-card.frame-22 .modern-footer,
-.modern-card.frame-23 .modern-footer {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
 }
 .modern-card.has-frame::before {
   content: "";

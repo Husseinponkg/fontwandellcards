@@ -60,6 +60,9 @@ THEMES = {
     "blush": "Rose Blush",
     "lavender": "Soft Lavender",
     "terracotta": "Terracotta",
+    "midnight-gold": "Midnight & Gold",
+    "botanical": "Botanical Floral",
+    "floral-ivory": "Ivory Floral",
 }
 KINDS = {"invitation": "Invitation", "contribution": "Contribution"}
 CHANNELS = {
