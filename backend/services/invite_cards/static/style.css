@@ -223,8 +223,18 @@ body {
 .modern-card.palette-terracotta { --paper:#fff8ef; --ink:#4a3328; --accent:#ca916b; --accent-dark:#8a4d38; --soft:#f1e3d4; }
 .modern-card.has-frame {
   background:
-    linear-gradient(rgba(255, 252, 245, .91), rgba(255, 252, 245, .91)),
+    linear-gradient(rgba(255, 252, 245, .82), rgba(255, 252, 245, .82)),
     var(--frame-image) center / cover no-repeat;
+}
+.modern-card.has-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(194, 160, 96, .24), transparent 24%),
+    var(--frame-image) center / cover no-repeat;
+  opacity: .38;
 }
 .modern-frame {
   position: absolute;
@@ -281,18 +291,20 @@ body {
   z-index: 9;
   min-height: 0;
   display: grid;
-  grid-template-columns: 43% 57%;
+  grid-template-columns: 57% 43%;
   margin: 0 27px;
   border-top: 1px solid rgba(177, 138, 67, .35);
   border-bottom: 1px solid rgba(177, 138, 67, .35);
 }
 .modern-photo {
   position: relative;
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
   background: var(--soft);
-  border-right: 1px solid rgba(177, 138, 67, .35);
+  border-left: 1px solid rgba(177, 138, 67, .35);
 }
 .modern-photo img {
   position: absolute;
@@ -317,6 +329,8 @@ body {
 }
 .modern-details {
   min-width: 0;
+  grid-column: 1;
+  grid-row: 1;
   overflow: hidden;
   padding: 20px 18px 14px 24px;
   background: rgba(255, 255, 255, .48);

@@ -29,22 +29,6 @@
   </header>
 
   <div class="modern-layout">
-    <section class="modern-photo" data-couple-photo>
-      {% if c.image %}
-      <img
-        data-couple-image
-        data-saved-src="{{ url_for('couple_image', filename=c.image) }}"
-        src="{{ url_for('couple_image', filename=c.image) }}"
-        alt="Portrait for {{ c.title or 'this event' }}"
-      >
-      {% else %}
-      <img data-couple-image alt="Event portrait" hidden>
-      <div class="modern-photo-placeholder" data-photo-placeholder>
-        <span>Your photo</span>
-      </div>
-      {% endif %}
-    </section>
-
     <section class="modern-details">
       {% if c.message %}
       <p class="modern-message" data-f="message" data-row>{{ c.message }}</p>
@@ -97,6 +81,22 @@
           <div data-row {% if not c.deadline %}hidden{% endif %}><small>Deadline</small><strong data-f="deadline">{{ c.deadline|pretty_date if c.deadline else '' }}</strong></div>
         </div>
       </section>
+    </section>
+
+    <section class="modern-photo" data-couple-photo>
+      {% if c.image %}
+      <img
+        data-couple-image
+        data-saved-src="{{ url_for('couple_image', filename=c.image) }}"
+        src="{{ url_for('couple_image', filename=c.image) }}"
+        alt="Portrait for {{ c.title or 'this event' }}"
+      >
+      {% else %}
+      <img data-couple-image alt="Event portrait" hidden>
+      <div class="modern-photo-placeholder" data-photo-placeholder>
+        <span>Your photo</span>
+      </div>
+      {% endif %}
     </section>
   </div>
 

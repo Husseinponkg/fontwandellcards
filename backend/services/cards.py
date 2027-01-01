@@ -79,7 +79,9 @@ FINAL = {"DELIVERED", "READ", "UNDELIVERABLE", "EXPIRED", "REJECTED", "FAILED"}
 
 
 def db():
-    con = sqlite3.connect(DB)
+    con = sqlite3.connect(DB, timeout=30)
+    con.execute("PRAGMA busy_timeout=30000")
+    con.execute("PRAGMA journal_mode=WAL")
     con.execute(
         "CREATE TABLE IF NOT EXISTS cards (id TEXT PRIMARY KEY, data TEXT NOT NULL, tenant_id INTEGER)"
     )
@@ -882,13 +884,7 @@ async def create(request: Request, user: dict | None = Depends(optional_tenant_u
     allowed_bg = set(list_style_images())
     c["bg_image"] = bg_image if bg_image in allowed_bg else ""
     error = None
-    if c["theme"] == "sendoff-4":
-        c["kind"] = "invitation"
-        if not c["title"]:
-            c["title"] = "Send Off Invitation"
-        c["venue"] = c.get("venue", "")
-        c["address"] = c.get("address", "")
-    elif not c["title"]:
+    if not c["title"]:
         error = "Add a title for your card."
     elif c["kind"] == "invitation" and not c["venue"]:
         error = "Add the venue where the event will be held."
@@ -924,11 +920,18 @@ async def create(request: Request, user: dict | None = Depends(optional_tenant_u
         )
     card_id, key = secrets.token_urlsafe(6), secrets.token_urlsafe(16)
     c["key"] = key                      # owner secret: unlocks the send page, never shown on the public card
-    with db() as con:
-        con.execute(
-            "INSERT INTO cards (id, data, tenant_id) VALUES (?, ?, ?)",
-            (card_id, json.dumps(c), tenant_id),
-        )
+    try:
+        with db() as con:
+            con.execute(
+                "INSERT INTO cards (id, data, tenant_id) VALUES (?, ?, ?)",
+                (card_id, json.dumps(c), tenant_id),
+            )
+    except sqlite3.Error as exc:
+        _logger.error("Could not save card %s: %s", card_id, exc)
+        raise HTTPException(
+            status_code=503,
+            detail="The card database is temporarily unavailable. Please try again.",
+        ) from exc
     return RedirectResponse(
         request.url_for("manage", card_id=card_id, key=key),
         status_code=303,
