@@ -25,3 +25,51 @@ runuser -u www-data -- /var/www/fontwandellcards/.venv/bin/python -c "import sql
 
 sudo chown -R www-data:www-data backend/uploads/card-images
 sudo chmod 775 backend/uploads/card-images
+
+cd /var/www/fontwandellcards
+git status --short
+git diff --stat
+
+git restore backend/services/cards.db
+git pull --rebase origin main
+
+git stash push -m "server-local-card-changes"
+git pull --rebase origin main
+git stash pop
+
+cd frontend
+npm run build
+cd ..
+sudo systemctl restart fontwandell.service
+sudo systemctl restart nginx
+
+cd frontend
+npm run build
+cd ..
+sudo systemctl restart fontwandell.service
+sudo systemctl restart nginx
+
+cd /var/www/fontwandellcards
+
+git checkout --theirs backend/services/invite_cards/templates/card.html
+git checkout --theirs backend/services/invite_cards/templates/event_verify.html
+git checkout --theirs backend/services/invite_cards/templates/index.html
+git checkout --theirs backend/services/invite_cards/templates/manage.html
+git checkout --theirs backend/services/invite_cards/templates/verify.html
+
+git add backend/services/invite_cards/templates/*.html
+git diff --cached --stat
+git stash drop stash@{0}
+git status
+
+
+
+grep -R "modern-card" -n backend/services/invite_cards/templates
+grep -R "style.css" -n backend/services/invite_cards/templates/*.html
+
+cd frontend
+npm run build
+cd ..
+sudo systemctl restart fontwandell.service
+sudo systemctl restart nginx
+sudo systemctl is-active fontwandell.service nginx
