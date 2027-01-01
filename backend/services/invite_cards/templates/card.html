@@ -6,29 +6,10 @@
 <meta property="og:title" content="{{ c.title }}"><meta property="og:description" content="{{ c.message or c.headline }}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=71">
+<link rel="stylesheet" href="{{ url_for('cards_static', path='style.css') }}?v=73">
 </head>
 <body class="view">
 <main class="single public-page">
-  {% if c.theme != 'sendoff-4' and not feedback_sent and not feedback_error %}
-  <section class="envelope-stage" id="envelopeStage" hidden aria-labelledby="envelopeTitle">
-    <p class="experience-kicker">A special delivery</p>
-    <div class="envelope-art" aria-hidden="true">
-      <div class="envelope-letter">
-        <span>You're invited to</span>
-        <strong>{{ c.title }}</strong>
-      </div>
-      <div class="envelope-pocket"></div>
-      <div class="envelope-flap"></div>
-      <div class="envelope-seal">✦</div>
-    </div>
-    <h1 id="envelopeTitle">A celebration is waiting</h1>
-    <p class="experience-copy">A little note from {{ c.host or 'someone special' }}.</p>
-    <button class="primary experience-button" id="openInvitation" type="button">Open invitation</button>
-  </section>
-
-  {% endif %}
-
   <div id="invitationContent">
     {% include "_card.html" %}
     {% if c.theme != 'sendoff-4' %}

@@ -19,6 +19,7 @@ body {
   background: var(--studio-bg);
   font-family: var(--sans);
 }
+body.view { background: #edf0e9; }
 
 .maker-body { min-height: 100vh; }
 .maker-topbar {
@@ -253,6 +254,20 @@ body {
   border: 1px solid var(--accent);
   border-radius: 2px;
   pointer-events: none;
+}
+.modern-card.has-frame .modern-frame {
+  border: 0;
+  background-image: var(--frame-image);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  opacity: .16;
+  -webkit-mask-image:
+    radial-gradient(circle at 50% 0, #000 0 14%, transparent 34%),
+    radial-gradient(circle at 100% 50%, #000 0 16%, transparent 36%);
+  mask-image:
+    radial-gradient(circle at 50% 0, #000 0 14%, transparent 34%),
+    radial-gradient(circle at 100% 50%, #000 0 16%, transparent 36%);
 }
 .modern-frame::before,
 .modern-frame::after {
