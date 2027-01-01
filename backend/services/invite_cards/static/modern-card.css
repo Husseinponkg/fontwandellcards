@@ -238,20 +238,18 @@ body.view { background: #edf0e9; }
 .modern-card.palette-terracotta { --paper:#fff8ef; --ink:#4a3328; --accent:#ca916b; --accent-dark:#8a4d38; --soft:#f1e3d4; }
 .modern-card.has-frame {
   background:
-    linear-gradient(rgba(255, 252, 245, .94), rgba(255, 252, 245, .94)),
+    linear-gradient(rgba(255, 252, 245, .12), rgba(255, 252, 245, .12)),
     var(--frame-image) center / cover no-repeat;
 }
 .modern-card.has-frame::before {
   content: "";
   position: absolute;
-  inset: 14px;
-  z-index: -1;
+  inset: 0;
+  z-index: 1;
   background:
-    linear-gradient(90deg, rgba(255,255,255,.06), transparent 18%, transparent 82%, rgba(255,255,255,.06)),
-    var(--frame-image) center / cover no-repeat;
-  opacity: .28;
-  -webkit-mask-image: linear-gradient(90deg,#000 0,#000 8%,transparent 18%,transparent 82%,#000 92%,#000 100%);
-  mask-image: linear-gradient(90deg,#000 0,#000 8%,transparent 18%,transparent 82%,#000 92%,#000 100%);
+    linear-gradient(180deg, rgba(255,255,255,.18), transparent 20%, transparent 82%, rgba(255,255,255,.12)),
+    linear-gradient(90deg, rgba(255,255,255,.24), transparent 12%, transparent 88%, rgba(255,255,255,.24));
+  pointer-events: none;
 }
 .modern-frame {
   position: absolute;
@@ -262,18 +260,19 @@ body.view { background: #edf0e9; }
   pointer-events: none;
 }
 .modern-card.has-frame .modern-frame {
-  border: 0;
+  z-index: 7;
+  border: 2px solid var(--accent);
+  inset: 10px;
   background-image: var(--frame-image);
   background-position: center;
   background-repeat: no-repeat;
-  background-size: cover;
-  opacity: .16;
-  -webkit-mask-image:
-    radial-gradient(circle at 50% 0, #000 0 14%, transparent 34%),
-    radial-gradient(circle at 100% 50%, #000 0 16%, transparent 36%);
-  mask-image:
-    radial-gradient(circle at 50% 0, #000 0 14%, transparent 34%),
-    radial-gradient(circle at 100% 50%, #000 0 16%, transparent 36%);
+  background-size: 104% 104%;
+  box-shadow:
+    inset 0 0 0 8px rgba(255,255,255,.72),
+    inset 0 0 0 10px var(--accent);
+  opacity: .82;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .modern-frame::before,
 .modern-frame::after {
@@ -326,8 +325,9 @@ body.view { background: #edf0e9; }
   margin: 0 27px;
   border-top: 1px solid rgba(177, 138, 67, .35);
   border-bottom: 1px solid rgba(177, 138, 67, .35);
-  background: rgba(255, 255, 255, .76);
+  background: rgba(255, 255, 255, .94);
   border-radius: 3px;
+  box-shadow: 0 8px 28px rgba(58, 49, 35, .10);
 }
 .modern-photo {
   position: relative;
