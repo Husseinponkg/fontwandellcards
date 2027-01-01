@@ -1,143 +1,216 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Send: {{ c.title }}</title>
-<meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Great+Vibes&family=Montserrat:wght@400;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{{ url_for('cards_static', path='modern-card.css') }}?v=202701011345">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Send: {{ c.title }}</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('cards_static', path='modern-card.css') }}?v=202701011420">
 </head>
-<body>
-<header class="top"><h1>{{ c.title }}</h1>
-  <p>Your card is saved. Send it to guests below. Keep this page private: anyone with this address can send from your account.</p></header>
-<main class="studio">
-  <div class="panel">
-    {% if not configured %}<p class="error" role="alert">Sending is switched off: set <code>NEXTSMS_TOKEN</code> (and <code>NEXTSMS_SENDER</code>) on the server, then restart.</p>{% endif %}
-    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-    {% if result %}
-    <div class="note" role="status">
-      <strong>{{ result.ok }} of {{ result.rows|length }} accepted by the provider.</strong>
-      {% if result.bad %}<p>Skipped, not valid numbers: {{ result.bad|join(', ') }}</p>{% endif %}
-      {% set rej = result.rows|selectattr('group', 'equalto', 'REJECTED')|list %}
-      {% if rej %}<ul>{% for o in rej %}<li>{{ o.to }}: {{ o.detail }}</li>{% endfor %}</ul>{% endif %}
+<body class="manage-body">
+  <header class="manage-topbar">
+    <div>
+      <span class="maker-brand">FONTSMART</span>
+      <h1>{{ c.title }}</h1>
     </div>
-    {% endif %}
-
-    <form id="send" method="post" action="{{ url_for('send', card_id=card_id, key=key) }}" class="panel">
-      <fieldset><legend>Send through</legend>
-        <div class="seg">{% for k, label in channels.items() %}
-          <label><input type="radio" name="channel" value="{{ k }}" {{ 'checked' if channel == k }}><span>{{ label }}</span></label>{% endfor %}</div>
-      </fieldset>
-
-      <fieldset><legend>Guests</legend>
-        <p class="hint">Enter one guest for a single send or several for a bulk send. Each invitation gets its own RSVP link.</p>
-        <label>One per line: phone number, then an optional name
-          <textarea name="recipients" rows="6" placeholder="255712345678, Asha&#10;0754000111, John">{{ recipients }}</textarea></label>
-      </fieldset>
-
-      <fieldset class="for-text"><legend>Message</legend>
-        <label>Use {name} and {link} to personalize each invitation
-          <textarea name="text" rows="4">{{ text }}</textarea></label>
-      </fieldset>
-
-      <fieldset class="for-wa" hidden><legend>WhatsApp template</legend>
-        <p class="hint">WhatsApp needs a template approved by Meta. List its placeholders in order. Include <code>link</code> so each guest receives a personal RSVP link.</p>
-        <div class="two">
-          <label>Account<input name="wa_account" value="{{ wa_account }}"></label>
-          <label>Template name<input name="wa_template" value="{{ wa_template }}"></label>
-        </div>
-        <label>Placeholders<input name="wa_params" value="{{ wa_params }}"></label>
-      </fieldset>
-
-      <button class="primary" type="submit" {{ 'disabled' if not configured }}>Send card</button>
-    </form>
-
-    <section>
-      <h2 class="h2">Import guests from Excel</h2>
-      <p class="hint">Use the template columns <strong>Name</strong> and <strong>Phone</strong>. Imported guests will appear in the send list.</p>
-      <p><a class="btn" href="{{ url_for('guest_template', card_id=card_id, key=key) }}">Download blank guest template</a></p>
-      <form method="post" enctype="multipart/form-data"
-        action="{{ url_for('import_guests', card_id=card_id, key=key) }}" class="panel">
-        <label>Excel guest list (.xlsx)
-          <input type="file" name="guest_file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
-        </label>
-        <button class="btn" type="submit">Import guests</button>
-      </form>
-      {% if import_result %}
-      <p class="note" role="status">{{ import_result.imported }} guest(s) imported; {{ import_result.skipped }} row(s) skipped.</p>
-      {% endif %}
-      {% if import_errors %}
-      <ul class="error" role="alert">{% for item in import_errors %}<li>{{ item }}</li>{% endfor %}</ul>
-      {% endif %}
-    </section>
-
-    <section>
-      <h2 class="h2">Sent messages</h2>
-      {% if sends %}
-      <form method="post" action="{{ url_for('refresh', card_id=card_id, key=key) }}"><button class="btn" type="submit">Refresh delivery status</button></form>
-      <div class="scroll"><table>
-        <thead><tr><th>To</th><th>Name</th><th>Channel</th><th>Status</th><th>Sent</th></tr></thead>
-        <tbody>{% for s in sends %}<tr><td>{{ s[0] }}</td><td>{{ s[1] }}</td><td>{{ s[2] }}</td><td>{{ s[3] }}</td><td>{{ s[4] }}</td></tr>{% endfor %}</tbody>
-      </table></div>
-      {% else %}<p class="hint">Nothing sent yet. Send to one guest first to verify the sender and message.</p>{% endif %}
-    </section>
-
-    <section class="rsvp-admin">
-      <h2 class="h2">RSVP overview</h2>
-      <div class="rsvp-totals" aria-label="RSVP totals">
-        <div><span>Attending</span><strong>{{ rsvp_counts.attending }}</strong></div>
-        <div><span>Not attending</span><strong>{{ rsvp_counts.declined }}</strong></div>
-        <div><span>Awaiting RSVP</span><strong>{{ rsvp_counts.pending }}</strong></div>
-        <div><span>Invitations sent</span><strong>{{ rsvp_counts.invited }}</strong></div>
-        <div><span>Total responses</span><strong>{{ rsvp_counts.total }}</strong></div>
-        <div><span>Guest list</span><strong>{{ rsvp_counts.guests }}</strong></div>
-      </div>
-      <h3 class="h2">Guest list and RSVP status</h3>
-      <p><a class="btn" href="{{ url_for('attendance_report', card_id=card_id, key=key) }}">Download attendance Excel report</a></p>
-      {% if guest_rows or feedback %}
-      <div class="scroll"><table>
-        <thead><tr><th>Name</th><th>Phone</th><th>Attendance</th><th>Message</th><th>Updated</th></tr></thead>
-        <tbody>
-          {% for item in guest_rows %}
-          <tr><td>{{ item.name }}</td><td>{{ item.phone }}</td><td>{{ item.status }}</td>
-          <td>{{ item.message }}</td><td>{{ item.date }}</td></tr>
-          {% endfor %}
-          {% for item in feedback %}
-          <tr><td>{{ item[0] }}</td><td>{{ item[1] }}</td>
-          <td>{{ 'Attending' if item[2] == 'attending' else 'Not attending' }}</td>
-          <td>{{ item[3] }}</td><td>{{ item[4] }}</td></tr>
-          {% endfor %}
-        </tbody>
-      </table></div>
-      {% else %}<p class="hint">No guests or responses yet. Import a guest list or send an invitation to add recipients.</p>{% endif %}
-    </section>
-  </div>
-
-  <section class="preview" aria-label="Your card">
-    {% include "_card.html" %}
-    <p class="hint">The saved invitation includes an event RSVP-check QR. Each attending guest also receives a personal verification QR.</p>
-    <nav class="actions">
-      <button class="btn" onclick="window.print()">Print</button>
-      <a class="btn" href="{{ link }}" target="_blank" rel="noopener">Public card</a>
-      <button class="btn" id="copy" data-link="{{ link }}">Copy link</button>
-      <a class="btn" href="{{ url_for('index') }}">Make another</a>
+    <nav>
+      <a href="{{ link }}" target="_blank" rel="noopener">View public card</a>
+      <a href="{{ url_for('index') }}">Create another</a>
     </nav>
-  </section>
-</main>
-<script src="{{ url_for('cards_static', path='countdown.js') }}?v=2"></script>
-<script>
-const f = document.getElementById('send');
-function toggle() {
-  const wa = new FormData(f).get('channel') === 'whatsapp';
-  f.querySelector('.for-wa').hidden = !wa;
-  f.querySelector('.for-text').hidden = wa;
-}
-f.addEventListener('change', toggle); toggle();
-document.getElementById('copy').addEventListener('click', async e => {
-  try { await navigator.clipboard.writeText(e.target.dataset.link); e.target.textContent = 'Link copied'; }
-  catch { prompt('Copy this link', e.target.dataset.link); }
-});
-</script>
+  </header>
+
+  <main class="manage-shell">
+    <section class="manage-controls" aria-label="Card delivery and RSVP management">
+      {% if not configured %}
+      <div class="manage-alert error">Sending is switched off. Add <code>NEXTSMS_TOKEN</code> and <code>NEXTSMS_SENDER</code>, then restart.</div>
+      {% endif %}
+      {% if error %}
+      <div class="manage-alert error" role="alert">{{ error }}</div>
+      {% endif %}
+      {% if result %}
+      <div class="manage-alert success" role="status">
+        <strong>{{ result.ok }} of {{ result.rows|length }} accepted by the provider.</strong>
+        {% if result.bad %}<p>Skipped invalid numbers: {{ result.bad|join(', ') }}</p>{% endif %}
+        {% set rej = result.rows|selectattr('group', 'equalto', 'REJECTED')|list %}
+        {% if rej %}<ul>{% for o in rej %}<li>{{ o.to }}: {{ o.detail }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% endif %}
+
+      <section class="manage-card">
+        <div class="manage-card-heading">
+          <div>
+            <span class="manage-kicker">DELIVERY</span>
+            <h2>Send invitations</h2>
+          </div>
+          <span class="manage-status">Saved</span>
+        </div>
+
+        <form id="send" method="post" action="{{ url_for('send', card_id=card_id, key=key) }}" class="send-form">
+          <fieldset>
+            <legend>Send through</legend>
+            <div class="segment">
+              {% for k, label in channels.items() %}
+              <label><input type="radio" name="channel" value="{{ k }}" {{ 'checked' if channel == k }}><span>{{ label }}</span></label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Guests</legend>
+            <p class="hint">Enter one guest per line. Each invitation receives a personal RSVP link.</p>
+            <label>Phone number, optional name
+              <textarea name="recipients" rows="6" placeholder="255712345678, Asha&#10;0754000111, John">{{ recipients }}</textarea>
+            </label>
+          </fieldset>
+
+          <fieldset class="for-text">
+            <legend>Message</legend>
+            <label>Use {name} and {link} for personalisation
+              <textarea name="text" rows="4">{{ text }}</textarea>
+            </label>
+          </fieldset>
+
+          <fieldset class="for-wa" hidden>
+            <legend>WhatsApp template</legend>
+            <p class="hint">Use an approved Meta template. Include <code>link</code> as a placeholder.</p>
+            <div class="manage-two">
+              <label>Account<input name="wa_account" value="{{ wa_account }}"></label>
+              <label>Template name<input name="wa_template" value="{{ wa_template }}"></label>
+            </div>
+            <label>Placeholder order<input name="wa_params" value="{{ wa_params }}"></label>
+          </fieldset>
+
+          <button class="manage-primary" type="submit" {{ 'disabled' if not configured }}>Send invitations</button>
+        </form>
+      </section>
+
+      <section class="manage-card">
+        <div class="manage-card-heading">
+          <div>
+            <span class="manage-kicker">GUEST LIST</span>
+            <h2>Import guests</h2>
+          </div>
+          <a class="manage-link" href="{{ url_for('guest_template', card_id=card_id, key=key) }}">Download template</a>
+        </div>
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('import_guests', card_id=card_id, key=key) }}" class="import-form">
+          <label>Excel guest list (.xlsx)
+            <input type="file" name="guest_file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+          </label>
+          <button class="manage-secondary" type="submit">Import guests</button>
+        </form>
+        {% if import_result %}
+        <p class="manage-note">{{ import_result.imported }} guest(s) imported; {{ import_result.skipped }} row(s) skipped.</p>
+        {% endif %}
+        {% if import_errors %}
+        <ul class="manage-alert error">{% for item in import_errors %}<li>{{ item }}</li>{% endfor %}</ul>
+        {% endif %}
+      </section>
+
+      <section class="manage-card">
+        <div class="manage-card-heading">
+          <div>
+            <span class="manage-kicker">ACTIVITY</span>
+            <h2>Sent messages</h2>
+          </div>
+          {% if sends %}
+          <form method="post" action="{{ url_for('refresh', card_id=card_id, key=key) }}">
+            <button class="manage-secondary" type="submit">Refresh status</button>
+          </form>
+          {% endif %}
+        </div>
+        {% if sends %}
+        <div class="manage-table-wrap">
+          <table class="manage-table">
+            <thead><tr><th>Guest</th><th>Channel</th><th>Status</th><th>Sent</th></tr></thead>
+            <tbody>
+              {% for s in sends %}
+              <tr><td><strong>{{ s[1] or s[0] }}</strong><small>{{ s[0] }}</small></td><td>{{ s[2] }}</td><td><span class="delivery-status">{{ s[3] }}</span></td><td>{{ s[4] }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="manage-empty">No messages sent yet. Send a guest invitation to begin.</p>
+        {% endif %}
+      </section>
+
+      <section class="manage-card">
+        <div class="manage-card-heading">
+          <div>
+            <span class="manage-kicker">RESPONSES</span>
+            <h2>RSVP overview</h2>
+          </div>
+          <a class="manage-link" href="{{ url_for('attendance_report', card_id=card_id, key=key) }}">Download report</a>
+        </div>
+        <div class="manage-stats">
+          <div><span>Attending</span><strong>{{ rsvp_counts.attending }}</strong></div>
+          <div><span>Not attending</span><strong>{{ rsvp_counts.declined }}</strong></div>
+          <div><span>Awaiting</span><strong>{{ rsvp_counts.pending }}</strong></div>
+          <div><span>Invitations</span><strong>{{ rsvp_counts.invited }}</strong></div>
+        </div>
+        {% if guest_rows or feedback %}
+        <div class="manage-table-wrap">
+          <table class="manage-table">
+            <thead><tr><th>Name</th><th>Phone</th><th>Attendance</th><th>Message</th></tr></thead>
+            <tbody>
+              {% for item in guest_rows %}
+              <tr><td>{{ item.name }}</td><td>{{ item.phone }}</td><td>{{ item.status }}</td><td>{{ item.message }}</td></tr>
+              {% endfor %}
+              {% for item in feedback %}
+              <tr><td>{{ item[0] }}</td><td>{{ item[1] }}</td><td>{{ 'Attending' if item[2] == 'attending' else 'Not attending' }}</td><td>{{ item[3] }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="manage-empty">Guest responses will appear here.</p>
+        {% endif %}
+      </section>
+    </section>
+
+    <aside class="manage-preview-column" aria-label="Saved card preview">
+      <div class="manage-preview-heading">
+        <div>
+          <span class="manage-kicker">PREVIEW</span>
+          <h2>Your card</h2>
+        </div>
+        <span class="manage-status">Live</span>
+      </div>
+      <div class="manage-preview">
+        {% include "_card.html" %}
+      </div>
+      <nav class="manage-actions">
+        <button class="manage-secondary" type="button" onclick="window.print()">Print</button>
+        <a class="manage-secondary" href="{{ link }}" target="_blank" rel="noopener">Open public card</a>
+        <button class="manage-primary" type="button" id="copy" data-link="{{ link }}">Copy link</button>
+      </nav>
+    </aside>
+  </main>
+
+  <script src="{{ url_for('cards_static', path='countdown.js') }}?v=202701011420"></script>
+  <script>
+    const sendForm = document.getElementById('send');
+    function toggleSendChannel() {
+      if (!sendForm) return;
+      const whatsapp = new FormData(sendForm).get('channel') === 'whatsapp';
+      sendForm.querySelector('.for-wa').hidden = !whatsapp;
+      sendForm.querySelector('.for-text').hidden = whatsapp;
+    }
+    sendForm?.addEventListener('change', toggleSendChannel);
+    toggleSendChannel();
+
+    const copyButton = document.getElementById('copy');
+    copyButton?.addEventListener('click', async event => {
+      try {
+        await navigator.clipboard.writeText(event.currentTarget.dataset.link);
+        event.currentTarget.textContent = 'Link copied';
+      } catch {
+        prompt('Copy this link', event.currentTarget.dataset.link);
+      }
+    });
+  </script>
 </body>
 </html>
