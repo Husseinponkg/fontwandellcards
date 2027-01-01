@@ -117,8 +117,12 @@ export default function PackagePay() {
 
         <section className="rsvp-summary" aria-label="Access status">
           <article className="rsvp-summary-card">
-            <span>Card credits</span>
-            <strong>{access ? access.card_credits : '—'}</strong>
+            <span>Package SMS credits</span>
+            <strong>{access ? access.sms_credits ?? access.card_credits : '—'}</strong>
+          </article>
+          <article className="rsvp-summary-card">
+            <span>Package WhatsApp credits</span>
+            <strong>{access ? access.whatsapp_credits ?? 0 : '—'}</strong>
           </article>
           <article className="rsvp-summary-card">
             <span>Access</span>
@@ -134,11 +138,11 @@ export default function PackagePay() {
           <h2>1. Select a package</h2>
           <div className="table-wrapper">
             <table className="sms-table">
-              <thead><tr><th>Name</th><th>Price (TZS)</th><th>SMS credits</th><th>Action</th></tr></thead>
+              <thead><tr><th>Name</th><th>Price (TZS)</th><th>Package SMS credits</th><th>Package WhatsApp credits</th><th>Action</th></tr></thead>
               <tbody>
-                {packages.length === 0 ? <tr><td colSpan="4">No packages found.</td></tr> : packages.map((p) => (
+                {packages.length === 0 ? <tr><td colSpan="5">No packages found.</td></tr> : packages.map((p) => (
                   <tr key={p.id}>
-                    <td>{p.name}</td><td>{Number(p.price_tzs||0).toLocaleString()}</td><td>{p.sms_credits}</td>
+                    <td>{p.name}</td><td>{Number(p.price_tzs||0).toLocaleString()}</td><td>{p.sms_credits}</td><td>{p.whatsapp_credits}</td>
                     <td><button className="button button-dark button-small" disabled={loading} onClick={() => choosePackage(p)}>Buy / Pay</button></td>
                   </tr>
                 ))}

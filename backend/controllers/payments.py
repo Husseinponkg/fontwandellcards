@@ -380,7 +380,7 @@ class PaymentsController:
         has_paid_access = has_confirmed or (order_data or {}).get("status") == "completed"
         return {
             "has_access": has_paid_access,
-            "can_send": sms_credits > 0 or whatsapp_credits > 0,
+            "can_send": has_paid_access and (sms_credits > 0 or whatsapp_credits > 0),
             "card_credits": sms_credits,
             "sms_credits": sms_credits,
             "whatsapp_credits": whatsapp_credits,

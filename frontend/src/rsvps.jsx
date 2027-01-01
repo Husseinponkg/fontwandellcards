@@ -151,7 +151,7 @@ export default function Rsvps() {
           <div className="rsvp-records-section" style={{padding:24}}>
             <h2>Payment approval required</h2>
             <p>Buy a package and pay by admin till number. After admin confirms payment, you can access card creation, sending, and RSVPs.</p>
-            <p><strong>Your credits:</strong> {access.card_credits ?? 0} | <strong>Latest order:</strong> {access.latest_order?.status || 'none'} | <strong>Latest payment:</strong> {access.latest_payment?.status || 'none'}</p>
+            <p><strong>Package SMS credits:</strong> {access.sms_credits ?? access.card_credits ?? 0} | <strong>Package WhatsApp credits:</strong> {access.whatsapp_credits ?? 0} | <strong>Latest order:</strong> {access.latest_order?.status || 'none'} | <strong>Latest payment:</strong> {access.latest_payment?.status || 'none'}</p>
             <Link className="button button-dark" to="/package-pay">Go to Package & Payment</Link>
           </div>
         ) : (

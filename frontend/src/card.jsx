@@ -47,9 +47,9 @@ export default function Card() {
             <h2>Payment approval required</h2>
             <p>Your package payment must be approved before card sending is enabled.</p>
             <p>
-              <strong>SMS credits:</strong> {access.sms_credits ?? access.card_credits ?? 0}
+              <strong>Package SMS credits:</strong> {access.sms_credits ?? access.card_credits ?? 0}
               {' | '}
-              <strong>WhatsApp credits:</strong> {access.whatsapp_credits ?? 0}
+              <strong>Package WhatsApp credits:</strong> {access.whatsapp_credits ?? 0}
             </p>
             <p><strong>Rule:</strong> 1 credit = 1 message sent to 1 recipient.</p>
             <p><strong>Latest order:</strong> {access.latest_order?.status || 'none'} | <strong>Latest payment:</strong> {access.latest_payment?.status || 'none'}</p>
