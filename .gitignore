@@ -7,3 +7,6 @@ backend/uploads/card-images/
 frontend/dist/
 frontend/node_modules/
 frontend/.env
+backend/services/cards.db
+backend/services/cards.db-wal
+backend/services/cards.db-shm
